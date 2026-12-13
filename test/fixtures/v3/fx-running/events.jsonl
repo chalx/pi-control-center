@@ -1,0 +1,5 @@
+{"type":"subagent.run.started","lifecycleArtifactVersion":3,"ts":1760000000000,"runId":"fx-running","mode":"single","cwd":"/workspace/Example-Project","pid":4200}
+{"type":"subagent.step.started","ts":1760000000000,"runId":"fx-running","stepIndex":0,"agent":"data"}
+{"type":"session_info_changed","name":"fx-running","observedAt":1760000000050,"subagentSource":"fx","subagentRunId":"fx-running","subagentStepIndex":0,"subagentAgent":"data"}
+{"type":"agent_start","observedAt":1760000000100,"subagentSource":"fx","subagentRunId":"fx-running","subagentStepIndex":0,"subagentAgent":"data"}
+{"type":"tool_execution_start","toolCallId":"call_fx","toolName":"bash","args":{"command":"PRIVATE-ARGS"},"observedAt":1760000000300,"subagentSource":"fx","subagentRunId":"fx-running","subagentStepIndex":0,"subagentAgent":"data"}

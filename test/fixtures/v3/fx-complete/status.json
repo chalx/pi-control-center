@@ -1,0 +1,170 @@
+{
+ "lifecycleArtifactVersion": 3,
+ "runId": "fx-complete",
+ "toolCallId": "toolu_fx-complete",
+ "sessionId": "/sessions/example/parent-session.jsonl",
+ "completionOwnerId": "owner-fx",
+ "completionOwnerProcess": {
+  "pid": 4100,
+  "bootId": "boot-fx"
+ },
+ "mode": "single",
+ "state": "complete",
+ "steering": {
+  "requested": 0,
+  "scheduled": 0,
+  "pending": 0,
+  "delivered": 0,
+  "failed": 0,
+  "recovered": 0,
+  "recent": []
+ },
+ "lastActivityAt": 1760000009000,
+ "startedAt": 1760000000000,
+ "lastUpdate": 1760000009500,
+ "timeoutMs": 600000,
+ "deadlineAt": 1760000600000,
+ "pid": 4200,
+ "bootId": "boot-fx",
+ "cwd": "/workspace/Example-Project",
+ "currentStep": 0,
+ "chainStepCount": 1,
+ "parallelGroups": [],
+ "launchContractDigest": "digest-fx",
+ "launchResolvedExtensions": {
+  "version": 1,
+  "source": "fx",
+  "disableAmbientExtensions": false,
+  "runtime": [],
+  "configured": [],
+  "required": [],
+  "effective": [],
+  "omitted": {
+   "runtime": 0,
+   "configured": 0,
+   "required": 0,
+   "effective": 0
+  }
+ },
+ "runFanoutBudget": {
+  "used": 1,
+  "limit": 64,
+  "remaining": 63
+ },
+ "processTerminal": {
+  "version": 1,
+  "state": "observed",
+  "runId": "fx-complete",
+  "runnerProcessInstanceId": "runner-fx",
+  "observedAt": 1760000009100,
+  "instances": [
+   {
+    "kind": "runner",
+    "processInstanceId": "runner-fx",
+    "closeObservedAt": 1760000009100,
+    "exitCode": 0,
+    "signal": null
+   }
+  ],
+  "resumeDisposition": "fx"
+ },
+ "steps": [
+  {
+   "agent": "data",
+   "sessionName": "fx-complete",
+   "description": "PRIVATE-PROMPT",
+   "context": "fresh",
+   "label": "data",
+   "launchContractDigest": "digest-fx",
+   "launchResolvedExtensions": {
+    "version": 1,
+    "source": "fx",
+    "disableAmbientExtensions": false,
+    "runtime": [],
+    "configured": [],
+    "required": [],
+    "effective": [],
+    "omitted": {
+     "runtime": 0,
+     "configured": 0,
+     "required": 0,
+     "effective": 0
+    }
+   },
+   "thinkingCeiling": "max",
+   "status": "complete",
+   "sessionFile": "/sessions/example/child-fx-complete.jsonl",
+   "transcriptPath": "/sessions/example/child-fx-complete.jsonl",
+   "skills": [],
+   "model": "zai/glm-5.4",
+   "contextLimit": 200000,
+   "recentTools": [],
+   "recentOutput": [
+    "PRIVATE-OUTPUT"
+   ],
+   "processTerminal": {
+    "version": 1,
+    "runId": "fx-complete",
+    "childIndex": 0,
+    "runnerProcessInstanceId": "runner-fx",
+    "resumeDisposition": "fx",
+    "state": "not-started"
+   },
+   "startedAt": 1760000000000,
+   "lastActivityAt": 1760000009000,
+   "turnCount": 2,
+   "requestedModel": "zai/glm-5.4",
+   "thinking": "high",
+   "launchModel": "zai/glm-5.4:high",
+   "resolvedModel": {
+    "provider": "zai",
+    "model": "glm-5.4"
+   },
+   "tokens": {
+    "input": 1200,
+    "output": 300,
+    "total": 1500,
+    "window": 1500,
+    "windowPeak": 1500
+   },
+   "toolCount": 1,
+   "endedAt": 1760000009000,
+   "durationMs": 9000,
+   "exitCode": 0,
+   "totalCost": {
+    "inputTokens": 1200,
+    "outputTokens": 300,
+    "costUsd": 0.001
+   },
+   "acceptance": {
+    "status": "attested",
+    "evidenceStatus": "attested",
+    "explicit": true,
+    "inferredReason": [],
+    "criteria": [],
+    "runtimeChecks": [],
+    "verifyRuns": []
+   }
+  }
+ ],
+ "artifactsDir": "/runs/fx-complete",
+ "sessionDir": "/sessions/example",
+ "outputFile": "/runs/fx-complete/output-0.log",
+ "totalTokens": {
+  "input": 1200,
+  "output": 300,
+  "total": 1500,
+  "window": 1500,
+  "windowPeak": 1500
+ },
+ "turnCount": 2,
+ "outputs": {},
+ "endedAt": 1760000009000,
+ "sessionFile": "/sessions/example/child-fx-complete.jsonl",
+ "totalCost": {
+  "inputTokens": 1200,
+  "outputTokens": 300,
+  "costUsd": 0.001
+ },
+ "toolCount": 1
+}

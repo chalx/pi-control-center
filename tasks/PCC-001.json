@@ -2,7 +2,7 @@
   "id": "PCC-001",
   "title": "Validate foundation against real Pi artifacts",
   "priority": "P0",
-  "status": "ready",
+  "status": "done",
   "dependsOn": [],
   "agents": [
     "pcc-observability",
@@ -15,40 +15,46 @@
     {
       "id": "AC-1",
       "description": "Run `npm test` and verify CI.",
-      "result": "pending",
-      "evidence": ""
+      "result": "pass",
+      "evidence": "npm test exit 0 on Node v24.18.0 and on Node v22.13.0 (the CI runtime line; CI runs npm test on Node 22): 20 tests + 4 quota tests pass, 0 fail, run by the parent and independently by pcc-qa (run 86c51410). CI on main HEAD 77301e8: run 49050235488, conclusion success (read-only gh run list --commit). CI for this change has not run because nothing was pushed; owner decision of 2026-12-13: no push, local Node 22 parity plus CI green on main accepted for this criterion. Final tree re-run after the review fixes: npm test exit 0 with 21 tests plus 4 quota tests on Node v24.18.0 and on Node v22.13.0 (parent)."
     },
     {
       "id": "AC-2",
       "description": "Run `npm start` beside real Pi 1.10.0 / pi-subagents 0.90.0; observe an async subagent start, update and finish.",
-      "result": "pending",
-      "evidence": ""
+      "result": "pass",
+      "evidence": "node src/server.mjs --port 3462 (npm start with a non-default port, default discovery roots) beside Pi 1.10.0 / pi-subagents 0.90.0. With the baseline collector, 6 real async children (runs 51a71975, cebf3d05, b7f6bae4, f8c3a97b, dd670ab1, 2218ace7) were polled from running with lastUpdate, toolCount, turnCount and event count advancing to completed with endedAt set. With the final collector, the task children (172cd86a, cc60b20e, b4f3d8d2, dad20da5) and pcc-qa (86c51410) were observed the same way; pcc-qa independently saw its own run change between two snapshot fetches 20 s apart (updatedAt 09:28:10.974Z to 09:28:12.388Z, toolCount 14 to 15). Every run ended complete with exit code 0 and observed process-terminal proof."
     },
     {
       "id": "AC-3",
       "description": "Verify discovery roots, status/events fields, run and session IDs, actual model, thinking, state, duration and token fields; document unknowns, no invented fields.",
-      "result": "pending",
-      "evidence": ""
+      "result": "pass",
+      "evidence": "One discovery root, matching subagent({action:'doctor'}). Structure-only inspection of 88 run directories and 44 status.json files (lifecycleArtifactVersion 3) plus the installed package docs; findings are in docs/ARTIFACTS.md. Gaps fixed in the collector: totalTokens is an object, so tokens now come from totalTokens.total (was null for 44 of 44 real runs); there is no top-level durationMs, so steps[0].durationMs is used (was null); event times live in ts and observedAt (at was null for 389 of 389 events); model is steps[0].resolvedModel as provider/model once a reply exists; directories without status.json are counted as diagnostics.statusless (unreadable went from 44 to 0 on this machine). sessionId is a file path in real artifacts and stays withheld (null); no sanitized session id exists in v0.1. Unknowns are listed in docs/ARTIFACTS.md and nothing is inferred. pcc-qa compared 8 completed real runs on 12 fields and on event type and time sequences against the same allowlisted raw fields: all match; snapshot run keys and event keys are unchanged. After the independent review the parent hardened two edges without changing the contract: a status.json that is not a regular file is counted unreadable without being opened, and an empty resolvedModel provider falls back to the step model."
     },
     {
       "id": "AC-4",
       "description": "Add sanitized synthetic contract fixtures matching verified shapes and regression tests (never commit raw private logs or local paths).",
-      "result": "pending",
-      "evidence": ""
+      "result": "pass",
+      "evidence": "Provenance: hand-written synthetic fixtures derived from the verified shapes with invented values; no real run ids, session ids, user names, machine names or local paths; PRIVATE-* markers stand in for prompts, tool arguments and results, thinking, output, errors and notices. Added test/fixtures/v3 (README with provenance, fx-complete, fx-running, fx-failed and fx-stopped with status.json and events.jsonl, and a status-less directory), test/contract.test.mjs (contract values, stale marker over time, event tail beyond 64 KiB, sanitization regex over every fixture file), test/server-guards.test.mjs (listener, Host, Sec-Fetch-Site, Origin, method, path and empty-root guards) and one collector unit test. Privacy grep over fixtures, tests and docs/ARTIFACTS.md: no match. Placed by pcc-observability (cc60b20e) and pcc-backend (dad20da5) byte-identical to the parent-validated spec, gated by host-run cmp and npm test. After review the parent added assertions that pin the resolved-model precedence over the launch-form model, the empty-provider fallback and the legacy token fallbacks, plus a FIFO test proving a non-regular status.json is counted unreadable and never opened; npm test then passes 21 tests plus 4 quota tests on Node 22 and Node 24."
     },
     {
       "id": "AC-5",
       "description": "Verify browser navigation, empty state, and localhost-only access. Report real commands and observed results.",
-      "result": "pending",
-      "evidence": ""
+      "result": "pass",
+      "evidence": "Real browser (BrowserOS neo) against the final build on 127.0.0.1: all five views navigate with matching titles and content; the inspector Details tab shows Session as an em dash, Duration 9m 1s and Tokens 109350 for planner run 57f87665; the Activity tab lists timestamped lifecycle events; the theme toggle switches the body class; the project filter narrows the list; Settings shows Unreadable / invalid 0, No status file 44, Scanned 101, Network 127.0.0.1 only. Empty root (--root with an empty directory, port 3465) renders No runs found with the --root hint, Select a run, zero counters and Scanned 0. Demo mode (--demo, port 3466) shows the DEMO label, Demo fixture - no connection to real Pi processes, a demo quota and the recorded graph, while the live instance shows LOCAL. Localhost-only: lsof shows a 127.0.0.1 listener only; navigating to the machine's LAN address fails with net::ERR_CONNECTION_REFUSED; a cross-site link from a localhost-origin page to the live instance returns Forbidden (403); a cross-origin fetch is blocked (Failed to fetch); a same-site navigation and a same-origin fetch return 200. Parent http boundary checks against the live port: 52 of 52 pass (Host, Origin, Sec-Fetch-Site, methods, path traversal, security headers, no private fields in the snapshot), re-run against the final build after the post-review fixes; their reproducible form in the repository is `node --test test/server-guards.test.mjs`, and the ad-hoc probe script is not committed. pcc-qa ran its own curl matrix (403, 403, 403, 405, 200) and an empty-root server check with no leftover listener. Screenshots were reviewed by the parent and not committed."
     }
   ],
   "review": {
-    "result": "pending",
-    "evidence": ""
+    "result": "pass",
+    "evidence": "Independent read-only review by pcc-reviewer (zai/glm-5.4, max). Run 3f1a76f3 reviewed the integrated change against the task, docs and recorded evidence and returned pass with no blocking findings and seven non-blocking suggestions; the parent applied them (resolved-model precedence and legacy token fallbacks pinned by tests, empty-provider guard, a non-regular status.json is never opened, documentation precision, task-file notes). Delta re-review run 9839a425 confirmed each change with no contract, guard or privacy regression and returned pass; its two remaining wording nits were applied. QA run 86c51410 (zai/glm-5.3-flash, high) independently passed AC-1 to AC-5 at the HTTP level and reported the browser part as not run for itself."
   },
   "notes": [
-    "Baseline v0.1 exists on main at d220ee7; CI previously passed. Real Pi artifact and browser acceptance remain pending."
+    "Baseline v0.1 exists on main at d220ee7; CI previously passed. Real Pi artifact and browser acceptance completed on branch pcc-001.",
+    "Orchestrated on branch pcc-001. Plan accepted from async pcc-planner run 57f87665 (zai/glm-5.4, max): sequential W1 collector contract + statusless diagnostics, W2 sanitized v3 fixtures + contract test, W3 Settings diagnostics row, W4 server guard regression test; parent owns docs/ARTIFACTS.md, README, ROADMAP, this file, AC-2 re-observation, browser checks, QA and review.",
+    "Owner decisions (2026-12-13): no push; AC-1 CI part met by npm test on Node 22 (CI runtime) plus CI success on main HEAD 77301e8 (run 49050235488), with the new commit's CI explicitly not run. Browser evidence taken in BrowserOS neo after the owner connected its MCP endpoint to the session.",
+    "Model check (first use): all eight roles resolve exactly as docs/PI.md; five distinct models verified through real async runs with exit 0, observed process-terminal proof and attested acceptance; both Z.AI models read a synthetic image correctly. Ollama balance was ok at every pre and post check (session used 0 to 4.68 percent, weekly 8.72 to 9.55 percent, purchased credit unchanged); the documented fallback policy was reviewed, never triggered.",
+    "Model usage: pcc-planner zai/glm-5.4 max (probe 51a71975, plan 57f87665); pcc-design zai/glm-5.4 high (cebf3d05); pcc-qa zai/glm-5.3-flash high (b7f6bae4, QA 86c51410); pcc-observability ollama/deepseek-v4-pro:cloud off (f8c3a97b, W1 172cd86a, W2 cc60b20e); pcc-frontend ollama/kimi-k3.1-pro:cloud off (dd670ab1, W3 b4f3d8d2); pcc-backend ollama/deepseek-v4-pro:cloud off (W4 dad20da5); pcc-data ollama/minimax-m3:cloud off (2218ace7); pcc-reviewer zai/glm-5.4 max (review 3f1a76f3, delta review 9839a425). Writer gates were level verified: host-run node --check, cmp against the validated spec and npm test passed for each; no staged files; diffs limited to owned paths.",
+    "Verified but out of scope (record only): origin of the status-less directories is unknown; parentWorkflowRunId and workflowKey correlation, a sanitized session key, token breakdown, cost fields and multi-step duration sums are not exposed; subagent.control has no top-level timestamp so its at stays null; a same-site request without Origin or Sec-Fetch-Site passes the guards by design, with no read path found because CORS is absent and the CSP forbids framing.",
+    "Local only, not part of the task: an untracked .mcp.json was created in the repository root by the MCP gateway when the owner connected BrowserOS neo, and the untracked .pi/npm/ directory holds the installed pi-subagents package (self-ignored through its own .gitignore). Neither is committed with this task; the commit uses explicit paths."
   ],
   "legacyIssue": 1
 }

@@ -1,0 +1,162 @@
+{
+ "lifecycleArtifactVersion": 3,
+ "runId": "fx-stopped",
+ "toolCallId": "toolu_fx-stopped",
+ "sessionId": "/sessions/example/parent-session.jsonl",
+ "completionOwnerId": "owner-fx",
+ "completionOwnerProcess": {
+  "pid": 4100,
+  "bootId": "boot-fx"
+ },
+ "mode": "single",
+ "state": "stopped",
+ "steering": {
+  "requested": 0,
+  "scheduled": 0,
+  "pending": 0,
+  "delivered": 0,
+  "failed": 0,
+  "recovered": 0,
+  "recent": []
+ },
+ "lastActivityAt": 1760000002000,
+ "startedAt": 1760000000000,
+ "lastUpdate": 1760000002100,
+ "timeoutMs": 600000,
+ "deadlineAt": 1760000600000,
+ "pid": 4200,
+ "bootId": "boot-fx",
+ "cwd": "/workspace/Example-Project",
+ "currentStep": 0,
+ "chainStepCount": 1,
+ "parallelGroups": [],
+ "launchContractDigest": "digest-fx",
+ "launchResolvedExtensions": {
+  "version": 1,
+  "source": "fx",
+  "disableAmbientExtensions": false,
+  "runtime": [],
+  "configured": [],
+  "required": [],
+  "effective": [],
+  "omitted": {
+   "runtime": 0,
+   "configured": 0,
+   "required": 0,
+   "effective": 0
+  }
+ },
+ "runFanoutBudget": {
+  "used": 1,
+  "limit": 64,
+  "remaining": 63
+ },
+ "processTerminal": {
+  "version": 1,
+  "state": "observed",
+  "runId": "fx-stopped",
+  "runnerProcessInstanceId": "runner-fx",
+  "observedAt": 1760000002100,
+  "instances": [
+   {
+    "kind": "runner",
+    "processInstanceId": "runner-fx",
+    "closeObservedAt": 1760000002100,
+    "exitCode": 0,
+    "signal": null
+   }
+  ],
+  "resumeDisposition": "fx"
+ },
+ "steps": [
+  {
+   "agent": "data",
+   "sessionName": "fx-stopped",
+   "description": "PRIVATE-PROMPT",
+   "context": "fresh",
+   "label": "data",
+   "launchContractDigest": "digest-fx",
+   "launchResolvedExtensions": {
+    "version": 1,
+    "source": "fx",
+    "disableAmbientExtensions": false,
+    "runtime": [],
+    "configured": [],
+    "required": [],
+    "effective": [],
+    "omitted": {
+     "runtime": 0,
+     "configured": 0,
+     "required": 0,
+     "effective": 0
+    }
+   },
+   "thinkingCeiling": "max",
+   "status": "stopped",
+   "sessionFile": "/sessions/example/child-fx-stopped.jsonl",
+   "transcriptPath": "/sessions/example/child-fx-stopped.jsonl",
+   "skills": [],
+   "model": "ollama/minimax-m3:cloud",
+   "contextLimit": 200000,
+   "recentTools": [],
+   "recentOutput": [],
+   "processTerminal": {
+    "version": 1,
+    "runId": "fx-stopped",
+    "childIndex": 0,
+    "runnerProcessInstanceId": "runner-fx",
+    "resumeDisposition": "fx",
+    "state": "not-started"
+   },
+   "startedAt": 1760000000000,
+   "lastActivityAt": 1760000002000,
+   "turnCount": 0,
+   "requestedModel": "ollama/minimax-m3:cloud",
+   "thinking": "off",
+   "launchModel": "ollama/minimax-m3:cloud:off",
+   "resolvedModel": {
+    "provider": "ollama",
+    "model": "minimax-m3:cloud"
+   },
+   "tokens": {
+    "input": 150,
+    "output": 50,
+    "total": 200,
+    "window": 200,
+    "windowPeak": 200
+   },
+   "toolCount": 0,
+   "stopped": true,
+   "endedAt": 1760000002000,
+   "durationMs": 2000,
+   "totalCost": {
+    "inputTokens": 150,
+    "outputTokens": 50,
+    "costUsd": 0
+   },
+   "acceptance": {
+    "status": "not-required"
+   }
+  }
+ ],
+ "artifactsDir": "/runs/fx-stopped",
+ "sessionDir": "/sessions/example",
+ "outputFile": "/runs/fx-stopped/output-0.log",
+ "totalTokens": {
+  "input": 150,
+  "output": 50,
+  "total": 200,
+  "window": 200,
+  "windowPeak": 200
+ },
+ "turnCount": 0,
+ "outputs": {},
+ "endedAt": 1760000002000,
+ "sessionFile": "/sessions/example/child-fx-stopped.jsonl",
+ "totalCost": {
+  "inputTokens": 150,
+  "outputTokens": 50,
+  "costUsd": 0
+ },
+ "stopped": true
+}

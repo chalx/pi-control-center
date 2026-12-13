@@ -1,0 +1,6 @@
+{"type":"subagent.run.started","lifecycleArtifactVersion":3,"ts":1760000000000,"runId":"fx-stopped","mode":"single","cwd":"/workspace/Example-Project","pid":4200}
+{"type":"subagent.step.started","ts":1760000000000,"runId":"fx-stopped","stepIndex":0,"agent":"data"}
+{"type":"agent_start","observedAt":1760000000100,"subagentSource":"fx","subagentRunId":"fx-stopped","subagentStepIndex":0,"subagentAgent":"data"}
+{"type":"subagent.run.stopped","runId":"fx-stopped","ts":1760000002000,"message":"PRIVATE-STOP"}
+{"type":"subagent.step.stopped","ts":1760000002000,"runId":"fx-stopped","stepIndex":0,"agent":"data","exitCode":null,"durationMs":2000,"tokens":{"input":150,"output":50,"total":200,"window":200,"windowPeak":200}}
+{"type":"subagent.run.completed","lifecycleArtifactVersion":3,"ts":1760000002000,"runId":"fx-stopped","status":"stopped","durationMs":2000,"totalTokens":{"input":150,"output":50,"total":200,"window":200,"windowPeak":200},"totalCost":{"inputTokens":150,"outputTokens":50,"costUsd":0}}

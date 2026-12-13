@@ -1,0 +1,6 @@
+{"type":"subagent.run.started","lifecycleArtifactVersion":3,"ts":1760000000000,"runId":"fx-failed","mode":"single","cwd":"/workspace/Example-Project","pid":4200}
+{"type":"subagent.step.started","ts":1760000000000,"runId":"fx-failed","stepIndex":0,"agent":"data"}
+{"type":"agent_start","observedAt":1760000000100,"subagentSource":"fx","subagentRunId":"fx-failed","subagentStepIndex":0,"subagentAgent":"data"}
+{"type":"tool_execution_end","toolCallId":"call_fx","toolName":"bash","result":{"content":[{"type":"text","text":"PRIVATE-RESULT"}]},"isError":true,"durationMs":3800,"observedAt":1760000003900,"subagentSource":"fx","subagentRunId":"fx-failed","subagentStepIndex":0,"subagentAgent":"data"}
+{"type":"subagent.step.failed","ts":1760000004000,"runId":"fx-failed","stepIndex":0,"agent":"data","exitCode":1,"durationMs":4000,"tokens":{"input":500,"output":100,"total":600,"window":600,"windowPeak":600}}
+{"type":"subagent.run.completed","lifecycleArtifactVersion":3,"ts":1760000004000,"runId":"fx-failed","status":"failed","durationMs":4000,"totalTokens":{"input":500,"output":100,"total":600,"window":600,"windowPeak":600},"totalCost":{"inputTokens":500,"outputTokens":100,"costUsd":0.002}}
