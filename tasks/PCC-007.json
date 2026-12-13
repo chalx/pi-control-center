@@ -25,7 +25,7 @@
     },
     {
       "id": "AC-2",
-      "description": "Display requested/effective provider, model and thinking, live context/window size, input/output/cache tokens and observed usage/cost if reported. Expose configured and observed values separately; distinguish billing from estimates and inherited defaults.",
+      "description": "Display requested/effective provider, model and thinking, live context/window size, input/output/cache tokens and observed usage/cost if reported. Expose configured and observed values separately; distinguish billing from estimates and inherited defaults. Compare model-level outcomes, duration, observed quota deltas, success and escalation rates; group by provider and task type, show sample sizes and flag attribution uncertainty from overlapping sessions or quota resets.",
       "result": "pending",
       "evidence": ""
     },
@@ -67,6 +67,7 @@
   "notes": [
     "Motivation: Fit-Track FT-014 screenshot showed ~464 min wall time, 388.4k task tokens, ~297k child context, parent max and child high; timing attribution was unavailable. These are owner-provided observations, not a benchmark.",
     "Suggested initial advisory checkpoints: parent 15k tokens/5 min active coordination, planner 25k/5 min, design 40k/10 min, implementation 60k/30 min, QA 30k/10 min, reviewer 40k/15 min; context target 32–64k. Make configurable; do not treat as enforced runtime caps.",
-    "Dependencies: PCC-003 provides dashboard and normalized observability, PCC-004 provides explicit task correlation. PCC-005 quota data may be integrated if available, but missing quota data does not block this task."
+    "Dependencies: PCC-003 provides dashboard and normalized observability, PCC-004 provides explicit task correlation. PCC-005 quota data may be integrated if available, but missing quota data does not block this task.",
+    "Economy-first routing: compare Ollama GLM-5.3 Flash with premium Kimi/DeepSeek on comparable scoped tasks. Report observed usage deltas, success and escalation frequency, not inferred Legacy billing or causal savings."
   ]
 }
