@@ -4,7 +4,7 @@ import {mkdtemp,mkdir,writeFile,readFile,readdir,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
-import {scan,normalizeRun,parseEvents,date as contractDate} from '../src/collector.mjs';
+import {scan,normalizeRun,parseEvents,date as contractDate} from '../dist/server/collector.js';
 
 // Sanitized synthetic fixtures mirroring pi-subagents 0.90.0 lifecycleArtifactVersion 3 shapes
 // (see test/fixtures/v3/README.md and docs/ARTIFACTS.md). PRIVATE-* markers prove exclusion.
@@ -82,7 +82,7 @@ test('fixtures are sanitized: synthetic identifiers and paths only',async()=>{
 });
 
 // ---- contractVersion 2 (PCC-002): additive contract, redaction and new fixture directories ----
-import {CONTRACT_VERSION,REASONS,normalizeRunV2,normalizeEvent,normalizeMission,normalizeSessionHeader,normalizeSessionEntry,normalizeGoal,redact,summarize,sessionKey} from '../src/contract.mjs';
+import {CONTRACT_VERSION,REASONS,normalizeRunV2,normalizeEvent,normalizeMission,normalizeSessionHeader,normalizeSessionEntry,normalizeGoal,redact,summarize,sessionKey} from '../dist/server/contract.js';
 const fixtureRoot=fileURLToPath(new URL('./fixtures/',import.meta.url));
 const rawRun=async id=>JSON.parse(await readFile(join(fixtures,id,'status.json'),'utf8'));
 

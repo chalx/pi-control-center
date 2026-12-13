@@ -4,8 +4,8 @@ import {mkdtemp,mkdir,writeFile,readFile,rm,symlink,utimes,cp} from 'node:fs/pro
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
-import {createIndexer,LIMITS} from '../src/indexer.mjs';
-import {scan} from '../src/collector.mjs';
+import {createIndexer,LIMITS} from '../dist/server/indexer.js';
+import {scan} from '../dist/server/collector.js';
 
 // PCC-002: incremental indexing, explicit correlation, bounded reads and opt-in text over
 // contractVersion 2. Run fixtures are generated in temporary directories because test/fixtures/v3

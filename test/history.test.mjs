@@ -7,15 +7,15 @@ import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {execFile,spawn} from 'node:child_process';
 import {promisify} from 'node:util';
-import {createHistory,HISTORY_FIELDS,HISTORY_DEFAULTS} from '../src/history.mjs';
-import {makeServer,parseArgs,serverOptions} from '../src/server.mjs';
-import {createIndexer} from '../src/indexer.mjs';
+import {createHistory,HISTORY_FIELDS,HISTORY_DEFAULTS} from '../dist/server/history.js';
+import {makeServer,parseArgs,serverOptions} from '../dist/server/server.js';
+import {createIndexer} from '../dist/server/indexer.js';
 
 // PCC-002: durable local history with retention, and the server wiring that uses it. History is
 // written only when a history object is injected; demo mode never touches one. Every value is
 // synthetic and no test binds the default port or writes under the real home directory.
 const T0=1760000000000,iso=ms=>new Date(ms).toISOString(),DAY=86400000;
-const serverPath=fileURLToPath(new URL('../src/server.mjs',import.meta.url));
+const serverPath=fileURLToPath(new URL('../dist/server/cli.js',import.meta.url));
 const v3=fileURLToPath(new URL('./fixtures/v3/',import.meta.url));
 const run=(o={})=>({id:'fx-a',state:'running',agent:'data',project:'Example-Project',startedAt:iso(T0),updatedAt:iso(T0+1000),tokens:1,toolCount:1,turnCount:1,stepCount:1,model:'zai/glm-5.4',thinking:'high',stale:false,...o});
 const lines=async file=>(await readFile(file,'utf8')).split('\n').filter(Boolean).map(l=>JSON.parse(l));

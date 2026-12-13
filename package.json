@@ -8,14 +8,37 @@
     "node": ">=22"
   },
   "scripts": {
-    "start": "node src/server.mjs",
-    "demo": "node src/server.mjs --demo",
-    "test": "node --test test/*.test.mjs && npm run test:quota",
+    "build:server": "tsc -p tsconfig.server.json",
+    "build:web": "vite build",
+    "build": "npm run build:server && npm run build:web",
+    "typecheck": "tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "dev": "vite",
+    "start": "node dist/server/cli.js",
+    "demo": "node dist/server/cli.js --demo",
+    "test": "npm run build && node --test test/*.test.mjs && npm run test:quota",
+    "test:unit": "node --test test/*.test.mjs && npm run test:quota",
+    "test:e2e": "npm run build && playwright test",
     "tasks": "node .pi/scripts/tasks.mjs list",
     "task:next": "node .pi/scripts/tasks.mjs next",
     "test:quota": "node --test .pi/scripts/ollama-balance.test.mjs"
   },
   "bin": {
-    "pi-control-center": "src/server.mjs"
+    "pi-control-center": "dist/server/cli.js"
+  },
+  "dependencies": {
+    "fastify": "^5.12.9"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.13.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "@xyflow/react": "^12.12.1",
+    "elkjs": "^0.12.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
   }
 }
