@@ -1,1 +1,21 @@
-{"name":"pi-control-center","version":"0.1.0","private":true,"type":"module","description":"Local read-only observability for Pi subagents","engines":{"node":">=22"},"scripts":{"start":"node src/server.mjs","demo":"node src/server.mjs --demo","test":"node --test"},"bin":{"pi-control-center":"src/server.mjs"}}
+{
+  "name": "pi-control-center",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local read-only observability for Pi subagents",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "demo": "node src/server.mjs --demo",
+    "test": "node --test test/*.test.mjs && npm run test:quota",
+    "tasks": "node .pi/scripts/tasks.mjs list",
+    "task:next": "node .pi/scripts/tasks.mjs next",
+    "test:quota": "node --test .pi/scripts/ollama-balance.test.mjs"
+  },
+  "bin": {
+    "pi-control-center": "src/server.mjs"
+  }
+}

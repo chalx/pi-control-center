@@ -1,0 +1,54 @@
+{
+  "id": "PCC-003",
+  "title": "Implement production dashboard and execution DAG",
+  "priority": "P0",
+  "status": "backlog",
+  "dependsOn": [
+    "PCC-002"
+  ],
+  "agents": [
+    "pcc-design",
+    "pcc-frontend",
+    "pcc-backend"
+  ],
+  "scope": "P0 — UI and local API. Depends on PCC-002.",
+  "nonGoals": "No agent-control operations or speculative dependencies.",
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "description": "Migrate validated contracts to TypeScript, React/Vite, Fastify and local SSE; preserve localhost-only security and demo/live separation.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-2",
+      "description": "Implement Overview, Dependencies, Sessions, Usage and Settings; responsive dark/light design.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-3",
+      "description": "Use React Flow with deterministic graph layout; show only recorded dependencies, with clear missing-data and cycle states.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-4",
+      "description": "Add run inspector, searchable events and model/usage metadata; keyboard navigation and loading/empty/error states.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-5",
+      "description": "Unit and Playwright coverage with browser screenshots; ensure no raw sensitive arguments reach browser.",
+      "result": "pending",
+      "evidence": ""
+    }
+  ],
+  "review": {
+    "result": "pending",
+    "evidence": ""
+  },
+  "notes": [],
+  "legacyIssue": 3
+}

@@ -1,0 +1,53 @@
+{
+  "id": "PCC-002",
+  "title": "Durable Pi session and mission observability",
+  "priority": "P0",
+  "status": "backlog",
+  "dependsOn": [
+    "PCC-001"
+  ],
+  "agents": [
+    "pcc-observability",
+    "pcc-data"
+  ],
+  "scope": "P0 — Observability engine. Depends on PCC-001.",
+  "nonGoals": "No inferred DAG edges, remote collection, or agent controls.",
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "description": "Define versioned normalized run/session/mission/event contracts and correlation with parent/child IDs; preserve raw IDs only where necessary.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-2",
+      "description": "Index incremental JSONL and mission metadata with bounded reads, replay/idempotence, truncation and stale/deleted artifact handling.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-3",
+      "description": "Store local history with documented retention and no raw transcript collection by default.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-4",
+      "description": "Expose observed task/goal summaries only via explicit opt-in and safe redaction; report unknowns instead of guessing.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-5",
+      "description": "Fixture tests cover duplicates, nested runs, invalid events and missing fields.",
+      "result": "pending",
+      "evidence": ""
+    }
+  ],
+  "review": {
+    "result": "pending",
+    "evidence": ""
+  },
+  "notes": [],
+  "legacyIssue": 2
+}

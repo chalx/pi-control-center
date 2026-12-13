@@ -1,0 +1,4 @@
+---
+description: Read-only runtime and quota validation for Pi Control Center
+---
+Read docs/PI.md and .pi/settings.json; inspect installed Pi/subagents versions, model registry and effective parent + all eight role mappings using actual runtime tools. Run npm run test:quota; run node .pi/scripts/ollama-balance.mjs without exposing key. Launch representative read-only async children for distinct available mapped models (including both Z.AI visual-capable models with a synthetic image if available); one Ollama child at a time, pre/post quota and fallback rules from docs/PI.md. Missing quota means skip Ollama or explicitly fallback, never claim actual Ollama test passed. Verify actual session metadata, run IDs, exit codes, structured attestations. No destructive commands, tracked-file writes, GitHub mutations or artificial quota exhaustion. Report mapping, actual evidence, unknowns, blockers, and whether fallback policy was tested or merely reviewed. $ARGUMENTS

@@ -1,0 +1,50 @@
+{
+  "packages": [
+    "npm:pi-subagents"
+  ],
+  "defaultProvider": "zai",
+  "defaultModel": "glm-5.4",
+  "defaultThinkingLevel": "max",
+  "modelThinkingLevels": {
+    "zai/glm-5.4": "max"
+  },
+  "subagents": {
+    "defaultModel": "zai/glm-5.4",
+    "defaultThinking": "high",
+    "maxThinking": "max",
+    "agentOverrides": {
+      "pcc-planner": {
+        "model": "zai/glm-5.4",
+        "thinking": "max"
+      },
+      "pcc-observability": {
+        "model": "ollama/deepseek-v4-pro:cloud",
+        "thinking": "off"
+      },
+      "pcc-backend": {
+        "model": "ollama/deepseek-v4-pro:cloud",
+        "thinking": "off"
+      },
+      "pcc-frontend": {
+        "model": "ollama/kimi-k3.1-pro:cloud",
+        "thinking": "off"
+      },
+      "pcc-data": {
+        "model": "ollama/minimax-m3:cloud",
+        "thinking": "off"
+      },
+      "pcc-design": {
+        "model": "zai/glm-5.4",
+        "thinking": "high"
+      },
+      "pcc-qa": {
+        "model": "zai/glm-5.3-flash",
+        "thinking": "high"
+      },
+      "pcc-reviewer": {
+        "model": "zai/glm-5.4",
+        "thinking": "max"
+      }
+    }
+  }
+}

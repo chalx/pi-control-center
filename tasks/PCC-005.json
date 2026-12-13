@@ -1,0 +1,48 @@
+{
+  "id": "PCC-005",
+  "title": "Provider usage and Ollama Legacy analytics",
+  "priority": "P1",
+  "status": "backlog",
+  "dependsOn": [
+    "PCC-003"
+  ],
+  "agents": [
+    "pcc-backend",
+    "pcc-data",
+    "pcc-frontend"
+  ],
+  "scope": "P1 — Usage analytics. Depends on PCC-003.",
+  "nonGoals": "No billing operations, no credit purchase, no model routing changes.",
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "description": "Integrate official balance API with existing environment key server-side; cache, honor rate limits and timeout, no key exposure.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-2",
+      "description": "Display session/weekly usage, resets, available credits and timestamp; unknown fields not shown as zero.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-3",
+      "description": "Record observed per-run deltas with attribution limitations; no legacy dollar estimate from tokens.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-4",
+      "description": "Add provider/model/run filters and test thresholds, missing credentials, errors and non-Legacy responses.",
+      "result": "pending",
+      "evidence": ""
+    }
+  ],
+  "review": {
+    "result": "pending",
+    "evidence": ""
+  },
+  "notes": [],
+  "legacyIssue": 5
+}

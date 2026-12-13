@@ -1,0 +1,54 @@
+{
+  "id": "PCC-001",
+  "title": "Validate foundation against real Pi artifacts",
+  "priority": "P0",
+  "status": "ready",
+  "dependsOn": [],
+  "agents": [
+    "pcc-observability",
+    "pcc-backend",
+    "pcc-frontend"
+  ],
+  "scope": "P0 — Foundation. The v0.1 local server, fixture collector, graph, dashboard and five tests are already on main (d220ee7). No dependencies.",
+  "nonGoals": "No new UI framework, remote access, process controls, or publishing user artifacts.",
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "description": "Run `npm test` and verify CI.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-2",
+      "description": "Run `npm start` beside real Pi 1.10.0 / pi-subagents 0.90.0; observe an async subagent start, update and finish.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-3",
+      "description": "Verify discovery roots, status/events fields, run and session IDs, actual model, thinking, state, duration and token fields; document unknowns, no invented fields.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-4",
+      "description": "Add sanitized synthetic contract fixtures matching verified shapes and regression tests (never commit raw private logs or local paths).",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-5",
+      "description": "Verify browser navigation, empty state, and localhost-only access. Report real commands and observed results.",
+      "result": "pending",
+      "evidence": ""
+    }
+  ],
+  "review": {
+    "result": "pending",
+    "evidence": ""
+  },
+  "notes": [
+    "Baseline v0.1 exists on main at d220ee7; CI previously passed. Real Pi artifact and browser acceptance remain pending."
+  ],
+  "legacyIssue": 1
+}

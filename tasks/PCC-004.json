@@ -1,0 +1,47 @@
+{
+  "id": "PCC-004",
+  "title": "Read-only local task dependencies and project DAG",
+  "priority": "P1",
+  "status": "backlog",
+  "dependsOn": [
+    "PCC-003"
+  ],
+  "agents": [
+    "pcc-backend",
+    "pcc-frontend"
+  ],
+  "scope": "P1 — Local task-file integration. Depends on PCC-003. The local tasks directory is authoritative for this project's planning; GitHub Issues/Projects are not required. Optional GitHub integration for other projects is deferred.",
+  "nonGoals": "No task writes from the dashboard, no GitHub authentication or board dependency, no speculative dependency inference.",
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "description": "Configure explicit local project roots and task directories; read the documented JSON task format, bounded and read-only, with safe path handling.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-2",
+      "description": "Load task IDs, priorities, statuses and explicit dependencies; mark missing, malformed, cyclic and unsupported data honestly.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-3",
+      "description": "Show a separate project DAG, blocked tasks and dependency details; correlate missions to task IDs only from explicit evidence.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-4",
+      "description": "Test fixtures for cycles, missing dependencies, invalid schemas, missing folders, cross-project isolation and path traversal.",
+      "result": "pending",
+      "evidence": ""
+    }
+  ],
+  "review": {
+    "result": "pending",
+    "evidence": ""
+  },
+  "notes": [],
+  "legacyIssue": 4
+}

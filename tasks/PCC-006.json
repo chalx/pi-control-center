@@ -1,0 +1,48 @@
+{
+  "id": "PCC-006",
+  "title": "Local CLI packaging and privacy review",
+  "priority": "P1",
+  "status": "backlog",
+  "dependsOn": [
+    "PCC-004",
+    "PCC-005"
+  ],
+  "agents": [
+    "pcc-backend",
+    "pcc-qa"
+  ],
+  "scope": "P1 — Distribution. Depends on PCC-004 and PCC-005.",
+  "nonGoals": "No npm publication or license choice without owner authorization; no remote exposure or process controls.",
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "description": "Package local CLI with one-command startup and configurable roots/port; document supported versions and safe defaults.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-2",
+      "description": "Add CI matrix and end-to-end startup tests; validate macOS and Linux.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-3",
+      "description": "Review local-only access, path handling, input redaction, data retention and update strategy.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-4",
+      "description": "Publish only synthetic demo fixtures and document licensing/distribution decisions before release.",
+      "result": "pending",
+      "evidence": ""
+    }
+  ],
+  "review": {
+    "result": "pending",
+    "evidence": ""
+  },
+  "notes": [],
+  "legacyIssue": 6
+}
