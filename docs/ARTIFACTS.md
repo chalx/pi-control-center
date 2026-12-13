@@ -1,6 +1,6 @@
 # Verified artifact contract: pi-subagents 0.90.0
 
-What Pi Control Center v0.1 reads from local pi-subagents async-run artifacts, and what it deliberately withholds. Verified for Pi 1.10.0 and pi-subagents 0.90.0 (`lifecycleArtifactVersion` 3) on macOS as part of PCC-001.
+What Pi Control Center reads from local pi-subagents artifacts, parent Pi sessions and mission records, and what it deliberately withholds. Verified for Pi 1.10.0 and pi-subagents 0.90.0 (`lifecycleArtifactVersion` 3) on macOS. The v0.1 run contract is the first part; [contractVersion 2](#contractversion-2-pcc-002) (PCC-002) adds sessions, missions, goals, the incremental index and the local history.
 
 ## How this was verified
 
@@ -17,7 +17,8 @@ What Pi Control Center v0.1 reads from local pi-subagents async-run artifacts, a
   events.jsonl         last 64 KiB read
   output-<n>.log       not read
   subagent-log-<id>.md not read
-  mission.json, process-terminal*.json, run-fanout-budget.json, runner.*.log, control/   not read
+  mission.json          read in contractVersion 2 (at most 64 KiB) as a pointer to the mission record
+  process-terminal*.json, run-fanout-budget.json, runner.*.log, control/   not read
 ```
 
 - Roots are directories named `pi-subagents-*` directly under the OS temporary directory, each with an `async-subagent-runs` child. One root was found on the verification machine and matched the path reported by `subagent({ action: "doctor" })`.
@@ -63,7 +64,7 @@ One JSON object per line. Only four values are taken from each event:
 - Bounded reading: the last 64 KiB are read, the first (possibly partial) line of that tail is dropped, the last 400 lines are parsed and the last 80 are kept.
 - Event files observed ranged from 25 lines to more than 3 MB.
 
-## Withheld by design
+## Withheld by design (v0.1)
 
 Never read into a snapshot, even though the artifacts contain them:
 
@@ -72,6 +73,8 @@ Never read into a snapshot, even though the artifacts contain them:
 - Launch internals: `launchContractDigest`, `launchResolvedExtensions`, `runFanoutBudget`, `processTerminal`, `acceptance`, cost fields.
 
 Model and agent identifiers can still reveal project information. Run this only on a trusted local machine.
+
+In contractVersion 2 a run additionally exposes the top-level `processTerminal` projection, the acceptance `status`, `evidenceStatus` and counts, the token breakdown and the provider-reported cost, and the indexer reads the run-directory `mission.json`, session headers and, with `--session-scan`, session entries. Everything else above stays withheld.
 
 ## Diagnostics
 
@@ -87,3 +90,81 @@ Model and agent identifiers can still reveal project information. Run this only 
 - Token totals can double-count nested or aggregate runs and are not billing figures. Cost fields are not exposed.
 - Runs live in a temporary directory and can expire. There is no persistent history.
 - Unknown keys are ignored. An event type that is not listed above is still shown by its type name; only the time, tool and state values above are taken from it, never a payload field. A value whose shape does not match the contract is dropped, never guessed.
+
+## contractVersion 2 (PCC-002)
+
+`/api/snapshot` is produced by the incremental indexer and carries `contractVersion: 2`. The change is additive: every v0.1 field of `runs[]` and `diagnostics` keeps its name and meaning, and `sessions`, `missions`, `goals` and `index` are added. The server adds a `history` summary when history is enabled (`{enabled, recordCount, runCount, missingRunCount, retained}` or `{enabled: false, error}`); the indexer itself omits that key. Verified for the same versions by a second structure-only inspection (112 run directories, 68 `status.json`, 66 run-directory `mission.json` pointers, 14 mission records for this project, 3 parent session files) and by observing live updates. The live snapshot is read-only; the only file the server writes is its own history (below).
+
+### Correlation: explicit identifiers only
+
+| Link | Source | Rule |
+| --- | --- | --- |
+| run -> parent run | `parentWorkflowRunId` (top level, else `steps[0]`) | `parentRunId` when it is a safe identifier. `parentPresent` says whether that id is in this snapshot; a parent that expired is reported with reason `parent-not-in-live-set`, never inferred |
+| run -> children | `workflowChildren.children[].runId` | `children[]` with `present` per id; no edge is drawn between separate runs |
+| run -> mission | run-directory `mission.json` (`missionId`, `missionDir`) | the record `<missionDir>/<missionId>.json` is opened only when it resolves inside the missions root; otherwise the run keeps `missionId` and a reason |
+| run -> session | `status.sessionId` (the parent session file path) | `sessionId` is the uuid segment of a `<timestamp>_<uuid>.jsonl` basename, or a value that is already a safe identifier; the path is withheld. A value of any other form is `null` with `session-id-not-uuid-form` |
+| child session -> session | child session header `parentSession` | read from `steps[0].sessionFile` only under the sessions root; it must name the same session as `status.sessionId`, or `session-link-mismatch` is reported |
+| goal -> session | `custom` entries with `customType: "goal-state"` | latest entry per `goalId`; only with `--session-scan` |
+
+`graph` is unchanged and stays `null` on every real run: no real `status.json` carries `workflowGraph`.
+
+### Run fields added
+
+| Field | Source | Null when |
+| --- | --- | --- |
+| `parentRunId`, `workflowKey` | see above | absent |
+| `parentPresent` | derived from the snapshot | no `parentRunId` |
+| `children[]` | `workflowChildren.children[]` | never; `[]` when there are none |
+| `childSessionParentId` | child session header | no child session file, or it is outside the sessions root, unreadable, or its header is not a session header |
+| `missionId` | run-directory `mission.json` | no pointer |
+| `reasons` | `{parent, mission, session, childSession}` | a non-null value explains the missing related record |
+| `processTerminal` | top-level `processTerminal`: `state` (`observed`, `pending`, `unknown`), runner `exitCode`, `observedAt` | absent |
+| `acceptance` | `steps[0].acceptance`: `status` (`attested`, `verified`, `not-required`, `rejected`), `evidenceStatus`, `criteriaCount`, `runtimeCheckCount`, `verifyRunCount` | absent |
+| `exitCode`, `timedOut` | `steps[0].exitCode`; `timedOut` (top level, else step) | absent; booleans are never coerced |
+| `tokenBreakdown`, `cost` | `totalTokens {input, output, window, windowPeak}`, `totalCost {costUsd, inputTokens, outputTokens}` | absent; the cost is what the provider reported, not a billing figure |
+| `eventCounts`, `eventsIndexed`, `invalidEvents`, `oversizeEvents`, `eventsTruncated` | the incremental event index | never; defaults are `{}`, `0`, `0`, `0`, `false` |
+| `summary` | `steps[0].description` (`task`), `label` | see Summaries |
+
+`sessionId` is the one v0.1 field whose population rule changed: besides a value that is already a safe identifier, the uuid of a Pi session file name is accepted. Both v0.1 fixture assertions (`sessionId === null` for non-uuid names) still hold.
+
+### Incremental indexing
+
+- `status.json` is re-read only when its size or modification time changes; a same-size rewrite inside one modification-time tick is missed until the next write.
+- `events.jsonl` is read from a per-run byte offset. A file larger than 64 KiB is first indexed from its last 64 KiB (`eventsTruncated: true`: counts cover that window and later growth), a smaller one from its start. At most one chunk of 1 MiB per run and 4 MiB in total per update is read (runs are served most recently updated first, and the opt-in session scan shares the same budget), so a backlog is caught up over successive updates (`index.limited`). A file that shrank is re-indexed from its new start and counted in `index.truncations`.
+- Only complete lines are decoded, split on bytes. A line without a usable `type` is counted in `invalidEvents`; a line longer than 1 MiB (none was observed; the largest seen is 260 KB) is skipped and counted in `oversizeEvents`. Duplicate lines count as written.
+- A run directory that disappears, or loses its `status.json`, leaves `runs` and is listed in `index.missing` with its last observed state and time. A stale run keeps `state: "running"` with `stale: true`.
+- The same run id in two directories is one run; the first seen wins unless the other has a strictly newer `updatedAt` (`index.runsDuplicated`). A duplicate directory that lost keeps its state and is not re-read while its files are unchanged.
+- `index` holds per-update counters (`statusReads`, `pointerReads`, `headerReads`, `recordReads`, `eventBytesRead`, `sessionBytesRead`, `truncations`), so an update that reads nothing reports zeros. Real artifacts: the second update after a quiet period reads 0 bytes.
+
+### Sessions
+
+`sessions[]` has one entry per distinct session key among live runs: `id`, `startedAt` and `project` from the session header (the header line, at most 64 KiB, read only when the file resolves inside the sessions root), `parentSessionId`, `runIds`, `runCount`, `firstRunAt`, `lastRunAt`, `accessible` and `scan`. By default nothing else is read. With `--session-scan` the file is indexed incrementally (one chunk of 256 KiB per session per update, lines up to 4 MiB) into counts and allowlisted metadata only: `entryCounts` by entry `type`, `customTypeCounts`, `messageRoles`, the last 20 `modelChanges` (`provider/modelId`, time), the latest `thinkingLevel` and `lastEntryAt`. Message content, tool calls and custom payloads are never returned. A session whose header line is not a valid session header is read again (at most 64 KiB) on every update until it parses. `accessible` says whether the header could be read; `scan` reports the opt-in scan (`enabled`, `bytesRead`, `bytesTotal`, `complete`, `skippedLines`, `invalidLines`); `goalIds` lists the goals seen in the session.
+
+The sessions directory name encoding was not reproduced by inspection; the application never derives a session path from the project layout.
+
+### Goals
+
+`goals[]` (only with `--session-scan`) holds one entry per `goalId` seen in `goal-state` custom entries, the latest entry winning: `sessionId`, `goalId`, `slug` (kept only in strict kebab-case of at most 64 characters, since an agent writes it; any other shape is `null`), `status`, `phase`, `tokensUsed`, `budget` (the token budget when one is recorded), `timeStartedAt`, `criterionCount` and `summary`. Real parent sessions showed the states `active` and `complete` and no recorded budget.
+
+### Missions
+
+`missions[]` holds one entry per distinct mission pointed at by live runs whose record was read: `id`, `status`, `project`, `createdAt`, `updatedAt`, `runIds`, `runCount`, `workflowChildCount`, `decisionCount`, `receiptCount`, `artifactCount`, `usageTokens` (sum over distinct run ids, `null` when no run reports usage), `record: "present"`, `liveRunIds` and `summary`. Only `completed` records were observed; the other documented statuses are passed through as labels. Decisions, receipts and artifacts are counted, not read.
+
+### Summaries (opt-in)
+
+Run `task`/`label`, mission `title`/`objective`/`summary` and goal `objective`/`criteria` are text. Without `--summaries` every summary is `{status: "withheld", reason: "summaries-disabled"}`. With it each field passes `redact()`: control characters, then URLs, paths (known roots, `~/`, Windows drives, any token with two or more slashes), secret assignments (`API_KEY=…`, `token: …`), token shapes (`sk-…`, `ghp_…`, JWTs), e-mail addresses, long mixed tokens; whitespace is normalized, at most 6 lines and 280 characters are kept with an ellipsis. A field with no source text is `unavailable`. Status is never derived from text. Enum-shaped values (`status`, `phase`, `evidenceStatus`, `customType`) are kept only as identifiers: letters, digits, `_ . : -`, at most 64 characters.
+
+### History
+
+With a data directory (the CLI default is `~/.pi-control-center`; `--data-dir` overrides) the server appends `history.jsonl` there: one record per run when a trigger field changes (`state`, `stale`, `model`, `thinking`, `endedAt`, `stepCount`, `acceptance`, `parentRunId`, `workflowKey`, `sessionId`, `missionId`, `artifact`) and one `artifact: "missing"` record when a run's artifacts vanish. Tokens, tool calls, turns and duration are carried along but never trigger a record. The record keys are fixed (`HISTORY_FIELDS`); no event, path or text is ever written, also not with `--summaries`. Retention runs when the file is opened, at least once per hour while recording and whenever the record cap is passed: it removes the samples of runs last seen more than `--retention-days` days ago (1 to 3650, default 30) and then keeps the newest `--history-max-records` records (100 to 1,000,000, default 20000), rewriting the file atomically; the data directory is created when the server starts outside demo mode, so an unusable location is reported at startup; a torn trailing line is healed when the file is opened. `GET /api/history` returns the per-run view (first and last seen, state transitions, artifact presence), newest first, at most 250 runs. Demo mode, and any `makeServer()` call without an injected history, never read or write it.
+
+### Withheld by design in v2
+
+Paths from `mission.json` (`missionDir`, `projectRoot`, `globalIndexDir`) and from mission records (`cwd` beyond its basename, `asyncDir`, `artifact.path`, `ownerSessionId`); session `cwd` beyond its basename; every message, tool call and custom entry payload; goal `objective` and `successCriteria`, run `description`/`label`, mission `title`/`objective`/`summary` unless `--summaries` is on, and then only redacted.
+
+### Unknowns and limits in v2
+
+- Mission `decisions`, `receipts` and non-empty `workflowChildren` were never observed; only their counts are exposed.
+- A goal budget was never recorded in the observed entries; `budget` is `null` there.
+- Paused or queued sessions, `goal-history` entries and `custom_message` payloads are counted by type only.
+- Runs still live in a temporary directory. History preserves the last observed normalized state and marks the artifact `missing`; it does not keep events.

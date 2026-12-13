@@ -1,0 +1,20 @@
+{
+ "schemaVersion": 1,
+ "id": "mission-fx-1",
+ "title": "PRIVATE-MISSION build ~/fx/x",
+ "objective": "PRIVATE-OBJECTIVE",
+ "summary": "PRIVATE-SUMMARY see https://fx.example.com",
+ "status": "completed",
+ "cwd": "/workspace/Example-Project",
+ "ownerSessionId": "00000000-0000-4000-8000-000000000001",
+ "createdAt": "2025-10-09T10:13:20.000Z",
+ "updatedAt": "2025-10-09T11:00:00.000Z",
+ "runs": [
+  {"runId": "fx-root", "mode": "workflow", "status": "completed", "startedAt": "2025-10-09T10:13:20.000Z", "completedAt": "2025-10-09T11:00:00.000Z", "asyncDir": "/runs/fx-root", "usage": {"tokens": 1500}},
+  {"runId": "fx-child-a", "mode": "single", "status": "completed", "startedAt": "2025-10-09T10:14:00.000Z", "completedAt": "2025-10-09T10:15:00.000Z", "asyncDir": "/runs/fx-child-a", "usage": {"tokens": 400}}
+ ],
+ "workflowChildren": [],
+ "decisions": [],
+ "receipts": [],
+ "artifacts": [{"kind": "status", "path": "/runs/fx-root/status.json"}]
+}

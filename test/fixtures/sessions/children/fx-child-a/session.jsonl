@@ -1,0 +1,2 @@
+{"type":"session","version":3,"id":"00000000-0000-4000-8000-000000000002","timestamp":"2025-10-09T10:13:30.000Z","cwd":"/workspace/Example-Project","parentSession":"/sessions/example/1760000000000_00000000-0000-4000-8000-000000000001.jsonl"}
+{"type":"message","id":"c1","parentId":null,"timestamp":"2025-10-09T10:13:31.000Z","message":{"role":"assistant","content":[{"type":"text","text":"PRIVATE-CHILD"}]}}

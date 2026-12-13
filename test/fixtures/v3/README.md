@@ -12,3 +12,5 @@ Synthetic copies of the async-run artifact shapes that Pi Control Center reads. 
   - `fx-stopped`: stopped run without a top-level `toolCount`.
   - `fx-no-status`: directory without `status.json` (counted as `statusless`).
 - `events.jsonl` files use `ts` on wrapper events and `observedAt` on child session events.
+
+PCC-002: version 2 (contractVersion 2) fixtures are not added here. This directory is pinned by `test/contract.test.mjs` (five directories, four runs, no uuid-shaped strings); synthetic session and mission fixtures live in `test/fixtures/sessions` and `test/fixtures/missions`, and run fixtures for the indexer are generated at test time in temporary directories.

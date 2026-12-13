@@ -1,7 +1,7 @@
 # Roadmap
 
 - PCC-001 — Foundation and real Pi adapter: repository, fixture tests, bounded read-only collector, UI skeleton, actual macOS Pi 1.10.0 / pi-subagents 0.90.0 smoke. Verified against real artifacts; see docs/ARTIFACTS.md and the evidence in tasks/PCC-001.json.
-- PCC-002 — Durable session/mission indexing, explicit run correlation, actual event types and agent goal summaries with opt-in safe redaction. Avoid deriving status from LLM output. Verify retention and nested run totals.
+- PCC-002 — Durable session/mission indexing, explicit run correlation, actual event types and agent goal summaries with opt-in safe redaction. Avoid deriving status from LLM output. Verify retention and nested run totals. Implemented as the contractVersion 2 indexer, local history and server wiring; see docs/ARTIFACTS.md and the evidence in tasks/PCC-002.json. Dashboard views for sessions, missions and goals follow with PCC-003.
 - PCC-003 — React/TypeScript + Vite, accessible UI components, React Flow + ELK, Fastify API, SSE, SQLite history. Preserve validated contracts; verify frontend with Playwright.
 - PCC-004 — Local task-file project DAG, explicit dependencies and task status, read-only adapter for configured project roots. Optional GitHub integration for other projects is deferred.
 - PCC-005 — Ollama Balance API server-side with existing local key, cache/rate-limit, safe normalized fields and per-run observed quota deltas. No key exposure, billing operations, or estimated zero cost for missing data.
