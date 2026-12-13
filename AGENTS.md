@@ -1,6 +1,6 @@
 # Pi Control Center — agent rules
 
-This is a local, read-only observability application. Read README.md, docs/ROADMAP.md, docs/PI.md and tasks/README.md. The six tasks/PCC-*.json files are the sole backlog; GitHub issues are historical and GitHub is only used for source control and CI. No GitHub Board or gh authentication is needed for orchestration.
+This is a local, read-only observability application. Read README.md, docs/ROADMAP.md, docs/PI.md and tasks/README.md. The tasks/PCC-*.json files are the sole backlog; GitHub issues are historical and GitHub is only used for source control and CI. No GitHub Board or gh authentication is needed for orchestration.
 
 Parent orchestrator owns task files, integration, status and evidence. Run the selector before starting; only one active task. Inspect branch, worktree and dirty files; preserve existing changes. Use scoped paths, async children, separate worktrees for parallel writers, one Ollama child active at a time per orchestrator. Never fabricate results or dependencies. No destructive changes, secret logging, raw private artifacts, remote listener, agent controls or scope creep. No push, merge, publication or deployment without explicit owner approval. Local commits are allowed only after scoped QA and review, preserving existing user edits. No changes to another project.
 

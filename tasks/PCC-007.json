@@ -1,0 +1,72 @@
+{
+  "id": "PCC-007",
+  "title": "Agent execution efficiency, budgets and bottleneck detection",
+  "priority": "P0",
+  "status": "backlog",
+  "dependsOn": [
+    "PCC-003",
+    "PCC-004"
+  ],
+  "agents": [
+    "pcc-observability",
+    "pcc-data",
+    "pcc-backend",
+    "pcc-frontend",
+    "pcc-qa"
+  ],
+  "scope": "Execution efficiency dashboard and policy diagnostics for Pi parent/child runs and local tasks. Use verified event contracts and explicit task correlation; preserve read-only v1. Design a separate opt-in enforcement phase for runtime-supported control operations, subject to explicit owner approval.",
+  "nonGoals": "No automatic killing, cancellation, model switching, context reset, steering, task writes, remote exposure or spending controls in the read-only phase; no inferred costs, invented event fields or raw private transcripts. Any runtime control requires a separately approved implementation plan.",
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "description": "Measure per-run and per-task wall time, observed active inference/tool/wait intervals, time to first token and output tokens/sec only where verified events support them; handle overlaps, missing data and nested runs without double counting. Show bottleneck breakdown and unknown intervals explicitly.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-2",
+      "description": "Display requested/effective provider, model and thinking, live context/window size, input/output/cache tokens and observed usage/cost if reported. Expose configured and observed values separately; distinguish billing from estimates and inherited defaults.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-3",
+      "description": "Support read-only per-project/role/task soft token, wall-time and context budgets; show thresholds, remaining budget and exceeded state with source and reason. Detect stalled progress, excessive polling, repeated tool calls and repeated fix/QA/review cycles using sanitized fingerprints or lifecycle metadata; distinguish long legitimate commands from confirmed stalls.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-4",
+      "description": "Show actionable recommendations for scoped handoffs, fresh sessions/checkpoints, context compaction, role-specific thinking/model levels, parallel independent work and at most two fix/review cycles; use actual runtime capability metadata and never claim unsupported options are available.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-5",
+      "description": "Add dashboard run/task inspector with timing breakdown, token throughput, context growth, budget alerts and repeat/stale indicators; show missing-data states and demo/live separation; no private content or raw command text.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-6",
+      "description": "Document a separately approvable control-plane design for hard budgets, timeouts, safe cancellation/checkpointing, actual model/thinking overrides, compaction, event-driven coordination and bounded retry enforcement. Specify capability discovery, owner opt-in, confirmation, audit, safe writer recovery, no destructive defaults and failure semantics. Do not implement mutating operations in this read-only task.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-7",
+      "description": "Verify with sanitized synthetic fixtures plus real local Pi artifacts: fast and slow runs, long tool, idle/wait, nested children, repeated events, missing metrics, stale artifacts, threshold boundaries and privacy regression. Run unit and Playwright tests and independent review.",
+      "result": "pending",
+      "evidence": ""
+    }
+  ],
+  "review": {
+    "result": "pending",
+    "evidence": ""
+  },
+  "notes": [
+    "Motivation: Fit-Track FT-014 screenshot showed ~464 min wall time, 388.4k task tokens, ~297k child context, parent max and child high; timing attribution was unavailable. These are owner-provided observations, not a benchmark.",
+    "Suggested initial advisory checkpoints: parent 15k tokens/5 min active coordination, planner 25k/5 min, design 40k/10 min, implementation 60k/30 min, QA 30k/10 min, reviewer 40k/15 min; context target 32–64k. Make configurable; do not treat as enforced runtime caps.",
+    "Dependencies: PCC-003 provides dashboard and normalized observability, PCC-004 provides explicit task correlation. PCC-005 quota data may be integrated if available, but missing quota data does not block this task."
+  ]
+}

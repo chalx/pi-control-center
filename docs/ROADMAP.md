@@ -7,4 +7,6 @@
 - PCC-005 — Ollama Balance API server-side with existing local key, cache/rate-limit, safe normalized fields and per-run observed quota deltas. No key exposure, billing operations, or estimated zero cost for missing data.
 - PCC-006 — Packaging, privacy review, npm local CLI, optional local authentication. Read-only V1; process control is separate and requires explicit authorization design.
 
+- PCC-007 — Agent execution efficiency: observed timing/token/context telemetry, soft budgets, repeated work and stall detection, task/run diagnostics, and a separately approvable enforcement design. P0 after PCC-003/PCC-004; read-only until explicit control-plane approval.
+
 Authoritative backlog: tasks/PCC-*.json. Historical GitHub issues are not used for scheduling or status.
