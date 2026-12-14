@@ -122,7 +122,7 @@ export function DependenciesView({
         <div>
           <h1 className="page-title">Recorded execution dependencies</h1>
           <p className="page-subtitle">
-            Deterministic ELK layout over recorded workflowGraph objects only. No inferred edges.
+            Deterministic ELK layout over recorded workflowGraph objects only. No inferred edges. Local task-file dependencies live separately under Project DAG.
           </p>
         </div>
 

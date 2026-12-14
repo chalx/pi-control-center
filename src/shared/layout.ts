@@ -1,13 +1,30 @@
 import ELKModule from 'elkjs/lib/elk.bundled.js';
 import { analyzeWorkflowGraph } from './graph.js';
-import type { GraphEdge, GraphNode, WorkflowGraph } from './types.js';
+import type {
+  GraphEdge,
+  GraphNode,
+  ProjectGraphEdge,
+  TaskProjectRecord,
+  TaskRecord,
+  WorkflowGraph,
+} from './types.js';
 
 export type LayoutDirection = 'DOWN' | 'RIGHT';
 
 export const NODE_WIDTH = 220;
 export const NODE_HEIGHT = 78;
 
+export const PROJECT_NODE_WIDTH = 248;
+export const PROJECT_NODE_HEIGHT = 96;
+
 export interface PositionedNode extends GraphNode {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface PositionedTaskNode extends TaskRecord {
   x: number;
   y: number;
   width: number;
@@ -31,6 +48,27 @@ export type GraphLayoutResult =
       direction: LayoutDirection;
       nodes: PositionedNode[];
       edges: GraphEdge[];
+      topologicalOrder: string[];
+      width: number;
+      height: number;
+    };
+
+export type ProjectGraphLayoutResult =
+  | {
+      status: 'empty';
+    }
+  | {
+      status: 'cycle';
+      tasks: TaskRecord[];
+      edges: ProjectGraphEdge[];
+      cycleNodeIds: string[];
+      cycles: string[][];
+    }
+  | {
+      status: 'acyclic';
+      direction: LayoutDirection;
+      nodes: PositionedTaskNode[];
+      edges: ProjectGraphEdge[];
       topologicalOrder: string[];
       width: number;
       height: number;
@@ -77,10 +115,61 @@ function resolveElkConstructor(): ElkConstructorLike {
   throw new Error('Failed to resolve ELK constructor');
 }
 
+const compareStr = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
 function normalizeCoord(value: number | undefined): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
   const rounded = Math.round(value * 100) / 100;
   return Object.is(rounded, -0) ? 0 : rounded;
+}
+
+async function runDeterministicElkLayout(
+  nodes: ReadonlyArray<{ id: string; width: number; height: number }>,
+  edges: ReadonlyArray<{ source: string; target: string }>,
+  direction: LayoutDirection,
+): Promise<{
+  width: number;
+  height: number;
+  byId: Map<string, ElkChildOut>;
+}> {
+  const ElkCtor = resolveElkConstructor();
+  const elk = new ElkCtor();
+
+  const elkInput = {
+    id: 'root',
+    layoutOptions: {
+      'elk.algorithm': 'layered',
+      'elk.direction': direction,
+      'elk.spacing.nodeNode': '36',
+      'elk.layered.spacing.nodeNodeBetweenLayers': '64',
+      'elk.layered.nodePlacement.strategy': 'BRANDES_KOEPF',
+      'elk.layered.crossingMinimization.strategy': 'LAYER_SWEEP',
+      'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
+      'elk.randomSeed': '1',
+    },
+    children: nodes.map((node) => ({
+      id: node.id,
+      width: node.width,
+      height: node.height,
+    })),
+    edges: edges.map((edge) => ({
+      id: `e:${edge.source}->${edge.target}`,
+      sources: [edge.source],
+      targets: [edge.target],
+    })),
+  };
+
+  const laidOut = await elk.layout(elkInput);
+  const byId = new Map<string, ElkChildOut>();
+  for (const child of laidOut.children ?? []) {
+    byId.set(child.id, child);
+  }
+
+  return {
+    width: normalizeCoord(laidOut.width),
+    height: normalizeCoord(laidOut.height),
+    byId,
+  };
 }
 
 /**
@@ -106,41 +195,18 @@ export async function layoutWorkflowGraph(
     };
   }
 
-  const ElkCtor = resolveElkConstructor();
-  const elk = new ElkCtor();
-
-  const elkInput = {
-    id: 'root',
-    layoutOptions: {
-      'elk.algorithm': 'layered',
-      'elk.direction': direction,
-      'elk.spacing.nodeNode': '36',
-      'elk.layered.spacing.nodeNodeBetweenLayers': '64',
-      'elk.layered.nodePlacement.strategy': 'BRANDES_KOEPF',
-      'elk.layered.crossingMinimization.strategy': 'LAYER_SWEEP',
-      'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
-      'elk.randomSeed': '1',
-    },
-    children: analysis.nodes.map((node) => ({
+  const laidOut = await runDeterministicElkLayout(
+    analysis.nodes.map((node) => ({
       id: node.id,
       width: NODE_WIDTH,
       height: NODE_HEIGHT,
     })),
-    edges: analysis.edges.map((edge) => ({
-      id: `e:${edge.source}->${edge.target}`,
-      sources: [edge.source],
-      targets: [edge.target],
-    })),
-  };
-
-  const laidOut = await elk.layout(elkInput);
-  const byId = new Map<string, ElkChildOut>();
-  for (const child of laidOut.children ?? []) {
-    byId.set(child.id, child);
-  }
+    analysis.edges,
+    direction,
+  );
 
   const positionedNodes: PositionedNode[] = analysis.nodes.map((node) => {
-    const child = byId.get(node.id);
+    const child = laidOut.byId.get(node.id);
     return {
       ...node,
       x: normalizeCoord(child?.x),
@@ -156,7 +222,104 @@ export async function layoutWorkflowGraph(
     nodes: positionedNodes,
     edges: analysis.edges,
     topologicalOrder: analysis.topologicalOrder,
-    width: normalizeCoord(laidOut.width),
-    height: normalizeCoord(laidOut.height),
+    width: laidOut.width,
+    height: laidOut.height,
+  };
+}
+
+function dedupeProjectEdges(
+  rawEdges: readonly ProjectGraphEdge[],
+  taskIds: ReadonlySet<string>,
+): ProjectGraphEdge[] {
+  const seen = new Set<string>();
+  const out: ProjectGraphEdge[] = [];
+  for (const edge of rawEdges) {
+    if (!taskIds.has(edge.source) || !taskIds.has(edge.target)) continue;
+    const key = `${edge.source}\0${edge.target}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ source: edge.source, target: edge.target });
+  }
+  out.sort((a, b) => compareStr(a.source, b.source) || compareStr(a.target, b.target));
+  return out;
+}
+
+/**
+ * Deterministic ELK layered layout over a local task project DAG.
+ * Refuses cyclic graphs BEFORE invoking ELK and returns empty without invoking ELK when there
+ * are no valid tasks.
+ */
+export async function layoutProjectGraph(
+  project: TaskProjectRecord,
+  direction: LayoutDirection = 'DOWN',
+): Promise<ProjectGraphLayoutResult> {
+  const sortedTasks = [...project.tasks].sort((a, b) => compareStr(a.id, b.id));
+  const taskIds = new Set(sortedTasks.map((t) => t.id));
+
+  if (project.graph.status === 'cycle') {
+    return {
+      status: 'cycle',
+      tasks: sortedTasks,
+      edges: dedupeProjectEdges(project.graph.edges, taskIds),
+      cycleNodeIds: [...project.graph.cycleNodeIds].sort(compareStr),
+      cycles: project.graph.cycles
+        .map((trace) => [...trace])
+        .sort((a, b) => compareStr(a.join('\0'), b.join('\0'))),
+    };
+  }
+
+  if (project.graph.status === 'empty' || sortedTasks.length === 0) {
+    return { status: 'empty' };
+  }
+
+  const sortedEdges = dedupeProjectEdges(project.graph.edges, taskIds);
+
+  // Defensive acyclicity check before invoking ELK, even on manually constructed inputs.
+  const verification = analyzeWorkflowGraph({
+    nodes: sortedTasks.map((t) => ({ id: t.id, label: t.id, state: 'unknown', runId: null })),
+    edges: sortedEdges,
+  });
+  if (verification.status === 'missing') {
+    return { status: 'empty' };
+  }
+  if (verification.status === 'cycle') {
+    return {
+      status: 'cycle',
+      tasks: sortedTasks,
+      edges: sortedEdges,
+      cycleNodeIds: verification.cycleNodeIds,
+      cycles: verification.cycles,
+    };
+  }
+
+  const laidOut = await runDeterministicElkLayout(
+    sortedTasks.map((task) => ({
+      id: task.id,
+      width: PROJECT_NODE_WIDTH,
+      height: PROJECT_NODE_HEIGHT,
+    })),
+    sortedEdges,
+    direction,
+  );
+
+  const positionedNodes: PositionedTaskNode[] = sortedTasks.map((task) => {
+    const child = laidOut.byId.get(task.id);
+    return {
+      ...task,
+      x: normalizeCoord(child?.x),
+      y: normalizeCoord(child?.y),
+      width: normalizeCoord(child?.width ?? PROJECT_NODE_WIDTH) || PROJECT_NODE_WIDTH,
+      height: normalizeCoord(child?.height ?? PROJECT_NODE_HEIGHT) || PROJECT_NODE_HEIGHT,
+    };
+  });
+
+  return {
+    status: 'acyclic',
+    direction,
+    nodes: positionedNodes,
+    edges: sortedEdges,
+    topologicalOrder: verification.topologicalOrder,
+    width: laidOut.width,
+    height: laidOut.height,
   };
 }

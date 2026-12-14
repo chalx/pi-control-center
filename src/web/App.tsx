@@ -27,6 +27,7 @@ import {
 } from './components/StatusBadge.js';
 import { OverviewView } from './views/OverviewView.js';
 import { DependenciesView } from './views/DependenciesView.js';
+import { ProjectDagView } from './views/ProjectDagView.js';
 import { SessionsView } from './views/SessionsView.js';
 import { UsageView } from './views/UsageView.js';
 import { SettingsView } from './views/SettingsView.js';
@@ -177,7 +178,11 @@ export function App() {
     setActiveView('dependencies');
   }, []);
 
-  // Global keyboard shortcuts: 1-5 view tabs, / search focus, Escape close drawer.
+  const handleJumpToSessions = useCallback(() => {
+    setActiveView('sessions');
+  }, []);
+
+  // Global keyboard shortcuts: 1-6 view tabs, / search focus, Escape close drawer.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -188,7 +193,7 @@ export function App() {
       }
       if (isTypingTarget(e.target)) return;
 
-      if (e.key >= '1' && e.key <= '5') {
+      if (e.key >= '1' && e.key <= String(VIEW_ORDER.length)) {
         const idx = Number(e.key) - 1;
         const nextView = VIEW_ORDER[idx];
         if (nextView) {
@@ -238,16 +243,24 @@ export function App() {
     [projectRuns],
   );
   const sessionCount = snapshot?.sessions.length ?? 0;
+  const totalTasksCount = useMemo(() => {
+    const tp = snapshot?.taskProjects;
+    if (!tp || !tp.configured) return 0;
+    return tp.projects.reduce((sum, p) => sum + p.stats.tasksLoaded, 0);
+  }, [snapshot]);
 
   const navItems: ReadonlyArray<{ id: ViewId; label: string; badge: number | null }> = [
     { id: 'overview', label: 'Overview', badge: runningCount > 0 ? runningCount : null },
     { id: 'dependencies', label: 'Dependencies', badge: graphCount > 0 ? graphCount : null },
+    { id: 'tasks', label: 'Project DAG', badge: totalTasksCount > 0 ? totalTasksCount : null },
     { id: 'sessions', label: 'Sessions', badge: sessionCount > 0 ? sessionCount : null },
     { id: 'usage', label: 'Usage', badge: null },
     { id: 'settings', label: 'Settings', badge: null },
   ];
 
-  const scanLimited = Boolean(snapshot?.diagnostics.limited || snapshot?.index.limited);
+  const scanLimited = Boolean(
+    snapshot?.diagnostics.limited || snapshot?.index.limited || snapshot?.taskProjects?.limited,
+  );
 
   const renderMainBody = () => {
     if (loading && !snapshot) {
@@ -295,6 +308,13 @@ export function App() {
             runsById={runsById}
             preferredRunId={preferredDagRunId}
             onInspectRunInOverview={handleInspectRunInOverview}
+          />
+        ) : null}
+
+        {activeView === 'tasks' ? (
+          <ProjectDagView
+            snapshot={snapshot}
+            onJumpToSessions={handleJumpToSessions}
           />
         ) : null}
 

@@ -1594,6 +1594,254 @@
   line-height: 1.55;
 }
 
+.settings-project-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.settings-project-row {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-project-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.settings-project-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+/* Project Task DAG & Priority/Task Badges */
+.pill-2xs {
+  font-size: 0.625rem;
+  padding: 0 5px;
+  line-height: 1.45;
+}
+
+.priority-p0 {
+  color: var(--status-failed-fg);
+  background: var(--status-failed-bg);
+  border-color: var(--status-failed-border);
+}
+
+.priority-p1 {
+  color: var(--status-stale-fg);
+  background: var(--status-stale-bg);
+  border-color: var(--status-stale-border);
+}
+
+.priority-p2 {
+  color: var(--status-running-fg);
+  background: var(--status-running-bg);
+  border-color: var(--status-running-border);
+}
+
+.priority-p3 {
+  color: var(--status-unknown-fg);
+  background: var(--status-unknown-bg);
+  border-color: var(--status-unknown-border);
+}
+
+.project-dag-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.project-switcher-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-xs);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.project-switcher-select {
+  max-width: 360px;
+  width: 100%;
+}
+
+.project-degraded-strip {
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+}
+
+.task-node-card {
+  width: 248px;
+  height: 96px;
+  padding: 8px 11px 8px 13px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-default);
+  border-left-width: 4px;
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  font-family: var(--font-sans);
+}
+
+.task-node-card:hover {
+  background: var(--bg-raised);
+}
+
+.task-node-blocked {
+  border-color: var(--status-failed-border);
+}
+
+.task-node-card[data-selected='true'] {
+  background: var(--bg-raised);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), var(--shadow-sm);
+}
+
+.task-node-accent-done {
+  border-left-color: var(--status-completed-border);
+}
+
+.task-node-accent-in_progress {
+  border-left-color: var(--status-running-border);
+}
+
+.task-node-accent-qa {
+  border-left-color: var(--status-waiting-border);
+}
+
+.task-node-accent-review {
+  border-left-color: var(--status-paused-border);
+}
+
+.task-node-accent-ready {
+  border-left-color: var(--accent);
+}
+
+.task-node-accent-backlog {
+  border-left-color: var(--status-unknown-border);
+}
+
+.task-node-accent-blocked {
+  border-left-color: var(--status-failed-border);
+}
+
+.task-node-accent-unsupported {
+  border-left-color: var(--status-stale-border);
+}
+
+.task-node-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.task-node-ident {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.task-node-id {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.task-node-title {
+  display: block;
+  width: 100%;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.35;
+}
+
+.task-node-title-missing {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.task-node-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.task-node-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.task-node-meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.task-blocking-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.task-blocking-label {
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.task-mission-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
 /* Footer */
 .app-footer {
   background: var(--bg-surface);
@@ -1707,6 +1955,29 @@
   .dag-shell,
   .dag-canvas-wrap {
     min-height: 320px;
+  }
+
+  .dag-toolbar .pill {
+    white-space: normal;
+  }
+
+  .dag-state-box {
+    padding: var(--sp-3);
+    min-height: 260px;
+  }
+
+  .dag-cycle-alert {
+    padding: var(--sp-3);
+  }
+
+  .project-dag-controls,
+  .project-switcher-label {
+    width: 100%;
+  }
+
+  .project-switcher-select {
+    max-width: 100%;
+    flex: 1 1 auto;
   }
 
   .desktop-table-only {

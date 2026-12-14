@@ -1,4 +1,4 @@
-import type { CONTRACT_VERSION, LIMITS } from './constants.js';
+import type { CONTRACT_VERSION, LIMITS, TASK_LIMITS } from './constants.js';
 
 export type SnapshotMode = 'local' | 'demo';
 
@@ -272,6 +272,7 @@ export interface Snapshot {
   index: IndexStats;
   quota: QuotaInfo | null;
   history?: HistorySummary;
+  taskProjects?: TaskProjectsSnapshot;
 }
 
 export interface HistoryTransition {
@@ -310,4 +311,182 @@ export interface SseHeartbeatEvent {
 export interface SseErrorEvent {
   error: string;
   at: string;
+}
+
+export type TaskPriority = 'P0' | 'P1' | 'P2' | 'P3';
+export type TaskStatus =
+  | 'backlog'
+  | 'ready'
+  | 'in_progress'
+  | 'qa'
+  | 'review'
+  | 'blocked'
+  | 'done'
+  | 'unsupported';
+export type TaskReviewResult = 'pending' | 'pass' | 'fail' | 'unsupported';
+export type TaskIssueSeverity = 'error' | 'warning' | 'info';
+export type TaskIssueCode =
+  | 'missing-folder'
+  | 'unreadable-folder'
+  | 'path-traversal-rejected'
+  | 'path-outside-project-root'
+  | 'symlink-rejected'
+  | 'unreadable-file'
+  | 'file-too-large'
+  | 'file-limit-exceeded'
+  | 'byte-budget-exceeded'
+  | 'malformed-json'
+  | 'unsupported-schema'
+  | 'invalid-schema'
+  | 'missing-field'
+  | 'unsupported-status'
+  | 'unsupported-priority'
+  | 'unsupported-field'
+  | 'filename-id-mismatch'
+  | 'duplicate-task-id'
+  | 'invalid-dependency-id'
+  | 'duplicate-dependency'
+  | 'dependency-limit-exceeded'
+  | 'missing-dependency'
+  | 'dependency-cycle'
+  | 'active-with-unsatisfied-dependency'
+  | 'done-with-unsatisfied-dependency'
+  | 'multiple-active-tasks';
+
+export interface TaskDiagnosticIssue {
+  code: TaskIssueCode;
+  severity: TaskIssueSeverity;
+  file: string | null;
+  taskId: string | null;
+  refId: string | null;
+  message: string;
+}
+
+export type TaskBlockReason =
+  | 'explicit-blocked-status'
+  | 'unsatisfied-dependency'
+  | 'missing-dependency'
+  | 'dependency-cycle'
+  | 'unsupported-status';
+
+export interface TaskBlockingInfo {
+  isBlocked: boolean;
+  reasons: TaskBlockReason[];
+  unsatisfiedDependencyIds: string[];
+  missingDependencyIds: string[];
+  cycleDependencyIds: string[];
+}
+
+export interface TaskAcceptanceSummary {
+  total: number;
+  passed: number;
+  failed: number;
+  pending: number;
+  notRun: number;
+  waived: number;
+}
+
+export type MissionCorrelationEvidence =
+  | 'mission-task-id'
+  | 'mission-task-ids'
+  | 'mission-label'
+  | 'task-mission-id';
+
+export interface CorrelatedMissionLink {
+  missionId: string;
+  missionStatus: string;
+  liveRunCount: number;
+  runCount: number;
+  evidence: MissionCorrelationEvidence[];
+}
+
+export interface TaskRecord {
+  id: string;
+  fileName: string;
+  title: string | null;
+  priority: TaskPriority | null;
+  status: TaskStatus;
+  dependsOn: string[];
+  resolvedDependsOn: string[];
+  missingDependsOn: string[];
+  dependents: string[];
+  agents: string[];
+  acceptance: TaskAcceptanceSummary | null;
+  reviewResult: TaskReviewResult | null;
+  unsupportedFields: string[];
+  blocking: TaskBlockingInfo;
+  correlatedMissions: CorrelatedMissionLink[];
+}
+
+export interface ProjectGraphEdge {
+  source: string;
+  target: string;
+}
+
+export type ProjectGraphState =
+  | { status: 'empty'; nodes: []; edges: [] }
+  | { status: 'acyclic'; nodes: string[]; edges: ProjectGraphEdge[]; topologicalOrder: string[] }
+  | {
+      status: 'cycle';
+      nodes: string[];
+      edges: ProjectGraphEdge[];
+      cycleNodeIds: string[];
+      cycles: string[][];
+    };
+
+export type ProjectTasksStatus =
+  | 'ok'
+  | 'degraded'
+  | 'cycle'
+  | 'missing-folder'
+  | 'empty'
+  | 'invalid-path'
+  | 'unreadable';
+
+export type ProjectMissionCorrelationStatus =
+  | 'correlated'
+  | 'no-explicit-evidence'
+  | 'no-project-missions'
+  | 'project-root-not-configured';
+
+export interface ProjectMissionCorrelationSummary {
+  status: ProjectMissionCorrelationStatus;
+  sameProjectMissionCount: number;
+  correlatedMissionCount: number;
+  correlatedTaskCount: number;
+  uncorrelatedMissionIds: string[];
+}
+
+export interface TaskProjectStats {
+  filesScanned: number;
+  tasksLoaded: number;
+  blockedTasks: number;
+  missingDependencies: number;
+  malformedFiles: number;
+  ignoredFiles: number;
+  issueCount: number;
+  bytesRead: number;
+  limited: boolean;
+}
+
+export interface TaskProjectRecord {
+  id: string;
+  name: string;
+  projectRootConfigured: boolean;
+  tasksDirExplicit: boolean;
+  status: ProjectTasksStatus;
+  tasks: TaskRecord[];
+  graph: ProjectGraphState;
+  issues: TaskDiagnosticIssue[];
+  stats: TaskProjectStats;
+  missionCorrelation: ProjectMissionCorrelationSummary;
+}
+
+export type TaskLimits = { [K in keyof typeof TASK_LIMITS]: number };
+
+export interface TaskProjectsSnapshot {
+  configured: boolean;
+  projects: TaskProjectRecord[];
+  limits: TaskLimits;
+  limited: boolean;
 }

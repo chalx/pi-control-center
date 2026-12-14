@@ -9,6 +9,7 @@ import { HISTORY_DEFAULTS, type HistoryStore } from './history.js';
 import { demo } from './demo.js';
 import { loadAssetAllowlist, readSafeAsset, type StaticAssetEntry } from './assets.js';
 import { createSseHub } from './sse.js';
+import type { ProjectSourceConfig } from './tasks.js';
 import type {
   HistoryReport,
   IndexerLimits,
@@ -49,6 +50,8 @@ export interface CliOptions {
   sessionScan: boolean;
   sessionsRoot: string;
   missionsRoot: string;
+  projectRoots: string[];
+  tasksDirs: string[];
 }
 
 // CLI flags. v0.1/v0.2 flags and their exact error messages are preserved.
@@ -64,6 +67,8 @@ export function parseArgs(args: string[]): CliOptions {
     sessionScan: false,
     sessionsRoot: join(agentDir(), 'sessions'),
     missionsRoot: join(agentDir(), 'missions'),
+    projectRoots: [],
+    tasksDirs: [],
   };
   let i = 0;
   const value = (flag: string): string => {
@@ -93,6 +98,14 @@ export function parseArgs(args: string[]): CliOptions {
       options.sessionsRoot = value(flag);
     } else if (flag === '--missions-root') {
       options.missionsRoot = value(flag);
+    } else if (flag === '--project-root') {
+      const v = value(flag);
+      if (v.includes('\0')) throw Error('Invalid --project-root');
+      options.projectRoots.push(v);
+    } else if (flag === '--tasks-dir') {
+      const v = value(flag);
+      if (v.includes('\0')) throw Error('Invalid --tasks-dir');
+      options.tasksDirs.push(v);
     } else if (flag === '--retention-days') {
       options.retentionDays = integer(flag, 1, 3650);
     } else if (flag === '--history-max-records') {
@@ -124,6 +137,9 @@ export interface ServerOptions {
   ssePollMs?: number;
   sseHeartbeatMs?: number;
   maxSseClients?: number;
+  projectRoots?: string[];
+  tasksDirs?: string[];
+  projects?: ProjectSourceConfig[];
 }
 
 // The CLI option names map explicitly onto createApp/makeServer options; nothing is spread blindly.
@@ -135,6 +151,8 @@ export function serverOptions(options: CliOptions): Omit<ServerOptions, 'history
     missionsRoot: options.missionsRoot,
     summaries: options.summaries,
     sessionScan: options.sessionScan,
+    ...(options.projectRoots.length ? { projectRoots: options.projectRoots } : {}),
+    ...(options.tasksDirs.length ? { tasksDirs: options.tasksDirs } : {}),
   };
 }
 
@@ -160,6 +178,9 @@ export function createApp({
   ssePollMs = 2000,
   sseHeartbeatMs = 15000,
   maxSseClients = 16,
+  projectRoots,
+  tasksDirs,
+  projects,
 }: ServerOptions = {}): FastifyInstance {
   let cache: { time: number; data: Snapshot } | null = null;
   let pending: Promise<Snapshot> | null = null;
@@ -185,6 +206,9 @@ export function createApp({
           sessionScan,
           limits,
           now,
+          projectRoots,
+          tasksDirs,
+          projects,
         });
         const data = await indexer.update();
         if (history) {

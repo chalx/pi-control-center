@@ -97,3 +97,28 @@ export const HISTORY_TRIGGERS = Object.freeze([
   'missionId',
   'artifact',
 ] as const);
+
+export const TASK_STATUSES = Object.freeze([
+  'backlog',
+  'ready',
+  'in_progress',
+  'qa',
+  'review',
+  'blocked',
+  'done',
+] as const);
+
+export const TASK_PRIORITIES = Object.freeze(['P0', 'P1', 'P2', 'P3'] as const);
+
+export const TASK_LIMITS = Object.freeze({
+  maxProjects: 32,
+  maxEntriesPerDir: 500,
+  maxTaskFilesPerProject: 250,
+  maxTaskFileBytes: 262144,
+  maxProjectBytes: 4194304,
+  maxDepsPerTask: 64,
+  maxIssuesPerProject: 200,
+  maxCycleTraces: 16,
+  maxAgentsPerTask: 32,
+  maxAcceptancePerTask: 64,
+});

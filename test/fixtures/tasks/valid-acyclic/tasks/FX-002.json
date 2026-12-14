@@ -1,0 +1,16 @@
+{
+  "id": "FX-002",
+  "title": "Ship the /home/user/secret loader with sk-abcdefghijklmnop1234",
+  "priority": "P1",
+  "status": "in_progress",
+  "dependsOn": ["FX-001"],
+  "agents": ["pcc-backend"],
+  "scope": "PRIVATE-SCOPE: this scope text must never be emitted",
+  "nonGoals": "PRIVATE-NONGOALS",
+  "notes": "PRIVATE-NOTE",
+  "review": { "result": "pending", "evidence": "PRIVATE-EVIDENCE" },
+  "acceptance": [
+    { "id": "AC-1", "description": "PRIVATE-AC-DESCRIPTION", "result": "pending", "evidence": "PRIVATE-AC-EVIDENCE" }
+  ],
+  "missionId": "mission-fx-alpha"
+}

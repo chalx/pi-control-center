@@ -25,10 +25,19 @@ const FORBIDDEN_MARKERS = [
   'PRIVATE-MISSION',
   'PRIVATE-SUMMARY',
   'PRIVATE-TASK',
+  'PRIVATE-SCOPE',
+  'PRIVATE-NONGOALS',
+  'PRIVATE-NOTE',
+  'PRIVATE-EVIDENCE',
+  'PRIVATE-AC-DESCRIPTION',
+  'PRIVATE-AC-EVIDENCE',
   '/sessions/',
   '/workspace/',
   '/runs/',
+  '/home/user/secret',
+  'test/fixtures/tasks',
   'sk-1234567890abcdef1234567890',
+  'sk-abcdefghijklmnop1234',
 ];
 
 function assertNoForbiddenStrings(payload: string, context: string): void {
@@ -46,12 +55,13 @@ test('Zero sensitive prompts, tool args, outputs, or local paths reach API, SSE,
   const monitor = await attachErrorMonitors(page);
   const bundle = await createRichLocalFixtureBundle({ includeMissingHistoryRun: true });
 
-  // Server 1: static sanitized v3 fixtures + rich session/mission/goal fixtures (--session-scan, default summaries=false)
+  // Server 1: static sanitized v3 fixtures + rich session/mission/goal fixtures + local task project (--session-scan, default summaries=false)
   const server = await startEphemeralServer({
     demoMode: false,
     roots: [join(FIXTURES_DIR, 'v3'), bundle.runsRoot],
     sessionsRoot: bundle.sessionsRoot,
     missionsRoot: bundle.missionsRoot,
+    projectRoots: [join(FIXTURES_DIR, 'tasks', 'valid-acyclic')],
     sessionScan: true,
     summaries: false,
     now: () => 1760000040000,
@@ -97,7 +107,7 @@ test('Zero sensitive prompts, tool args, outputs, or local paths reach API, SSE,
     ac.abort();
     assertNoForbiddenStrings(sseChunk, 'GET /api/events SSE stream');
 
-    // 2) Walk all 5 views + Run Inspector Activity & Details tabs in browser and audit full DOM
+    // 2) Walk all 6 views + Run Inspector Activity & Details tabs in browser and audit full DOM
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(server.url, { waitUntil: 'networkidle' });
     await expect(page.getByTestId('view-overview')).toBeVisible();
@@ -120,9 +130,14 @@ test('Zero sensitive prompts, tool args, outputs, or local paths reach API, SSE,
     await page.getByRole('tab', { name: /Activity/ }).click();
     await auditDom('Overview - fx-complete Activity');
 
-    for (const view of ['dependencies', 'sessions', 'usage', 'settings'] as const) {
+    for (const view of ['dependencies', 'tasks', 'sessions', 'usage', 'settings'] as const) {
       await page.getByTestId(`nav-tab-${view}`).click();
       await expect(page.getByTestId(`view-${view}`)).toBeVisible();
+      if (view === 'tasks') {
+        await expect(page.getByTestId('project-dag-acyclic')).toBeVisible();
+        await page.getByTestId('task-node-FX-002').click();
+        await expect(page.getByTestId('task-detail-sidebar')).toContainText('FX-002');
+      }
       await auditDom(`View ${view}`);
     }
 

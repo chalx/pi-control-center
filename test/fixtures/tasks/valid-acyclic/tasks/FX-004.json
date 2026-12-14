@@ -1,0 +1,7 @@
+{
+  "id": "FX-004",
+  "title": "Publish the project dashboard",
+  "priority": "P2",
+  "status": "backlog",
+  "dependsOn": ["FX-002", "FX-003"]
+}

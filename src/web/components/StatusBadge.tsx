@@ -1,8 +1,11 @@
 import type {
+  ProjectTasksStatus,
   QuotaInfo,
   RunState,
   SnapshotMode,
   SummaryBlock,
+  TaskPriority,
+  TaskStatus,
 } from '../../shared/types.js';
 import { tokenizeRedactedText } from '../lib/format.js';
 
@@ -104,6 +107,188 @@ export function RunStateBadge({
     <span className={`pill ${compact ? 'pill-sm' : ''} status-${state}`}>
       <StatusIcon state={state} />
       <span>{state}</span>
+    </span>
+  );
+}
+
+const TASK_STATUS_META: Record<TaskStatus, { className: string; label: string }> = {
+  done: { className: 'status-completed', label: 'done' },
+  in_progress: { className: 'status-running', label: 'in_progress' },
+  qa: { className: 'status-waiting', label: 'qa' },
+  review: { className: 'status-paused', label: 'review' },
+  ready: { className: 'pill-accent', label: 'ready' },
+  backlog: { className: 'status-unknown', label: 'backlog' },
+  blocked: { className: 'status-failed', label: 'blocked' },
+  unsupported: { className: 'status-stale', label: 'unsupported' },
+};
+
+function TaskStatusIcon({ status }: { status: TaskStatus }) {
+  switch (status) {
+    case 'done':
+      return <StatusIcon state="completed" />;
+    case 'in_progress':
+      return <StatusIcon state="running" />;
+    case 'qa':
+      return <StatusIcon state="waiting" />;
+    case 'review':
+      return <StatusIcon state="paused" />;
+    case 'ready':
+      return (
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M3.5 2.5 9.2 6 3.5 9.5Z" fill="currentColor" />
+        </svg>
+      );
+    case 'blocked':
+      return <StatusIcon state="failed" />;
+    case 'unsupported':
+      return <StaleIcon />;
+    default:
+      return <StatusIcon state="unknown" />;
+  }
+}
+
+export function TaskStatusBadge({
+  status,
+  compact = false,
+}: {
+  status: TaskStatus;
+  compact?: boolean;
+}) {
+  const meta = TASK_STATUS_META[status] ?? TASK_STATUS_META.unsupported;
+  return (
+    <span className={`pill ${compact ? 'pill-sm' : ''} ${meta.className}`}>
+      <TaskStatusIcon status={status} />
+      <span>{meta.label}</span>
+    </span>
+  );
+}
+
+const PRIORITY_META: Record<TaskPriority, { className: string; label: string }> = {
+  P0: { className: 'priority-p0', label: 'P0' },
+  P1: { className: 'priority-p1', label: 'P1' },
+  P2: { className: 'priority-p2', label: 'P2' },
+  P3: { className: 'priority-p3', label: 'P3' },
+};
+
+function PriorityIcon({ priority }: { priority: TaskPriority | null }) {
+  switch (priority) {
+    case 'P0':
+      return (
+        <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
+          <path
+            d="M2.5 7.5 6 4l3.5 3.5M2.5 10 6 6.5 9.5 10"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case 'P1':
+      return (
+        <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
+          <path
+            d="M2.5 8 6 4.2 9.5 8"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case 'P2':
+      return (
+        <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M2.5 6h7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      );
+    case 'P3':
+      return (
+        <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
+          <path
+            d="M2.5 4.2 6 8 9.5 4.2"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    default:
+      return (
+        <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
+          <circle cx="6" cy="6" r="3.8" fill="none" stroke="currentColor" strokeWidth="1.3" strokeDasharray="2 1.5" />
+        </svg>
+      );
+  }
+}
+
+export function PriorityBadge({
+  priority,
+  compact = false,
+}: {
+  priority: TaskPriority | null;
+  compact?: boolean;
+}) {
+  if (!priority) {
+    return (
+      <span className={`pill ${compact ? 'pill-sm' : ''} status-unknown`} title="Priority missing or unsupported">
+        <PriorityIcon priority={null} />
+        <span>Unset</span>
+      </span>
+    );
+  }
+  const meta = PRIORITY_META[priority];
+  return (
+    <span className={`pill ${compact ? 'pill-sm' : ''} ${meta.className}`}>
+      <PriorityIcon priority={priority} />
+      <span>{meta.label}</span>
+    </span>
+  );
+}
+
+const PROJECT_STATUS_META: Record<ProjectTasksStatus, { className: string; label: string }> = {
+  ok: { className: 'mode-badge-local', label: 'OK' },
+  degraded: { className: 'status-stale', label: 'Degraded' },
+  cycle: { className: 'status-failed', label: 'Cycle' },
+  'missing-folder': { className: 'status-stopped', label: 'Missing folder' },
+  empty: { className: 'status-unknown', label: 'Empty' },
+  'invalid-path': { className: 'status-failed', label: 'Invalid path' },
+  unreadable: { className: 'status-failed', label: 'Unreadable' },
+};
+
+function ProjectStatusIcon({ status }: { status: ProjectTasksStatus }) {
+  switch (status) {
+    case 'ok':
+      return <StatusIcon state="completed" />;
+    case 'degraded':
+      return <StaleIcon />;
+    case 'cycle':
+    case 'invalid-path':
+    case 'unreadable':
+      return <StatusIcon state="failed" />;
+    case 'missing-folder':
+      return <StatusIcon state="stopped" />;
+    default:
+      return <StatusIcon state="unknown" />;
+  }
+}
+
+export function ProjectStatusBadge({
+  status,
+  compact = false,
+}: {
+  status: ProjectTasksStatus;
+  compact?: boolean;
+}) {
+  const meta = PROJECT_STATUS_META[status] ?? PROJECT_STATUS_META.unreadable;
+  return (
+    <span className={`pill ${compact ? 'pill-sm' : ''} ${meta.className}`}>
+      <ProjectStatusIcon status={status} />
+      <span>{meta.label}</span>
     </span>
   );
 }

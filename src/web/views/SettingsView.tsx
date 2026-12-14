@@ -1,12 +1,134 @@
+import { TASK_LIMITS } from '../../shared/constants.js';
 import type { HistoryReport, Snapshot } from '../../shared/types.js';
 import type { TransportState } from '../api/client.js';
 import { formatBytes, formatDateTime, formatInt } from '../lib/format.js';
-import { ModeBadge, RunStateBadge } from '../components/StatusBadge.js';
+import { ModeBadge, ProjectStatusBadge, RunStateBadge } from '../components/StatusBadge.js';
 
 export interface SettingsViewProps {
   snapshot: Snapshot;
   history: HistoryReport | null;
   transportState: TransportState;
+}
+
+function taskConfigSummary(
+  mode: Snapshot['mode'],
+  configured: boolean,
+  count: number,
+): { badgeClass: string; badgeText: string; detail: string } {
+  const plural = count === 1 ? '' : 's';
+  if (mode === 'demo') {
+    return {
+      badgeClass: 'mode-badge-demo',
+      badgeText: `${formatInt(count)} demo synthetic`,
+      detail: `Demo synthetic task projects (${formatInt(count)} project${plural}, no local files read)`,
+    };
+  }
+  if (configured) {
+    return {
+      badgeClass: 'mode-badge-local',
+      badgeText: `${formatInt(count)} configured`,
+      detail: `Explicit CLI project configuration (${formatInt(count)} project${plural})`,
+    };
+  }
+  return {
+    badgeClass: '',
+    badgeText: 'Not configured',
+    detail: 'Not configured — pass --project-root <dir> or --tasks-dir <dir> (zero auto-scan)',
+  };
+}
+
+function TaskProjectsDiagnosticsCard({
+  mode,
+  taskProjects,
+}: {
+  mode: Snapshot['mode'];
+  taskProjects: Snapshot['taskProjects'];
+}) {
+  const taskLimits = taskProjects?.limits ?? TASK_LIMITS;
+  const configuredProjects = taskProjects?.projects ?? [];
+  const cfg = taskConfigSummary(mode, Boolean(taskProjects?.configured), configuredProjects.length);
+
+  return (
+    <section
+      className="card"
+      aria-label="Local task projects diagnostics"
+      data-testid="settings-task-projects"
+    >
+      <div className="card-header">
+        <h2 className="card-title">Local Task Projects (Read-Only Diagnostics)</h2>
+        <span className={`pill pill-sm ${cfg.badgeClass}`}>{cfg.badgeText}</span>
+      </div>
+      <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <dl className="dl-grid">
+          <dt>Configuration</dt>
+          <dd>{cfg.detail}</dd>
+
+          <dt>Project Limit</dt>
+          <dd>
+            <span className={`pill pill-sm ${taskProjects?.limited ? 'status-stale' : ''}`}>
+              {taskProjects?.limited ? 'Limited' : 'Within budget'}
+            </span>
+          </dd>
+
+          <dt>Task Loader Caps</dt>
+          <dd className="num">
+            maxProjects: {taskLimits.maxProjects} · maxEntriesPerDir: {taskLimits.maxEntriesPerDir} · maxTaskFilesPerProject:{' '}
+            {taskLimits.maxTaskFilesPerProject} · maxTaskFileBytes: {formatBytes(taskLimits.maxTaskFileBytes)} · maxProjectBytes:{' '}
+            {formatBytes(taskLimits.maxProjectBytes)} · maxDepsPerTask: {taskLimits.maxDepsPerTask} · maxIssuesPerProject:{' '}
+            {taskLimits.maxIssuesPerProject} · maxCycleTraces: {taskLimits.maxCycleTraces}
+          </dd>
+        </dl>
+
+        {configuredProjects.length > 0 ? (
+          <ul className="settings-project-list">
+            {configuredProjects.map((proj) => (
+              <li key={proj.id} className="settings-project-row">
+                <div className="settings-project-head">
+                  <strong className="mono">{proj.name}</strong>
+                  <ProjectStatusBadge status={proj.status} compact />
+                  <span className="pill pill-sm">
+                    {proj.projectRootConfigured ? 'project-root' : 'no-project-root'}
+                  </span>
+                  <span className="pill pill-sm">
+                    {proj.tasksDirExplicit ? 'explicit-tasks-dir' : 'default-tasks-dir'}
+                  </span>
+                </div>
+                <div className="settings-project-meta num">
+                  <span>Tasks: {formatInt(proj.stats.tasksLoaded)}</span>
+                  <span>Blocked: {formatInt(proj.stats.blockedTasks)}</span>
+                  <span>Issues: {formatInt(proj.stats.issueCount)}</span>
+                  <span>Bytes read: {formatBytes(proj.stats.bytesRead)}</span>
+                  {proj.stats.limited ? (
+                    <span className="pill pill-sm status-stale">Limited</span>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function DurableHistoryBadge({
+  mode,
+  history,
+}: {
+  mode: Snapshot['mode'];
+  history: HistoryReport | null;
+}) {
+  if (mode === 'demo') {
+    return <span className="pill pill-sm mode-badge-demo">Disabled in demo mode</span>;
+  }
+  if (history?.enabled) {
+    return <span className="pill pill-sm mode-badge-local">Enabled</span>;
+  }
+  return (
+    <span className="pill pill-sm">
+      {history?.error ? `Error (${history.error})` : 'Disabled'}
+    </span>
+  );
 }
 
 /**
@@ -18,7 +140,7 @@ export function SettingsView({
   history,
   transportState,
 }: SettingsViewProps) {
-  const { diagnostics, index } = snapshot;
+  const { diagnostics, index, taskProjects } = snapshot;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }} data-testid="view-settings">
@@ -176,15 +298,7 @@ export function SettingsView({
 
               <dt>Durable History</dt>
               <dd>
-                {snapshot.mode === 'demo' ? (
-                  <span className="pill pill-sm mode-badge-demo">Disabled in demo mode</span>
-                ) : history?.enabled ? (
-                  <span className="pill pill-sm mode-badge-local">Enabled</span>
-                ) : (
-                  <span className="pill pill-sm">
-                    {history?.error ? `Error (${history.error})` : 'Disabled'}
-                  </span>
-                )}
+                <DurableHistoryBadge mode={snapshot.mode} history={history} />
               </dd>
 
               <dt>Retention Policy</dt>
@@ -232,6 +346,9 @@ export function SettingsView({
           </div>
         </section>
       </div>
+
+      {/* Card 5: Local Task Projects Read-Only Diagnostics (ZERO interactive controls) */}
+      <TaskProjectsDiagnosticsCard mode={snapshot.mode} taskProjects={taskProjects} />
     </div>
   );
 }

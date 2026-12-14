@@ -1,16 +1,32 @@
-import type { RunState, RunV2, Snapshot } from '../../shared/types.js';
+import type { RunState, RunV2, Snapshot, TaskPriority } from '../../shared/types.js';
 
-export type ViewId = 'overview' | 'dependencies' | 'sessions' | 'usage' | 'settings';
+export type ViewId = 'overview' | 'dependencies' | 'tasks' | 'sessions' | 'usage' | 'settings';
 export type ThemeMode = 'dark' | 'light';
 export type StateFilter = 'all' | 'running' | 'completed' | 'failed' | 'other';
 
 export const VIEW_ORDER: readonly ViewId[] = [
   'overview',
   'dependencies',
+  'tasks',
   'sessions',
   'usage',
   'settings',
 ] as const;
+
+export function taskPriorityRank(priority: TaskPriority | null): number {
+  switch (priority) {
+    case 'P0':
+      return 0;
+    case 'P1':
+      return 1;
+    case 'P2':
+      return 2;
+    case 'P3':
+      return 3;
+    default:
+      return 4;
+  }
+}
 
 export function formatDuration(ms: number | null | undefined): string {
   if (ms == null || !Number.isFinite(ms) || ms < 0) return '—';

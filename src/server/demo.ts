@@ -1,8 +1,166 @@
-import { CONTRACT_VERSION, LIMITS } from '../shared/constants.js';
-import type { EventMeta, RunState, RunV2, Snapshot, WorkflowGraph } from '../shared/types.js';
+import { CONTRACT_VERSION, LIMITS, TASK_LIMITS } from '../shared/constants.js';
+import { analyzeProjectTaskGraph } from '../shared/project-graph.js';
+import type {
+  EventMeta,
+  RunState,
+  RunV2,
+  Snapshot,
+  WorkflowGraph,
+  TaskAcceptanceSummary,
+  TaskDiagnosticIssue,
+  TaskPriority,
+  TaskProjectRecord,
+  TaskProjectsSnapshot,
+  TaskProjectStats,
+  TaskRecord,
+  TaskStatus,
+} from '../shared/types.js';
 
 const DEMO_SESSION_ID = '00000000-0000-4000-8000-0000000000d1';
 const DEMO_MISSION_ID = 'mission-demo-1';
+
+const DEMO_TASK_ACCEPTANCE: TaskAcceptanceSummary = {
+  total: 3,
+  passed: 3,
+  failed: 0,
+  pending: 0,
+  notRun: 0,
+  waived: 0,
+};
+
+function demoTask(
+  id: string,
+  title: string,
+  priority: TaskPriority,
+  status: TaskStatus,
+  dependsOn: string[] = [],
+  extra: Partial<TaskRecord> = {},
+): TaskRecord {
+  return {
+    id,
+    fileName: `${id}.json`,
+    title,
+    priority,
+    status,
+    dependsOn,
+    resolvedDependsOn: [],
+    missingDependsOn: [],
+    dependents: [],
+    agents: [],
+    acceptance: status === 'done' ? DEMO_TASK_ACCEPTANCE : null,
+    reviewResult: status === 'done' ? 'pass' : null,
+    unsupportedFields: [],
+    blocking: {
+      isBlocked: false,
+      reasons: [],
+      unsatisfiedDependencyIds: [],
+      missingDependencyIds: [],
+      cycleDependencyIds: [],
+    },
+    correlatedMissions: [],
+    ...extra,
+  };
+}
+
+function demoProjectStats(tasks: TaskRecord[], issues: TaskDiagnosticIssue[]): TaskProjectStats {
+  return {
+    filesScanned: tasks.length,
+    tasksLoaded: tasks.length,
+    blockedTasks: tasks.filter((t) => t.blocking.isBlocked).length,
+    missingDependencies: tasks.reduce((n, t) => n + t.missingDependsOn.length, 0),
+    malformedFiles: 0,
+    ignoredFiles: 0,
+    issueCount: issues.length,
+    bytesRead: 0,
+    limited: false,
+  };
+}
+
+/** Deterministic, timestamp-free synthetic taskProjects for demo mode (never touches disk). */
+function demoTaskProjects(): TaskProjectsSnapshot {
+  const proj1Raw = [
+    demoTask('DEMO-001', 'Plan project task DAG', 'P0', 'done'),
+    demoTask('DEMO-002', 'Implement read-only task loader', 'P1', 'done', ['DEMO-001']),
+    demoTask('DEMO-003', 'Wire same-project mission correlation', 'P1', 'in_progress', ['DEMO-002']),
+    demoTask('DEMO-004', 'Add dependency cycle detection', 'P2', 'blocked', ['DEMO-003']),
+    demoTask('DEMO-005', 'Publish project dashboard', 'P2', 'backlog', ['DEMO-004']),
+  ];
+  const a1 = analyzeProjectTaskGraph(proj1Raw);
+  const demo3 = a1.tasks.find((t) => t.id === 'DEMO-003');
+  if (demo3) {
+    demo3.correlatedMissions = [
+      {
+        missionId: DEMO_MISSION_ID,
+        missionStatus: 'active',
+        liveRunCount: 5,
+        runCount: 5,
+        evidence: ['mission-label'],
+      },
+    ];
+  }
+  const proj1: TaskProjectRecord = {
+    id: 'demo-proj-1',
+    name: 'Example-Project',
+    projectRootConfigured: true,
+    tasksDirExplicit: false,
+    status: 'ok',
+    tasks: a1.tasks,
+    graph: a1.graph,
+    issues: a1.issues,
+    stats: demoProjectStats(a1.tasks, a1.issues),
+    missionCorrelation: {
+      status: 'correlated',
+      sameProjectMissionCount: 1,
+      correlatedMissionCount: 1,
+      correlatedTaskCount: 1,
+      uncorrelatedMissionIds: [],
+    },
+  };
+
+  const proj2Raw = [
+    demoTask('SHOW-001', 'Baseline showcase task', 'P1', 'done'),
+    demoTask('SHOW-002', 'Demonstrate missing dependency', 'P2', 'ready', ['SHOW-001', 'SHOW-999'], {
+      unsupportedFields: ['githubIssue'],
+    }),
+  ];
+  const a2 = analyzeProjectTaskGraph(proj2Raw);
+  const issues2: TaskDiagnosticIssue[] = [
+    ...a2.issues,
+    {
+      code: 'unsupported-field',
+      severity: 'warning',
+      file: 'SHOW-002.json',
+      taskId: 'SHOW-002',
+      refId: null,
+      message: 'Unrecognized task fields present',
+    },
+  ];
+  const proj2: TaskProjectRecord = {
+    id: 'demo-proj-2',
+    name: 'Demo-Issues-Showcase',
+    projectRootConfigured: true,
+    tasksDirExplicit: false,
+    status: 'degraded',
+    tasks: a2.tasks,
+    graph: a2.graph,
+    issues: issues2,
+    stats: demoProjectStats(a2.tasks, issues2),
+    missionCorrelation: {
+      status: 'no-project-missions',
+      sameProjectMissionCount: 0,
+      correlatedMissionCount: 0,
+      correlatedTaskCount: 0,
+      uncorrelatedMissionIds: [],
+    },
+  };
+
+  return {
+    configured: true,
+    projects: [proj1, proj2],
+    limits: { ...TASK_LIMITS },
+    limited: false,
+  };
+}
 
 type DemoSpec = [
   id: string,
@@ -323,6 +481,7 @@ export function demo(now = Date.now()): Snapshot {
       purchasedCreditUsd: 5.0,
       source: 'demo',
     },
+    taskProjects: demoTaskProjects(),
   };
 }
 

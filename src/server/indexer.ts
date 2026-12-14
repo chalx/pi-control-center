@@ -22,6 +22,13 @@ import {
   type NormalizedSessionHeader,
 } from './contract.js';
 import { LIMITS } from '../shared/constants.js';
+import {
+  correlateProjectMissions,
+  loadTaskProjects,
+  toPublicProjects,
+  type MissionCorrelationSource,
+  type ProjectSourceConfig,
+} from './tasks.js';
 import type {
   EventMeta,
   GoalRecord,
@@ -32,6 +39,7 @@ import type {
   SessionModelChange,
   SessionRecord,
   Snapshot,
+  TaskProjectsSnapshot,
 } from '../shared/types.js';
 
 export { LIMITS };
@@ -274,7 +282,7 @@ interface RunStateEntry {
   sessionPath?: string;
   childSessionPath?: string;
   events: TailReader;
-  pointer: { missionId: string; missionDir: string | null } | null;
+  pointer: { missionId: string; missionDir: string | null; projectRoot: string | null } | null;
   pointerStat: { size: number; mtimeMs: number } | null;
   linkMismatch?: boolean;
 }
@@ -286,6 +294,7 @@ interface MissionEntry {
   normalized: NormalizedMission | null;
   reason: string | null;
   liveRunIds: string[];
+  projectRoots: string[];
 }
 
 interface SessionEntryState {
@@ -313,6 +322,9 @@ export interface IndexerOptions {
   sessionScan?: boolean;
   limits?: Partial<IndexerLimits>;
   now?: () => number;
+  projectRoots?: string[] | null;
+  tasksDirs?: string[] | null;
+  projects?: ProjectSourceConfig[] | null;
 }
 
 export interface Indexer {
@@ -327,6 +339,9 @@ export function createIndexer({
   sessionScan = false,
   limits = {},
   now = Date.now,
+  projectRoots = null,
+  tasksDirs = null,
+  projects = null,
 }: IndexerOptions = {}): Indexer {
   const L: IndexerLimits = { ...LIMITS, ...limits };
   const runs = new Map<string, RunStateEntry>();
@@ -400,7 +415,11 @@ export function createIndexer({
     const missionId = isObject(p) ? safeId(p.missionId) : null;
     s.pointer =
       isObject(p) && missionId
-        ? { missionId, missionDir: typeof p.missionDir === 'string' ? p.missionDir : null }
+        ? {
+            missionId,
+            missionDir: typeof p.missionDir === 'string' ? p.missionDir : null,
+            projectRoot: typeof p.projectRoot === 'string' ? p.projectRoot : null,
+          }
         : null;
   }
 
@@ -471,6 +490,7 @@ export function createIndexer({
         normalized: null,
         reason: null,
         liveRunIds: [],
+        projectRoots: [],
       };
       missions.set(m.id, m);
     }
@@ -750,9 +770,13 @@ export function createIndexer({
       const m = await readMission(s);
       if (m && !missionList.includes(m)) {
         m.liveRunIds = [];
+        m.projectRoots = [];
         missionList.push(m);
       }
       if (m) m.liveRunIds.push(s.run.id);
+      if (m && s.pointer?.projectRoot && !m.projectRoots.includes(s.pointer.projectRoot)) {
+        m.projectRoots.push(s.pointer.projectRoot);
+      }
     }
     for (const id of missions.keys()) {
       if (!missionList.some((m) => m.id === id)) missions.delete(id);
@@ -799,6 +823,31 @@ export function createIndexer({
     for (const dir of runs.keys()) {
       if (!visitedDirs.has(dir)) runs.delete(dir);
     }
+
+    // Read-only local task projects + strict same-project explicit mission correlation.
+    const taskProjectsInternal = await loadTaskProjects({
+      projectRoots,
+      tasksDirs,
+      projects,
+    });
+    if (taskProjectsInternal.projects.length > 0) {
+      const missionSources: MissionCorrelationSource[] = missionList.slice(0, L.maxMissions).map((m) => ({
+        id: m.id,
+        status: m.normalized?.status ?? 'unknown',
+        runCount: m.normalized?.runCount ?? 0,
+        liveRunCount: new Set(m.liveRunIds).size,
+        record: m.record,
+        projectRoots: m.projectRoots,
+      }));
+      await correlateProjectMissions(taskProjectsInternal.projects, missionSources);
+    }
+    const taskProjects: TaskProjectsSnapshot = {
+      configured: taskProjectsInternal.configured,
+      projects: toPublicProjects(taskProjectsInternal.projects),
+      limits: taskProjectsInternal.limits,
+      limited: taskProjectsInternal.limited,
+    };
+
     return {
       mode: 'local',
       contractVersion: CONTRACT_VERSION,
@@ -826,6 +875,7 @@ export function createIndexer({
         missionsRootConfigured: Boolean(missionsRoot),
       },
       quota: null,
+      taskProjects,
     };
   }
 

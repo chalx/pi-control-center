@@ -1,0 +1,14 @@
+{
+  "id": "FX-001",
+  "title": "Bootstrap the project task graph",
+  "priority": "P0",
+  "status": "done",
+  "dependsOn": [],
+  "agents": ["pcc-backend"],
+  "review": { "result": "pass" },
+  "acceptance": [
+    { "id": "AC-1", "description": "Graph bootstraps deterministically", "result": "pass" },
+    { "id": "AC-2", "description": "Ordering is stable", "result": "pass" },
+    { "id": "AC-3", "description": "Bounded reads", "result": "pass" }
+  ]
+}

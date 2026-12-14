@@ -1,0 +1,1 @@
+{ "id": "SELF-001", "title": "Depends on itself", "priority": "P1", "status": "ready", "dependsOn": ["SELF-001"] }

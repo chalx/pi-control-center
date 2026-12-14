@@ -1,0 +1,7 @@
+{
+  "id": "FX-003",
+  "title": "Add dependency cycle detection",
+  "priority": "P2",
+  "status": "blocked",
+  "dependsOn": ["FX-002"]
+}
