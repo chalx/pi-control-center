@@ -1,15 +1,48 @@
-import type { RunState, RunV2, Snapshot, TaskPriority } from '../../shared/types.js';
+import type {
+  AnomalyKind,
+  AnomalySeverity,
+  AttributionUncertaintyReason,
+  BottleneckCategory,
+  BudgetEvaluation,
+  BudgetMetric,
+  BudgetsSnapshot,
+  BudgetStatus,
+  ModelComparisonRow,
+  ModelTaskType,
+  RecommendationCategory,
+  RunEfficiencyRecord,
+  RunState,
+  RunV2,
+  RuntimeCapability,
+  Snapshot,
+  SnapshotMode,
+  StallStatus,
+  TaskPriority,
+  TaskRollupStatus,
+  TimingCoverage,
+  WallTimeSource,
+} from '../../shared/types.js';
 
-export type ViewId = 'overview' | 'dependencies' | 'tasks' | 'sessions' | 'usage' | 'settings';
+export type ViewId =
+  | 'overview'
+  | 'dependencies'
+  | 'tasks'
+  | 'sessions'
+  | 'usage'
+  | 'efficiency'
+  | 'settings';
 export type ThemeMode = 'dark' | 'light';
 export type StateFilter = 'all' | 'running' | 'completed' | 'failed' | 'other';
 
+// Pinned order: shortcuts are the 1-based index (3 -> tasks). `efficiency` mounts at shortcut 6,
+// immediately before `settings` (7), without moving any existing tab.
 export const VIEW_ORDER: readonly ViewId[] = [
   'overview',
   'dependencies',
   'tasks',
   'sessions',
   'usage',
+  'efficiency',
   'settings',
 ] as const;
 
@@ -215,4 +248,430 @@ export function prefersReducedMotion(): boolean {
     return false;
   }
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+// ---------------------------------------------------------------------------
+// PCC-007 efficiency formatting helpers (additive — every export above is unchanged)
+// ---------------------------------------------------------------------------
+
+export function formatPct(ratio: number | null | undefined, digits = 0): string {
+  if (ratio == null || !Number.isFinite(ratio)) return '—';
+  return `${(ratio * 100).toFixed(digits)}%`;
+}
+
+/** Values that are already expressed in percent units (0..100), e.g. budget utilization. */
+export function formatPctPoints(value: number | null | undefined, digits = 0): string {
+  if (value == null || !Number.isFinite(value)) return '—';
+  return `${value.toFixed(digits)}%`;
+}
+
+export function formatTokensPerSec(value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(value)) return '—';
+  return `${value.toFixed(1)} tok/s`;
+}
+
+/** Compact duration that keeps sub-minute precision: 0ms, 820ms, 24.7s, 1m 59s, 1.5h. */
+export function formatMsCompact(ms: number | null | undefined): string {
+  if (ms == null || !Number.isFinite(ms) || ms < 0) return '—';
+  if (ms < 1000) return `${Math.round(ms)}ms`;
+  if (ms < 60_000) return `${(ms / 1000).toFixed(1)}s`;
+  if (ms < 3_600_000) {
+    const mins = Math.floor(ms / 60_000);
+    const secs = Math.round((ms % 60_000) / 1000);
+    return `${mins}m ${secs}s`;
+  }
+  return `${(ms / 3_600_000).toFixed(1)}h`;
+}
+
+/** Token-scale label: 950 -> "950", 32000 -> "32k", 66400 -> "66.4k", 1200000 -> "1.2M". */
+export function formatKilo(n: number | null | undefined): string {
+  if (n == null || !Number.isFinite(n)) return '—';
+  const abs = Math.abs(n);
+  if (abs >= 1_000_000) return `${(n / 1_000_000).toFixed(2).replace(/\.?0+$/, '')}M`;
+  if (abs >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+  return String(Math.round(n));
+}
+
+export function formatSignedCompact(n: number | null | undefined): string {
+  if (n == null || !Number.isFinite(n)) return '—';
+  const abs = Math.abs(n);
+  const body = abs >= 10_000 ? `${(abs / 1000).toFixed(1)}k` : Math.round(abs).toLocaleString('en-US');
+  if (Math.round(abs) === 0) return '0';
+  return n < 0 ? `−${body}` : `+${body}`;
+}
+
+const REASON_LABELS: Readonly<Record<string, string>> = {
+  'no-first-token-event-recorded': 'no first-token event recorded',
+  'events-truncated': 'events truncated',
+  'no-assistant-messages': 'no assistant messages recorded',
+  'no-verified-output-tokens': 'no verified output tokens',
+  'no-verified-inference-time': 'no verified inference time',
+  'no-message-start-recorded': 'no message_start recorded',
+  'no-usable-wall-time-anchors': 'no usable wall-time anchors',
+  'no-indexed-events': 'no indexed events',
+  'event-file-truncated': 'event file truncated',
+  'invalid-oversize-or-interval-limit': 'invalid or oversize events, or interval limit reached',
+  'no-observed-value': 'no observed value',
+  'no-role-budget-configured': 'no role budget configured',
+  'no-threshold-configured': 'no threshold configured',
+  'quota-adapter-unavailable-pending-pcc-005': 'Quota adapter unavailable · Pending PCC-005',
+  'demo-synthetic-quota-no-per-run-delta': 'Demo synthetic quota · no per-run delta',
+  'excluded-workflow-aggregates-covered-by-live-children':
+    'Excluded workflow aggregate(s) already covered by live children',
+  'partial-children-live-used-workflow-aggregate':
+    'Partial children live — workflow aggregate counted instead of the present children',
+  'partial-children-live-aggregate-missing-tokens':
+    'Partial children live, aggregate missing tokens — present children counted',
+};
+
+/** Human label for engine reason/dedup codes; unknown codes are surfaced verbatim (never invented). */
+export function formatReason(reason: string | null | undefined): string {
+  if (!reason) return 'reason not recorded';
+  const known = REASON_LABELS[reason];
+  if (known) return known;
+  if (/[\s]/.test(reason)) return reason; // already a sentence
+  return reason.replace(/[-_]+/g, ' ');
+}
+
+export const ADVISORY_ONLY_LABEL = 'Advisory only · never enforced';
+export const COST_ESTIMATE_LABEL = 'Provider-reported estimate · not billing';
+export const QUOTA_UNAVAILABLE_LOCAL = 'Unavailable · Pending PCC-005';
+export const QUOTA_UNAVAILABLE_DEMO = 'Demo synthetic';
+export const SUPPORTED_TODAY_LABEL = 'Supported today';
+export const PROCEDURAL_FUTURE_LABEL = 'Procedural / future control plane';
+
+export function stallStatusLabel(status: StallStatus): string {
+  switch (status) {
+    case 'active':
+      return 'Recently active';
+    case 'active-long-running':
+      return 'Active long-running tool';
+    case 'stale-suspect':
+      return 'Stale suspect';
+    case 'confirmed-stall':
+      return 'Confirmed stall';
+    case 'terminal':
+      return 'Terminal · not assessed';
+    default:
+      return 'Stall status unknown';
+  }
+}
+
+/** True for statuses that represent an actual stall risk (long-running tools are never stalls by themselves). */
+export function stallIsAlert(status: StallStatus): boolean {
+  return status === 'stale-suspect' || status === 'confirmed-stall';
+}
+
+export function stallBadgeClass(status: StallStatus): string {
+  switch (status) {
+    case 'active-long-running':
+      return 'status-running';
+    case 'stale-suspect':
+      return 'status-stale';
+    case 'confirmed-stall':
+      return 'status-failed';
+    case 'active':
+      return ''; // neutral: "recently active" is a normal state, not an alert
+    case 'terminal':
+      return 'status-unknown';
+    default:
+      return 'status-unknown';
+  }
+}
+
+export function anomalyKindLabel(kind: AnomalyKind): string {
+  switch (kind) {
+    case 'confirmed-stall':
+      return 'Confirmed stall';
+    case 'stale-suspect':
+      return 'Stale suspect';
+    case 'excessive-polling':
+      return 'Excessive polling';
+    case 'repeated-tool-call':
+      return 'Repeated tool call';
+    case 'repeated-fix-review-cycle':
+      return 'Repeated fix/QA/review cycle';
+    case 'budget-exceeded':
+      return 'Budget exceeded';
+    case 'context-high':
+      return 'Context high';
+    default:
+      return 'High retry-wait';
+  }
+}
+
+export function anomalySeverityClass(severity: AnomalySeverity): string {
+  if (severity === 'critical') return 'status-failed';
+  if (severity === 'warning') return 'status-stale';
+  return 'status-running';
+}
+
+export function coverageLabel(coverage: TimingCoverage): string {
+  switch (coverage) {
+    case 'complete':
+      return 'Complete';
+    case 'partial':
+      return 'Partial';
+    case 'truncated-events':
+      return 'Truncated';
+    case 'no-events':
+      return 'No events';
+    default:
+      return 'Missing timestamps';
+  }
+}
+
+export function coverageDetail(coverage: TimingCoverage): string {
+  switch (coverage) {
+    case 'complete':
+      return 'Every wall-time millisecond is attributed to inference, tool, retry-wait, compaction or idle/coordination.';
+    case 'partial':
+      return 'Invalid, oversize or capped events: unattributed time is reported as unknown, never as idle.';
+    case 'truncated-events':
+      return 'Only the trailing 64 KiB of the event file was indexed: unattributed time is unknown and TTFT/tok-per-sec are withheld.';
+    case 'no-events':
+      return 'No lifecycle events were indexed for this run; the whole wall time is unknown.';
+    default:
+      return 'No usable start/end anchors: wall time and every timing split are unavailable.';
+  }
+}
+
+export function wallTimeSourceLabel(source: WallTimeSource): string {
+  switch (source) {
+    case 'recorded-duration':
+      return 'recorded durationMs';
+    case 'started-to-ended':
+      return 'startedAt → endedAt';
+    case 'observed-artifact-span':
+      return 'startedAt → last observed artifact timestamp';
+    default:
+      return 'unavailable';
+  }
+}
+
+export function primaryBottleneckLabel(category: BottleneckCategory): string {
+  switch (category) {
+    case 'inference':
+      return 'Inference';
+    case 'tool':
+      return 'Tool execution';
+    case 'retry-wait':
+      return 'Retry wait';
+    case 'compaction':
+      return 'Compaction';
+    case 'idle-or-coordination':
+      return 'Idle / coordination';
+    case 'unknown':
+      return 'Unknown';
+    default:
+      return 'None';
+  }
+}
+
+/** Swatch tone class matching the timing-bar segment for the same category (text label always accompanies it). */
+export function bottleneckClass(category: BottleneckCategory): string {
+  switch (category) {
+    case 'inference':
+      return 'eff-tone-inference';
+    case 'tool':
+      return 'eff-tone-tool';
+    case 'retry-wait':
+      return 'eff-tone-retry';
+    case 'compaction':
+      return 'eff-tone-compaction';
+    case 'idle-or-coordination':
+      return 'eff-tone-idle';
+    case 'unknown':
+      return 'eff-tone-unknown';
+    default:
+      return 'eff-tone-none';
+  }
+}
+
+export function roleLabel(role: ModelTaskType): string {
+  return role === 'unmapped' ? 'unmapped role' : role;
+}
+
+export function budgetMetricLabel(metric: BudgetMetric): string {
+  switch (metric) {
+    case 'tokens':
+      return 'Tokens';
+    case 'wallTimeMs':
+      return 'Wall time';
+    default:
+      return 'Context peak';
+  }
+}
+
+export function budgetStatusLabel(status: BudgetStatus): string {
+  switch (status) {
+    case 'ok':
+      return 'Within budget';
+    case 'warn':
+      return 'Warning';
+    case 'exceeded':
+      return 'Exceeded';
+    default:
+      return 'Unavailable';
+  }
+}
+
+export function budgetStatusClass(status: BudgetStatus): string {
+  switch (status) {
+    case 'ok':
+      return 'status-completed';
+    case 'warn':
+      return 'status-stale';
+    case 'exceeded':
+      return 'status-failed';
+    default:
+      return 'status-unknown';
+  }
+}
+
+export function budgetModeLabel(mode: BudgetsSnapshot['mode'] | null | undefined): string {
+  switch (mode) {
+    case 'demo-synthetic':
+      return 'Demo synthetic';
+    case 'cli-config':
+      return 'CLI config (--budgets)';
+    case 'programmatic-config':
+      return 'Programmatic config';
+    case 'config-error-fallback':
+      return 'Config error → advisory defaults';
+    case 'default-advisory':
+      return 'Default advisory';
+    default:
+      return 'Unavailable';
+  }
+}
+
+export function budgetSourceLabel(source: BudgetEvaluation['source']): string {
+  switch (source) {
+    case 'cli-config':
+      return 'cli-config';
+    case 'programmatic-config':
+      return 'programmatic-config';
+    default:
+      return 'default-advisory';
+  }
+}
+
+export function uncertaintyReasonLabel(reason: AttributionUncertaintyReason): string {
+  switch (reason) {
+    case 'quota-adapter-unavailable':
+      return 'Quota adapter unavailable';
+    case 'overlapping-sessions':
+      return 'Overlapping sessions';
+    case 'quota-reset-window':
+      return 'Quota reset window';
+    case 'small-sample-size':
+      return 'Small sample (n < 3)';
+    case 'mixed-or-unreported-model':
+      return 'Mixed or unreported model';
+    default:
+      return 'Demo synthetic quota';
+  }
+}
+
+export interface QuotaDeltaText {
+  text: string;
+  title: string;
+  unavailable: boolean;
+}
+
+/** Honesty rule: quota deltas are only shown when `available === true`; otherwise an explicit label with reason. */
+export function quotaDeltaLabel(
+  delta: ModelComparisonRow['observedQuotaDelta'] | null | undefined,
+  mode: SnapshotMode,
+): QuotaDeltaText {
+  if (!delta) {
+    return { text: '—', title: 'No quota delta recorded', unavailable: true };
+  }
+  if (!delta.available) {
+    const demo = mode === 'demo' || delta.reason.startsWith('demo-synthetic');
+    return {
+      text: demo ? QUOTA_UNAVAILABLE_DEMO : QUOTA_UNAVAILABLE_LOCAL,
+      title: formatReason(delta.reason),
+      unavailable: true,
+    };
+  }
+  return {
+    text: `session ${formatSignedCompact(delta.sessionPctDelta)} pp · weekly ${formatSignedCompact(delta.weeklyPctDelta)} pp`,
+    title: 'Observed provider quota window delta attributed to this model/task group',
+    unavailable: false,
+  };
+}
+
+export function rollupStatusLabel(status: TaskRollupStatus): string {
+  switch (status) {
+    case 'correlated':
+      return 'Correlated';
+    case 'no-correlated-runs':
+      return 'No correlated runs';
+    case 'no-explicit-mission-evidence':
+      return 'No explicit mission evidence';
+    default:
+      return 'Project root not configured';
+  }
+}
+
+export function rollupStatusDetail(status: TaskRollupStatus): string {
+  switch (status) {
+    case 'correlated':
+      return 'Rollup covers the live runs of explicitly correlated missions.';
+    case 'no-correlated-runs':
+      return 'A mission is explicitly correlated, but none of its runs are in the live set.';
+    case 'no-explicit-mission-evidence':
+      return 'No mission carries allowlisted structured evidence for this task; nothing is inferred from titles or paths.';
+    default:
+      return 'Configured via standalone --tasks-dir; mission correlation is disabled without --project-root.';
+  }
+}
+
+export function recommendationCategoryLabel(category: RecommendationCategory): string {
+  switch (category) {
+    case 'scoped-handoff':
+      return 'Scoped handoff';
+    case 'fresh-session-checkpoint':
+      return 'Fresh session checkpoint';
+    case 'context-compaction':
+      return 'Context compaction';
+    case 'role-model-thinking':
+      return 'Role model & thinking';
+    case 'parallel-work':
+      return 'Parallel work';
+    case 'bounded-fix-review-cycles':
+      return 'Bounded fix/review cycles';
+    default:
+      return 'Event-driven coordination';
+  }
+}
+
+export function capabilityScopeLabel(scope: RuntimeCapability['scope']): string {
+  switch (scope) {
+    case 'runtime-launch':
+      return 'Launch-time runtime control';
+    case 'runtime-active':
+      return 'Active-run runtime control';
+    case 'procedural-only':
+      return 'Procedural only';
+    default:
+      return 'Unsupported in PCC v1';
+  }
+}
+
+/** Deterministic display order: alert severity first, then longest wall time, then run id. */
+export function compareRunEfficiencyRecords(a: RunEfficiencyRecord, b: RunEfficiencyRecord): number {
+  const rank = (r: RunEfficiencyRecord): number => {
+    if (r.stall.status === 'confirmed-stall' || r.anomalies.some((x) => x.severity === 'critical')) return 0;
+    if (r.budgetExceeded || r.stall.status === 'stale-suspect' || r.anomalies.length > 0) return 1;
+    if (r.budgetWarn) return 2;
+    return 3;
+  };
+  const diff = rank(a) - rank(b);
+  if (diff !== 0) return diff;
+  const wallDiff = (b.timing.wallTimeMs ?? -1) - (a.timing.wallTimeMs ?? -1);
+  if (wallDiff !== 0) return wallDiff;
+  return a.runId.localeCompare(b.runId);
 }

@@ -12,6 +12,8 @@ export interface UsageViewProps {
   snapshot: Snapshot;
   runs: RunV2[];
   onInspectRunInOverview: (runId: string) => void;
+  /** Opens the read-only Efficiency view (shortcut 6). */
+  onOpenEfficiencyView?: () => void;
 }
 
 type GroupBy = 'model' | 'agent' | 'thinking' | 'run';
@@ -41,6 +43,7 @@ export function UsageView({
   snapshot,
   runs,
   onInspectRunInOverview,
+  onOpenEfficiencyView,
 }: UsageViewProps) {
   const [groupBy, setGroupBy] = useState<GroupBy>('model');
 
@@ -136,6 +139,19 @@ export function UsageView({
           <strong>Provider-reported metadata only — not billing data.</strong> Missing token or cost fields remain unknown (—). Nested or aggregate runs may overlap and double-count totals.
         </span>
       </div>
+
+      {snapshot.efficiency && onOpenEfficiencyView ? (
+        <div className="notice-banner notice-banner-info eff-callout" data-testid="usage-efficiency-callout">
+          <span>
+            <strong>Where did the time and tokens go?</strong> The Efficiency view adds workflow-deduplicated model
+            outcomes, attribution-uncertainty flags (overlapping sessions, quota resets, small samples), soft budget
+            alerts and bottleneck attribution for the same runs.
+          </span>
+          <button type="button" className="btn btn-sm" onClick={onOpenEfficiencyView}>
+            Open Efficiency view
+          </button>
+        </div>
+      ) : null}
 
       <div className="usage-top-grid">
         <section className="card" aria-label="Token breakdown summary">

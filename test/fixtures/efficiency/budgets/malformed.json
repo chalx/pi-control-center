@@ -1,0 +1,1 @@
+{ "schemaVersion": 1, "defaults": { "contextWarnTokens": 32000, "contextHighTokens": 64000, "warnRatio": 0.8, "roles": { "implementation": { "tokensSoft": 60000

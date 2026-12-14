@@ -273,6 +273,7 @@ export interface Snapshot {
   quota: QuotaInfo | null;
   history?: HistorySummary;
   taskProjects?: TaskProjectsSnapshot;
+  efficiency?: EfficiencySnapshot;
 }
 
 export interface HistoryTransition {
@@ -489,4 +490,519 @@ export interface TaskProjectsSnapshot {
   projects: TaskProjectRecord[];
   limits: TaskLimits;
   limited: boolean;
+}
+
+// ---- PCC-007: additive efficiency/budget/observability types (Contract v2, optional) ----
+
+export type TimingCoverage =
+  | 'complete'
+  | 'partial'
+  | 'truncated-events'
+  | 'no-events'
+  | 'missing-timestamps';
+
+export type WallTimeSource =
+  | 'recorded-duration'
+  | 'started-to-ended'
+  | 'observed-artifact-span'
+  | 'unavailable';
+
+export type BottleneckCategory =
+  | 'inference'
+  | 'tool'
+  | 'retry-wait'
+  | 'compaction'
+  | 'idle-or-coordination'
+  | 'unknown'
+  | 'none';
+
+export interface RunTimingBreakdown {
+  wallTimeMs: number | null;
+  wallTimeSource: WallTimeSource;
+  inProgress: boolean;
+  activeInferenceMs: number | null;
+  activeToolWallMs: number | null;
+  toolExecutionSumMs: number | null;
+  maxParallelTools: number;
+  retryWaitMs: number | null;
+  compactionMs: number | null;
+  accountedMs: number | null;
+  idleOrCoordinationMs: number | null;
+  unknownMs: number | null;
+  coverage: TimingCoverage;
+  coverageReason: string | null;
+  primaryBottleneck: BottleneckCategory;
+  shares: {
+    inferencePct: number | null;
+    toolPct: number | null;
+    retryWaitPct: number | null;
+    compactionPct: number | null;
+    idleOrCoordinationPct: number | null;
+    unknownPct: number | null;
+  };
+  ttftMs: number | null;
+  ttftReason: string | null;
+  streamStartLatencyMs: {
+    median: number | null;
+    p95: number | null;
+    sampleCount: number;
+    reason: string | null;
+  };
+  outputTokensPerSec: number | null;
+  outputTokensPerSecReason: string | null;
+  verifiedAssistantTurns: number;
+  verifiedToolCalls: number;
+  longestToolCall: { tool: string; durationMs: number; isError: boolean } | null;
+}
+
+export type ModelTaskType =
+  | 'parent'
+  | 'planner'
+  | 'design'
+  | 'implementation'
+  | 'qa'
+  | 'reviewer'
+  | 'unmapped';
+
+export interface RunModelProfile {
+  configured: {
+    requestedModel: string | null;
+    launchModel: string | null;
+    thinking: string | null;
+    thinkingCeiling: string | null;
+    contextMode: 'fresh' | 'fork' | null;
+    timeoutMs: number | null;
+    deadlineAt: string | null;
+    source: 'status-step' | 'inherited-or-unreported';
+  };
+  observed: {
+    provider: string | null;
+    model: string | null;
+    fullModel: string | null;
+    thinkingLevel: string | null;
+    modelChanged: boolean | null;
+    thinkingDiverged: boolean | null;
+    thinkingCaveat: string | null;
+  };
+}
+
+export interface ContextGrowthPoint {
+  at: string | null;
+  turnIndex: number;
+  windowTokens: number;
+  inputTokens: number | null;
+  cacheReadTokens: number | null;
+  cacheWriteTokens: number | null;
+  outputTokens: number | null;
+}
+
+export interface RunTokenContextProfile {
+  totalTokens: number | null;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  cacheReadTokens: number | null;
+  cacheWriteTokens: number | null;
+  reasoningTokens: number | null;
+  cacheHitRate: number | null;
+  contextWindow: number | null;
+  contextWindowPeak: number | null;
+  contextLimit: number | null;
+  contextUtilizationPct: number | null;
+  contextGrowthSeries: ContextGrowthPoint[];
+  contextGrowthTruncated: boolean;
+  reportedCost: {
+    totalUsd: number | null;
+    inputUsd: number | null;
+    outputUsd: number | null;
+    cacheReadUsd: number | null;
+    cacheWriteUsd: number | null;
+    source: 'status-totalCost' | 'events-message-usage' | 'unavailable';
+    classification: 'provider-reported-estimate';
+    billingDisclaimer: string;
+  };
+}
+
+export type BudgetScope = 'task' | 'role' | 'project' | 'default';
+export type BudgetMetric = 'tokens' | 'wallTimeMs' | 'contextPeakTokens';
+export type BudgetStatus = 'ok' | 'warn' | 'exceeded' | 'unavailable';
+
+export interface BudgetThresholdSet {
+  tokensWarn?: number | null;
+  tokensSoft?: number | null;
+  wallTimeWarnMs?: number | null;
+  wallTimeSoftMs?: number | null;
+  contextWarnTokens?: number | null;
+  contextHighTokens?: number | null;
+}
+
+export interface BudgetsConfigInput {
+  schemaVersion?: number;
+  defaults?: {
+    contextWarnTokens?: number;
+    contextHighTokens?: number;
+    warnRatio?: number;
+  };
+  roles?: Partial<Record<Exclude<ModelTaskType, 'unmapped'>, BudgetThresholdSet>>;
+  projects?: Record<string, BudgetThresholdSet>;
+  tasks?: Record<string, BudgetThresholdSet>;
+}
+
+export interface BudgetEvaluation {
+  metric: BudgetMetric;
+  observed: number | null;
+  warnThreshold: number | null;
+  softThreshold: number | null;
+  remaining: number | null;
+  utilizationPct: number | null;
+  status: BudgetStatus;
+  scope: BudgetScope;
+  source: 'cli-config' | 'programmatic-config' | 'default-advisory';
+  enforced: false;
+  reason: string;
+}
+
+export type StallStatus =
+  | 'active'
+  | 'active-long-running'
+  | 'stale-suspect'
+  | 'confirmed-stall'
+  | 'terminal'
+  | 'unknown';
+
+export interface RunStallAssessment {
+  status: StallStatus;
+  activityState: 'active_long_running' | 'needs_attention' | null;
+  currentTool: string | null;
+  currentToolStartedAt: string | null;
+  lastActivityAt: string | null;
+  toolUpdateCount: number;
+  thresholdMs: number;
+  reason: string;
+}
+
+export interface RepeatedToolFingerprint {
+  tool: string;
+  argsFingerprint: string; // 16-hex SHA-256 prefix only; zero raw args
+  count: number;
+  errorCount: number;
+  totalDurationMs: number | null;
+  firstAt: string | null;
+  lastAt: string | null;
+}
+
+export type AnomalyKind =
+  | 'confirmed-stall'
+  | 'stale-suspect'
+  | 'excessive-polling'
+  | 'repeated-tool-call'
+  | 'repeated-fix-review-cycle'
+  | 'budget-exceeded'
+  | 'context-high'
+  | 'high-retry-wait';
+
+export type AnomalySeverity = 'info' | 'warning' | 'critical';
+
+export interface EfficiencyAnomaly {
+  id: string;
+  kind: AnomalyKind;
+  severity: AnomalySeverity;
+  runId: string | null;
+  taskId: string | null;
+  title: string;
+  detail: string;
+  evidence: Record<string, string | number | boolean | null>;
+}
+
+export type AttributionUncertaintyReason =
+  | 'quota-adapter-unavailable'
+  | 'overlapping-sessions'
+  | 'quota-reset-window'
+  | 'small-sample-size'
+  | 'mixed-or-unreported-model'
+  | 'demo-synthetic-quota';
+
+export interface ModelComparisonRow {
+  provider: string;
+  model: string;
+  taskType: ModelTaskType;
+  sampleSize: number;
+  completedCount: number;
+  failedCount: number;
+  stoppedCount: number;
+  runningCount: number;
+  successRate: number | null;
+  escalationRate: number | null;
+  medianWallTimeMs: number | null;
+  p95WallTimeMs: number | null;
+  medianTokens: number | null;
+  medianOutputTokensPerSec: number | null;
+  reportedCostUsd: number | null;
+  observedQuotaDelta: {
+    sessionPctDelta: number | null;
+    weeklyPctDelta: number | null;
+    available: boolean;
+    reason: string;
+  };
+  attributionUncertain: boolean;
+  uncertaintyReasons: AttributionUncertaintyReason[];
+}
+
+export type TaskRollupStatus =
+  | 'correlated'
+  | 'no-correlated-runs'
+  | 'no-explicit-mission-evidence'
+  | 'project-root-not-configured';
+
+export interface TaskEfficiencyRollup {
+  projectId: string;
+  projectName: string;
+  taskId: string;
+  taskStatus: TaskStatus;
+  taskPriority: TaskPriority | null;
+  rollupStatus: TaskRollupStatus;
+  missionIds: string[];
+  linkedRunIds: string[];
+  countedRunIds: string[];
+  excludedAggregateRunIds: string[];
+  dedupNote: string | null;
+  wallTimeUnionMs: number | null;
+  wallTimeSumMs: number | null;
+  activeInferenceMs: number | null;
+  activeToolWallMs: number | null;
+  retryWaitMs: number | null;
+  compactionMs: number | null;
+  idleOrCoordinationMs: number | null;
+  unknownMs: number | null;
+  totalTokens: number | null;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  cacheReadTokens: number | null;
+  cacheWriteTokens: number | null;
+  reasoningTokens: number | null;
+  reportedCostUsd: number | null;
+  maxContextPeak: number | null;
+  budgetEvaluations: BudgetEvaluation[];
+  anomalyCount: number;
+  fixReviewCycleCount: number;
+}
+
+export type RecommendationCategory =
+  | 'scoped-handoff'
+  | 'fresh-session-checkpoint'
+  | 'context-compaction'
+  | 'role-model-thinking'
+  | 'parallel-work'
+  | 'bounded-fix-review-cycles'
+  | 'event-driven-coordination';
+
+export interface RuntimeCapability {
+  id: string;
+  label: string;
+  supported: boolean;
+  scope: 'runtime-launch' | 'runtime-active' | 'procedural-only' | 'unsupported-in-pcc-v1';
+  source: 'verified-catalog' | 'observed-artifact';
+  observedCount: number;
+  notes: string;
+}
+
+export interface RuntimeCapabilitiesSnapshot {
+  runtimeTarget: string;
+  controlPlaneMode: 'read-only-v1';
+  mutatingActionsSupported: false;
+  items: RuntimeCapability[];
+}
+
+export interface EfficiencyRecommendation {
+  id: string;
+  category: RecommendationCategory;
+  priority: 'high' | 'medium' | 'low';
+  runId: string | null;
+  taskId: string | null;
+  title: string;
+  action: string;
+  rationale: string;
+  requiredCapabilities: string[];
+  supportedToday: boolean;
+  runtimeLimitation: string | null;
+}
+
+export interface RunEfficiencyRecord {
+  runId: string;
+  agent: string;
+  role: ModelTaskType;
+  project: string;
+  mode: 'single' | 'workflow' | 'unknown';
+  isWorkflowAggregate: boolean;
+  revivedFrom: string | null;
+  timing: RunTimingBreakdown;
+  modelProfile: RunModelProfile;
+  tokensContext: RunTokenContextProfile;
+  budgets: BudgetEvaluation[];
+  budgetExceeded: boolean;
+  budgetWarn: boolean;
+  stall: RunStallAssessment;
+  repeatedTools: RepeatedToolFingerprint[];
+  pollCallCount: number;
+  anomalies: EfficiencyAnomaly[];
+}
+
+export interface BudgetsConfigDiagnostic {
+  code:
+    | 'file-not-found'
+    | 'unreadable-file'
+    | 'path-traversal-rejected'
+    | 'symlink-rejected'
+    | 'file-too-large'
+    | 'malformed-json'
+    | 'invalid-schema'
+    | 'unsupported-field'
+    | 'rule-limit-exceeded';
+  severity: 'error' | 'warning';
+  message: string;
+}
+
+export interface BudgetsSnapshot {
+  mode:
+    | 'default-advisory'
+    | 'cli-config'
+    | 'programmatic-config'
+    | 'demo-synthetic'
+    | 'config-error-fallback';
+  enforced: false;
+  configLoaded: boolean;
+  defaults: {
+    contextWarnTokens: number;
+    contextHighTokens: number;
+    roles: Record<Exclude<ModelTaskType, 'unmapped'>, { tokensSoft: number; wallTimeSoftMs: number }>;
+  };
+  overrideCounts: {
+    projects: number;
+    roles: number;
+    tasks: number;
+  };
+  issues: BudgetsConfigDiagnostic[];
+}
+
+export interface EfficiencySummary {
+  totalRuns: number;
+  countedLeafRuns: number;
+  excludedAggregateRuns: number;
+  budgetExceededRuns: number;
+  budgetWarnRuns: number;
+  confirmedStallRuns: number;
+  activeLongRunningRuns: number;
+  repeatedToolRuns: number;
+  excessivePollingRuns: number;
+  repeatedCycleGroups: number;
+  truncatedEventRuns: number;
+  missingMetricsRuns: number;
+  totalActiveInferenceMs: number | null;
+  totalActiveToolWallMs: number | null;
+  totalRetryWaitMs: number | null;
+  totalUnknownMs: number | null;
+  totalReportedCostUsd: number | null;
+}
+
+export interface EfficiencySnapshot {
+  summary: EfficiencySummary;
+  runs: RunEfficiencyRecord[];
+  tasks: TaskEfficiencyRollup[];
+  models: ModelComparisonRow[];
+  budgets: BudgetsSnapshot;
+  anomalies: EfficiencyAnomaly[];
+  recommendations: EfficiencyRecommendation[];
+  capabilities: RuntimeCapabilitiesSnapshot;
+}
+
+// ---- PCC-007 bridge/helper input types shared by budgets.ts, indexer.ts, demo.ts and
+// efficiency-extractor.ts (exact shapes required by Writers 2/3/4) ----
+
+export interface ExtractedStatusMeta {
+  mode: 'single' | 'workflow' | 'unknown';
+  revivedFrom: string | null;
+  timeoutMs: number | null;
+  deadlineAt: string | null;
+  lastActivityAt: string | null;
+  progressUpdatedAt: string | null;
+  currentTool: string | null;
+  currentToolStartedAt: string | null;
+  activityState: 'active_long_running' | 'needs_attention' | null;
+  requestedModel: string | null;
+  launchModel: string | null;
+  configuredThinking: string | null;
+  thinkingCeiling: string | null;
+  contextMode: 'fresh' | 'fork' | null;
+  contextLimit: number | null;
+  resolvedProvider: string | null;
+  resolvedModelId: string | null;
+  steeringRequested: number;
+  steeringDelivered: number;
+  steeringFailed: number;
+  hasFanoutBudget: boolean;
+}
+
+export type TimeInterval = [number, number];
+
+export interface ExtractedEventTelemetry {
+  inferenceIntervals: TimeInterval[];
+  toolIntervals: TimeInterval[];
+  retryWaitIntervals: TimeInterval[];
+  compactionIntervals: TimeInterval[];
+  toolExecutionSumMs: number;
+  verifiedToolCalls: number;
+  longestToolCall: { tool: string; durationMs: number; isError: boolean } | null;
+  streamStartLatenciesMs: number[];
+  ttftSamplesMs: number[];
+  verifiedAssistantTurns: number;
+  verifiedAssistantOutputTokens: number;
+  verifiedAssistantInferenceMs: number;
+  cacheReadTokens: number | null;
+  cacheWriteTokens: number | null;
+  reasoningTokens: number | null;
+  eventCost: {
+    totalUsd: number | null;
+    inputUsd: number | null;
+    outputUsd: number | null;
+    cacheReadUsd: number | null;
+    cacheWriteUsd: number | null;
+  } | null;
+  observedProvider: string | null;
+  observedModelId: string | null;
+  observedThinkingLevel: string | null;
+  contextGrowthSeries: ContextGrowthPoint[];
+  contextGrowthTruncated: boolean;
+  toolUpdateCount: number;
+  lastEventAt: string | null;
+  lastToolUpdateAt: string | null;
+  lastControlActivityState: 'active_long_running' | 'needs_attention' | null;
+  repeatedTools: RepeatedToolFingerprint[];
+  pollCallCount: number;
+  autoRetryCount: number;
+  compactionCount: number;
+  intervalLimitReached: boolean;
+}
+
+export interface NormalizedBudgetsPolicy {
+  mode: BudgetsSnapshot['mode'];
+  source: BudgetEvaluation['source'];
+  configLoaded: boolean;
+  defaults: {
+    contextWarnTokens: number;
+    contextHighTokens: number;
+    warnRatio: number;
+    roles: Record<Exclude<ModelTaskType, 'unmapped'>, { tokensSoft: number; wallTimeSoftMs: number }>;
+  };
+  roles: Partial<Record<Exclude<ModelTaskType, 'unmapped'>, BudgetThresholdSet>>;
+  projects: Record<string, BudgetThresholdSet>;
+  tasks: Record<string, BudgetThresholdSet>;
+  issues: BudgetsConfigDiagnostic[];
+}
+
+export interface QuotaDeltaSample {
+  runId?: string;
+  provider?: string;
+  model?: string;
+  sessionPctDelta: number | null;
+  weeklyPctDelta: number | null;
+  resetDetected?: boolean;
 }

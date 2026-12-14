@@ -1,0 +1,75 @@
+{
+  "lifecycleArtifactVersion": 3,
+  "runId": "eff-slow-budget",
+  "sessionId": "00000000-0000-4000-8000-000000000102",
+  "mode": "single",
+  "state": "complete",
+  "agent": "pcc-backend",
+  "cwd": "/workspace/Example-Efficiency",
+  "startedAt": "2025-10-09T11:00:00.000Z",
+  "endedAt": "2025-10-09T11:35:00.000Z",
+  "durationMs": 2100000,
+  "lastActivityAt": "2025-10-09T11:35:00.000Z",
+  "timeoutMs": 3600000,
+  "deadlineAt": "2025-10-09T12:00:00.000Z",
+  "currentStep": 0,
+  "chainStepCount": 1,
+  "steps": [
+    {
+      "agent": "pcc-backend",
+      "description": "PRIVATE-PROMPT eff-slow-budget over-budget implementation",
+      "thinking": "high",
+      "thinkingCeiling": "high",
+      "model": "zai/glm-5.4",
+      "context": "fork",
+      "contextLimit": 128000,
+      "requestedModel": "zai/glm-5.4",
+      "launchModel": "zai/glm-5.4:high",
+      "resolvedModel": {
+        "provider": "ollama",
+        "model": "deepseek-v4-pro:cloud"
+      },
+      "recentOutput": [
+        "PRIVATE-OUTPUT eff-slow-budget"
+      ],
+      "tokens": {
+        "input": 55000,
+        "output": 11000,
+        "total": 72000,
+        "window": 72000,
+        "windowPeak": 78000
+      },
+      "startedAt": "2025-10-09T11:00:00.000Z",
+      "endedAt": "2025-10-09T11:35:00.000Z",
+      "durationMs": 2100000,
+      "totalCost": {
+        "inputTokens": 55000,
+        "outputTokens": 11000,
+        "costUsd": 0.05
+      },
+      "status": "complete",
+      "exitCode": 0,
+      "turnCount": 12,
+      "toolCount": 8
+    }
+  ],
+  "totalTokens": {
+    "input": 55000,
+    "output": 11000,
+    "total": 72000,
+    "window": 72000,
+    "windowPeak": 78000
+  },
+  "totalCost": {
+    "inputTokens": 55000,
+    "outputTokens": 11000,
+    "costUsd": 0.05
+  },
+  "toolCount": 8,
+  "turnCount": 12,
+  "processTerminal": {
+    "version": 1,
+    "state": "observed",
+    "exitCode": 0
+  }
+}

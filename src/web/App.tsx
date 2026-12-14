@@ -25,11 +25,13 @@ import {
   LoadingDashboardSkeleton,
   ModeBadge,
 } from './components/StatusBadge.js';
+import { type InspectorTab } from './components/RunInspector.js';
 import { OverviewView } from './views/OverviewView.js';
 import { DependenciesView } from './views/DependenciesView.js';
 import { ProjectDagView } from './views/ProjectDagView.js';
 import { SessionsView } from './views/SessionsView.js';
 import { UsageView } from './views/UsageView.js';
+import { EfficiencyView } from './views/EfficiencyView.js';
 import { SettingsView } from './views/SettingsView.js';
 
 function transportLabel(state: TransportState): string {
@@ -76,6 +78,10 @@ export function App() {
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [preferredDagRunId, setPreferredDagRunId] = useState<string | null>(null);
   const [inspectorDrawerOpen, setInspectorDrawerOpen] = useState<boolean>(false);
+  // One-shot navigation requests: consumed on mount, cleared again when the target view is left so
+  // the Run Inspector default tab and the Project DAG selection are never changed implicitly.
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab | null>(null);
+  const [taskFocus, setTaskFocus] = useState<{ projectId: string; taskId: string } | null>(null);
 
   const drawerOpenerRef = useRef<HTMLElement | null>(null);
   const tabRefs = useRef<Map<ViewId, HTMLButtonElement>>(new Map());
@@ -154,7 +160,10 @@ export function App() {
     const opener = drawerOpenerRef.current;
     drawerOpenerRef.current = null;
     window.requestAnimationFrame(() => {
-      opener?.focus();
+      // The opener can live in another view (e.g. an Efficiency "Inspect" button); fall back to
+      // the active nav tab when it has been unmounted so focus is never dropped.
+      if (opener && opener.isConnected) opener.focus();
+      else tabRefs.current.get(activeViewRef.current)?.focus();
     });
   }, []);
 
@@ -178,11 +187,55 @@ export function App() {
     setActiveView('dependencies');
   }, []);
 
+  const handleInspectRunEfficiency = useCallback(
+    (runId: string, opener: HTMLElement | null = null) => {
+      const project = runsById.get(runId)?.project ?? null;
+      setInspectorTab('efficiency');
+      setSelectedRunId(runId);
+      setActiveView('overview');
+      setSearchQuery('');
+      setStateFilter('all');
+      setStaleOnly(false);
+      if (project && projectFilter !== 'all' && projectFilter !== project) setProjectFilter('all');
+      if (typeof window !== 'undefined' && window.innerWidth < 1280) {
+        drawerOpenerRef.current = opener;
+        setInspectorDrawerOpen(true);
+      }
+    },
+    [projectFilter, runsById],
+  );
+
+  const handleJumpToTask = useCallback(
+    (taskId: string) => {
+      const rollupProject = snapshot?.efficiency?.tasks.find((t) => t.taskId === taskId)?.projectId;
+      const taskProject = snapshot?.taskProjects?.projects.find((p) =>
+        p.tasks.some((t) => t.id === taskId),
+      )?.id;
+      const projectId = rollupProject ?? taskProject ?? '';
+      setTaskFocus({ projectId, taskId });
+      setActiveView('tasks');
+    },
+    [snapshot],
+  );
+
+  const handleOpenEfficiencyView = useCallback(() => setActiveView('efficiency'), []);
+
+  const activeViewRef = useRef<ViewId>('overview');
+  activeViewRef.current = activeView;
+
+  useEffect(() => {
+    if (activeView !== 'overview' && inspectorTab !== null) setInspectorTab(null);
+  }, [activeView, inspectorTab]);
+
+  useEffect(() => {
+    if (activeView !== 'tasks' && taskFocus !== null) setTaskFocus(null);
+  }, [activeView, taskFocus]);
+
   const handleJumpToSessions = useCallback(() => {
     setActiveView('sessions');
   }, []);
 
-  // Global keyboard shortcuts: 1-6 view tabs, / search focus, Escape close drawer.
+  // Global keyboard shortcuts: 1-7 view tabs, / search focus, Escape close drawer.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -243,6 +296,17 @@ export function App() {
     [projectRuns],
   );
   const sessionCount = snapshot?.sessions.length ?? 0;
+  // Efficiency tab badge: runs carrying at least one advisory alert (never a mutating counter).
+  const efficiencyAlertCount = useMemo(() => {
+    const eff = snapshot?.efficiency;
+    if (!eff) return 0;
+    let count = 0;
+    for (const r of eff.runs) {
+      if (projectFilter !== 'all' && r.project !== projectFilter) continue;
+      if (r.budgetExceeded || r.stall.status === 'confirmed-stall' || r.anomalies.length > 0) count++;
+    }
+    return count;
+  }, [snapshot?.efficiency, projectFilter]);
   const totalTasksCount = useMemo(() => {
     const tp = snapshot?.taskProjects;
     if (!tp || !tp.configured) return 0;
@@ -255,6 +319,11 @@ export function App() {
     { id: 'tasks', label: 'Project DAG', badge: totalTasksCount > 0 ? totalTasksCount : null },
     { id: 'sessions', label: 'Sessions', badge: sessionCount > 0 ? sessionCount : null },
     { id: 'usage', label: 'Usage', badge: null },
+    {
+      id: 'efficiency',
+      label: 'Efficiency',
+      badge: efficiencyAlertCount > 0 ? efficiencyAlertCount : null,
+    },
     { id: 'settings', label: 'Settings', badge: null },
   ];
 
@@ -299,6 +368,7 @@ export function App() {
             onCloseInspectorDrawer={handleCloseInspectorDrawer}
             runSearchRef={runSearchRef}
             eventSearchRef={eventSearchRef}
+            inspectorTab={inspectorTab}
           />
         ) : null}
 
@@ -315,6 +385,8 @@ export function App() {
           <ProjectDagView
             snapshot={snapshot}
             onJumpToSessions={handleJumpToSessions}
+            taskFocus={taskFocus}
+            onTaskFocusConsumed={() => setTaskFocus(null)}
           />
         ) : null}
 
@@ -332,6 +404,16 @@ export function App() {
             snapshot={snapshot}
             runs={projectRuns}
             onInspectRunInOverview={handleInspectRunInOverview}
+            onOpenEfficiencyView={handleOpenEfficiencyView}
+          />
+        ) : null}
+
+        {activeView === 'efficiency' ? (
+          <EfficiencyView
+            snapshot={snapshot}
+            projectFilter={projectFilter}
+            onInspectRun={handleInspectRunEfficiency}
+            onJumpToTask={handleJumpToTask}
           />
         ) : null}
 

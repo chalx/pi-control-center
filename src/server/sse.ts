@@ -57,6 +57,7 @@ export function snapshotDigest(snapshot: Snapshot): string {
     history: snapshot.history ?? null,
     quota: snapshot.quota,
     taskProjects: snapshot.taskProjects ?? null,
+    efficiency: snapshot.efficiency ?? null,
   });
 }
 

@@ -1,0 +1,18 @@
+{"type":"subagent.run.started","ts":1760011200000,"runId":"eff-long-tool","mode":"single","cwd":"/workspace/Example-Efficiency","pid":11103}
+{"type":"subagent.step.started","ts":1760011200000,"runId":"eff-long-tool","stepIndex":0,"agent":"pcc-backend"}
+{"type":"session_info_changed","name":"eff-long-tool","observedAt":1760011200050}
+{"type":"agent_start","observedAt":1760011200100,"subagentRunId":"eff-long-tool","subagentAgent":"pcc-backend"}
+{"type":"message_start","message":{"role":"user","content":"PRIVATE-PROMPT eff-long-tool"},"observedAt":1760011200150}
+{"type":"message_start","message":{"role":"assistant","timestamp":"2025-10-09T12:00:00.020Z"},"observedAt":1760011200160}
+{"type":"text_delta","observedAt":1760011200400}
+{"type":"tool_execution_start","toolName":"bash","args":{"command":"PRIVATE-CMD-SECRET npm install --legacy"},"observedAt":1760011200300,"toolCallId":"c1"}
+{"type":"tool_execution_update","toolName":"bash","observedAt":1760011230300,"toolCallId":"c1","output":"PRIVATE-OUTPUT 30s elapsed"}
+{"type":"tool_execution_update","toolName":"bash","observedAt":1760011260300,"toolCallId":"c1","output":"PRIVATE-OUTPUT 60s elapsed"}
+{"type":"tool_execution_update","toolName":"bash","observedAt":1760011290300,"toolCallId":"c1","output":"PRIVATE-OUTPUT 90s elapsed"}
+{"type":"tool_execution_update","toolName":"bash","observedAt":1760011320300,"toolCallId":"c1","output":"PRIVATE-OUTPUT 120s elapsed"}
+{"type":"tool_execution_update","toolName":"bash","observedAt":1760011350300,"toolCallId":"c1","output":"PRIVATE-OUTPUT 150s elapsed"}
+{"type":"tool_execution_update","toolName":"bash","observedAt":1760011380300,"toolCallId":"c1","output":"PRIVATE-OUTPUT 180s elapsed"}
+{"type":"subagent.control","event":{"type":"active_long_running","ts":1760011320300,"runId":"eff-long-tool","agent":"pcc-backend","index":0,"message":"PRIVATE-NOTICE bash still running","reason":"long"},"channels":["eff"],"childIntercomTarget":"eff-long-tool","noticeText":"PRIVATE-NOTICE","ts":1760011320300}
+{"type":"message_start","message":{"role":"assistant","timestamp":"2025-10-09T12:01:00.020Z"},"observedAt":1760011260000}
+{"type":"text_delta","observedAt":1760011260500}
+{"type":"message_end","message":{"role":"assistant"},"observedAt":1760011350000,"usage":{"input":12000,"output":1800,"cacheRead":5000,"cacheWrite":1500,"reasoning":1100,"window":15000,"durationMs":150000,"provider":"zai","model":"glm-5.4","thinkingLevel":"high","cost":{"totalUsd":0.008}}}

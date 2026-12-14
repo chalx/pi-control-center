@@ -82,6 +82,15 @@
   --sse-offline-bg: #33161b;
   --sse-offline-border: #b3424c;
 
+  /* PCC-007 Efficiency timing segments (>= 3:1 on every surface; always paired with a text legend) */
+  --eff-inference: #6ec1ff;
+  --eff-tool: #4fd6a7;
+  --eff-retry: #ffc46b;
+  --eff-compaction: #bfa8ff;
+  --eff-idle: #a2b0c4;
+  --eff-unknown: #ff9fb5;
+  --eff-pattern-ink: rgba(0, 0, 0, 0.34);
+
   /* Elevation */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.36);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.48);
@@ -193,6 +202,15 @@
   --sse-offline-fg: #a61d29;
   --sse-offline-bg: #fdebec;
   --sse-offline-border: #cf4a56;
+
+  /* PCC-007 Efficiency timing segments (>= 3:1 on every surface; always paired with a text legend) */
+  --eff-inference: #0b5394;
+  --eff-tool: #0a6347;
+  --eff-retry: #8c4400;
+  --eff-compaction: #4e2ca8;
+  --eff-idle: #475569;
+  --eff-unknown: #9d174d;
+  --eff-pattern-ink: rgba(255, 255, 255, 0.5);
 
   /* Elevation */
   --shadow-sm: 0 1px 2px rgba(19, 28, 40, 0.06);

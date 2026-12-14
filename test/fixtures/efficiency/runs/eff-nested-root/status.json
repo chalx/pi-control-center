@@ -1,0 +1,94 @@
+{
+  "lifecycleArtifactVersion": 3,
+  "runId": "eff-nested-root",
+  "sessionId": "00000000-0000-4000-8000-000000000106",
+  "mode": "workflow",
+  "state": "complete",
+  "agent": "pcc-orchestrator",
+  "cwd": "/workspace/Example-Efficiency",
+  "startedAt": "2025-10-09T14:00:00.000Z",
+  "endedAt": "2025-10-09T14:20:00.000Z",
+  "durationMs": 1200000,
+  "lastActivityAt": "2025-10-09T14:20:00.000Z",
+  "timeoutMs": 3600000,
+  "deadlineAt": "2025-10-09T15:00:00.000Z",
+  "currentStep": 0,
+  "chainStepCount": 2,
+  "workflowKey": "eff-nested",
+  "workflowChildren": {
+    "version": 1,
+    "workflowRunId": "eff-nested-root",
+    "children": [
+      {
+        "runId": "eff-nested-child-a",
+        "agent": "pcc-backend",
+        "state": "complete",
+        "childId": "eff-nested-child-a"
+      },
+      {
+        "runId": "eff-nested-child-b",
+        "agent": "pcc-backend",
+        "state": "complete",
+        "childId": "eff-nested-child-b"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "agent": "pcc-orchestrator",
+      "description": "PRIVATE-PROMPT eff-nested-root workflow aggregate",
+      "thinking": "max",
+      "thinkingCeiling": "max",
+      "model": "zai/glm-5.4",
+      "context": "fresh",
+      "contextLimit": 200000,
+      "requestedModel": "zai/glm-5.4",
+      "launchModel": "zai/glm-5.4:max",
+      "resolvedModel": {
+        "provider": "zai",
+        "model": "glm-5.4"
+      },
+      "recentOutput": [
+        "PRIVATE-OUTPUT eff-nested-root"
+      ],
+      "tokens": {
+        "input": 42000,
+        "output": 18000,
+        "total": 70000,
+        "window": 70000,
+        "windowPeak": 72000
+      },
+      "startedAt": "2025-10-09T14:00:00.000Z",
+      "endedAt": "2025-10-09T14:20:00.000Z",
+      "durationMs": 1200000,
+      "totalCost": {
+        "inputTokens": 42000,
+        "outputTokens": 18000,
+        "costUsd": 0.05
+      },
+      "status": "complete",
+      "exitCode": 0,
+      "turnCount": 6,
+      "toolCount": 4
+    }
+  ],
+  "totalTokens": {
+    "input": 42000,
+    "output": 18000,
+    "total": 70000,
+    "window": 70000,
+    "windowPeak": 72000
+  },
+  "totalCost": {
+    "inputTokens": 42000,
+    "outputTokens": 18000,
+    "costUsd": 0.05
+  },
+  "toolCount": 4,
+  "turnCount": 6,
+  "processTerminal": {
+    "version": 1,
+    "state": "observed",
+    "exitCode": 0
+  }
+}

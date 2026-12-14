@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "mission-eff-1",
+  "title": "PRIVATE-MISSION correlated efficiency fixture bundle",
+  "objective": "PRIVATE-OBJECTIVE exercise every AC-1..AC-7 fixture",
+  "summary": "PRIVATE-SUMMARY synthetic mission correlating EFF-001 with multiple runs",
+  "status": "in_progress",
+  "cwd": "/workspace/Example-Efficiency",
+  "labels": ["task:EFF-001"],
+  "ownerSessionId": "00000000-0000-4000-8000-000000000106",
+  "createdAt": "2025-10-09T14:00:00.000Z",
+  "updatedAt": "2025-10-09T16:00:00.000Z",
+  "runs": [
+    {"runId": "eff-nested-root", "mode": "workflow", "status": "completed", "startedAt": "2025-10-09T14:00:00.000Z", "completedAt": "2025-10-09T14:20:00.000Z", "asyncDir": "/runs/eff-nested-root", "usage": {"tokens": 70000}},
+    {"runId": "eff-nested-child-a", "mode": "single", "status": "completed", "startedAt": "2025-10-09T14:00:00.000Z", "completedAt": "2025-10-09T14:15:00.000Z", "asyncDir": "/runs/eff-nested-child-a", "usage": {"tokens": 40000}},
+    {"runId": "eff-nested-child-b", "mode": "single", "status": "completed", "startedAt": "2025-10-09T14:05:00.000Z", "completedAt": "2025-10-09T14:18:00.000Z", "asyncDir": "/runs/eff-nested-child-b", "usage": {"tokens": 30000}},
+    {"runId": "eff-slow-budget", "mode": "single", "status": "completed", "startedAt": "2025-10-09T11:00:00.000Z", "completedAt": "2025-10-09T11:35:00.000Z", "asyncDir": "/runs/eff-slow-budget", "usage": {"tokens": 72000}},
+    {"runId": "eff-cycle-1", "mode": "single", "status": "completed", "startedAt": "2025-10-09T15:00:00.000Z", "completedAt": "2025-10-09T15:08:00.000Z", "asyncDir": "/runs/eff-cycle-1", "usage": {"tokens": 25000}},
+    {"runId": "eff-cycle-2", "mode": "single", "status": "completed", "startedAt": "2025-10-09T15:10:00.000Z", "completedAt": "2025-10-09T15:18:00.000Z", "asyncDir": "/runs/eff-cycle-2", "usage": {"tokens": 22000}},
+    {"runId": "eff-cycle-3", "mode": "single", "status": "completed", "startedAt": "2025-10-09T15:20:00.000Z", "completedAt": "2025-10-09T15:30:00.000Z", "asyncDir": "/runs/eff-cycle-3", "usage": {"tokens": 30000}}
+  ],
+  "workflowChildren": [
+    {"runId": "eff-nested-child-a", "agent": "pcc-backend", "state": "complete"},
+    {"runId": "eff-nested-child-b", "agent": "pcc-backend", "state": "complete"}
+  ],
+  "decisions": [],
+  "receipts": [],
+  "artifacts": [
+    {"kind": "status", "path": "/runs/eff-nested-root/status.json"}
+  ]
+}

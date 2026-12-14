@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "missionId": "mission-eff-1",
+  "projectRoot": "/workspace/Example-Efficiency",
+  "missionDir": "/missions/projects/fx-efficiency",
+  "globalIndexDir": "/missions/index",
+  "writeGlobalIndex": true,
+  "autoCreated": true
+}

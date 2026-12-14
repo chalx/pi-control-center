@@ -1,0 +1,50 @@
+{
+  "lifecycleArtifactVersion": 3,
+  "runId": "eff-stalled",
+  "sessionId": "00000000-0000-4000-8000-000000000104",
+  "mode": "single",
+  "state": "running",
+  "agent": "pcc-backend",
+  "cwd": "/workspace/Example-Efficiency",
+  "startedAt": "2025-10-09T12:30:00.000Z",
+  "lastActivityAt": "2025-10-09T12:36:00.000Z",
+  "timeoutMs": 3600000,
+  "deadlineAt": "2025-10-09T13:30:00.000Z",
+  "activityState": "needs_attention",
+  "currentStep": 0,
+  "chainStepCount": 1,
+  "steps": [
+    {
+      "agent": "pcc-backend",
+      "description": "PRIVATE-PROMPT eff-stalled stale run",
+      "thinking": "high",
+      "thinkingCeiling": "high",
+      "model": "zai/glm-5.4",
+      "context": "fresh",
+      "contextLimit": 200000,
+      "requestedModel": "zai/glm-5.4",
+      "launchModel": "zai/glm-5.4:high",
+      "resolvedModel": { "provider": "zai", "model": "glm-5.4" },
+      "recentOutput": ["PRIVATE-OUTPUT eff-stalled"],
+      "tokens": {
+        "input": 5000,
+        "output": 600,
+        "total": 5600,
+        "window": 5600,
+        "windowPeak": 5600
+      },
+      "status": "running",
+      "turnCount": 1,
+      "toolCount": 0
+    }
+  ],
+  "totalTokens": {
+    "input": 5000,
+    "output": 600,
+    "total": 5600,
+    "window": 5600,
+    "windowPeak": 5600
+  },
+  "toolCount": 0,
+  "turnCount": 1
+}

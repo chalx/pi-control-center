@@ -1,0 +1,52 @@
+{
+  "lifecycleArtifactVersion": 3,
+  "runId": "eff-long-tool",
+  "sessionId": "00000000-0000-4000-8000-000000000103",
+  "mode": "single",
+  "state": "running",
+  "agent": "pcc-backend",
+  "cwd": "/workspace/Example-Efficiency",
+  "startedAt": "2025-10-09T12:00:00.000Z",
+  "lastActivityAt": "2025-10-09T12:06:30.000Z",
+  "timeoutMs": 3600000,
+  "deadlineAt": "2025-10-09T13:00:00.000Z",
+  "activityState": "active_long_running",
+  "currentTool": "bash",
+  "currentToolStartedAt": "2025-10-09T12:00:30.000Z",
+  "currentStep": 0,
+  "chainStepCount": 1,
+  "steps": [
+    {
+      "agent": "pcc-backend",
+      "description": "PRIVATE-PROMPT eff-long-tool large migration",
+      "thinking": "high",
+      "thinkingCeiling": "high",
+      "model": "zai/glm-5.4",
+      "context": "fresh",
+      "contextLimit": 200000,
+      "requestedModel": "zai/glm-5.4",
+      "launchModel": "zai/glm-5.4:high",
+      "resolvedModel": { "provider": "zai", "model": "glm-5.4" },
+      "recentOutput": ["PRIVATE-OUTPUT eff-long-tool"],
+      "tokens": {
+        "input": 12000,
+        "output": 1800,
+        "total": 15000,
+        "window": 15000,
+        "windowPeak": 15500
+      },
+      "status": "running",
+      "turnCount": 4,
+      "toolCount": 1
+    }
+  ],
+  "totalTokens": {
+    "input": 12000,
+    "output": 1800,
+    "total": 15000,
+    "window": 15000,
+    "windowPeak": 15500
+  },
+  "toolCount": 1,
+  "turnCount": 4
+}

@@ -1,0 +1,446 @@
+{"type": "subagent.run.started", "ts": 1760025000000, "runId": "eff-truncated", "mode": "single", "cwd": "/workspace/Example-Efficiency", "pid": 11112}
+{"type": "subagent.step.started", "ts": 1760025000000, "runId": "eff-truncated", "stepIndex": 0, "agent": "pcc-backend"}
+{"type": "agent_start", "observedAt": 1760025000100, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025001000, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025001250}
+{"type": "text_delta", "observedAt": 1760025001260}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025001280, "usage": {"input": 100, "output": 50, "cacheRead": 200, "cacheWrite": 10, "reasoning": 5, "window": 800, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.001}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025001300, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025001550}
+{"type": "text_delta", "observedAt": 1760025001560}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025001580, "usage": {"input": 105, "output": 53, "cacheRead": 202, "cacheWrite": 11, "reasoning": 6, "window": 810, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0011}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025001600, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025001850}
+{"type": "text_delta", "observedAt": 1760025001860}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025001880, "usage": {"input": 110, "output": 56, "cacheRead": 204, "cacheWrite": 12, "reasoning": 7, "window": 820, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0012000000000000001}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025001900, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025002150}
+{"type": "text_delta", "observedAt": 1760025002160}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025002180, "usage": {"input": 115, "output": 59, "cacheRead": 206, "cacheWrite": 13, "reasoning": 8, "window": 830, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0013}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025002200, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025002450}
+{"type": "text_delta", "observedAt": 1760025002460}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025002480, "usage": {"input": 120, "output": 62, "cacheRead": 208, "cacheWrite": 14, "reasoning": 9, "window": 840, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0014}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025002500, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025002750}
+{"type": "text_delta", "observedAt": 1760025002760}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025002780, "usage": {"input": 125, "output": 65, "cacheRead": 210, "cacheWrite": 15, "reasoning": 10, "window": 850, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0015}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025002800, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025003050}
+{"type": "text_delta", "observedAt": 1760025003060}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025003080, "usage": {"input": 130, "output": 68, "cacheRead": 212, "cacheWrite": 16, "reasoning": 11, "window": 860, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0016}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025003100, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025003350}
+{"type": "text_delta", "observedAt": 1760025003360}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025003380, "usage": {"input": 135, "output": 71, "cacheRead": 214, "cacheWrite": 17, "reasoning": 12, "window": 870, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0017000000000000001}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025003400, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025003650}
+{"type": "text_delta", "observedAt": 1760025003660}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025003680, "usage": {"input": 140, "output": 74, "cacheRead": 216, "cacheWrite": 18, "reasoning": 13, "window": 880, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0018}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025003700, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025003950}
+{"type": "text_delta", "observedAt": 1760025003960}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025003980, "usage": {"input": 145, "output": 77, "cacheRead": 218, "cacheWrite": 19, "reasoning": 14, "window": 890, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0019000000000000002}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025004000, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025004250}
+{"type": "text_delta", "observedAt": 1760025004260}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025004280, "usage": {"input": 150, "output": 80, "cacheRead": 220, "cacheWrite": 20, "reasoning": 15, "window": 900, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.002}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025004300, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025004550}
+{"type": "text_delta", "observedAt": 1760025004560}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025004580, "usage": {"input": 155, "output": 83, "cacheRead": 222, "cacheWrite": 21, "reasoning": 16, "window": 910, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0021000000000000003}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025004600, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025004850}
+{"type": "text_delta", "observedAt": 1760025004860}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025004880, "usage": {"input": 160, "output": 86, "cacheRead": 224, "cacheWrite": 22, "reasoning": 17, "window": 920, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0022}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025004900, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025005150}
+{"type": "text_delta", "observedAt": 1760025005160}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025005180, "usage": {"input": 165, "output": 89, "cacheRead": 226, "cacheWrite": 23, "reasoning": 18, "window": 930, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0023}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025005200, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025005450}
+{"type": "text_delta", "observedAt": 1760025005460}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025005480, "usage": {"input": 170, "output": 92, "cacheRead": 228, "cacheWrite": 24, "reasoning": 19, "window": 940, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0024000000000000002}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025005500, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025005750}
+{"type": "text_delta", "observedAt": 1760025005760}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025005780, "usage": {"input": 175, "output": 95, "cacheRead": 230, "cacheWrite": 25, "reasoning": 20, "window": 950, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0025}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025005800, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025006050}
+{"type": "text_delta", "observedAt": 1760025006060}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025006080, "usage": {"input": 180, "output": 98, "cacheRead": 232, "cacheWrite": 26, "reasoning": 21, "window": 960, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0026}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025006100, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025006350}
+{"type": "text_delta", "observedAt": 1760025006360}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025006380, "usage": {"input": 185, "output": 101, "cacheRead": 234, "cacheWrite": 27, "reasoning": 22, "window": 970, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0027}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025006400, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025006650}
+{"type": "text_delta", "observedAt": 1760025006660}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025006680, "usage": {"input": 190, "output": 104, "cacheRead": 236, "cacheWrite": 28, "reasoning": 23, "window": 980, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0028000000000000004}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025006700, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025006950}
+{"type": "text_delta", "observedAt": 1760025006960}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025006980, "usage": {"input": 195, "output": 107, "cacheRead": 238, "cacheWrite": 29, "reasoning": 24, "window": 990, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0029}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025007000, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025007250}
+{"type": "text_delta", "observedAt": 1760025007260}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025007280, "usage": {"input": 200, "output": 110, "cacheRead": 240, "cacheWrite": 30, "reasoning": 25, "window": 1000, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.003}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025007300, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025007550}
+{"type": "text_delta", "observedAt": 1760025007560}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025007580, "usage": {"input": 205, "output": 113, "cacheRead": 242, "cacheWrite": 31, "reasoning": 26, "window": 1010, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0031000000000000003}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025007600, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025007850}
+{"type": "text_delta", "observedAt": 1760025007860}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025007880, "usage": {"input": 210, "output": 116, "cacheRead": 244, "cacheWrite": 32, "reasoning": 27, "window": 1020, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0032}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025007900, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025008150}
+{"type": "text_delta", "observedAt": 1760025008160}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025008180, "usage": {"input": 215, "output": 119, "cacheRead": 246, "cacheWrite": 33, "reasoning": 28, "window": 1030, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0033}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025008200, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025008450}
+{"type": "text_delta", "observedAt": 1760025008460}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025008480, "usage": {"input": 220, "output": 122, "cacheRead": 248, "cacheWrite": 34, "reasoning": 29, "window": 1040, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0034000000000000002}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025008500, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025008750}
+{"type": "text_delta", "observedAt": 1760025008760}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025008780, "usage": {"input": 225, "output": 125, "cacheRead": 250, "cacheWrite": 35, "reasoning": 30, "window": 1050, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0035}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025008800, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025009050}
+{"type": "text_delta", "observedAt": 1760025009060}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025009080, "usage": {"input": 230, "output": 128, "cacheRead": 252, "cacheWrite": 36, "reasoning": 31, "window": 1060, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0036000000000000003}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025009100, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025009350}
+{"type": "text_delta", "observedAt": 1760025009360}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025009380, "usage": {"input": 235, "output": 131, "cacheRead": 254, "cacheWrite": 37, "reasoning": 32, "window": 1070, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0037}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025009400, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025009650}
+{"type": "text_delta", "observedAt": 1760025009660}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025009680, "usage": {"input": 240, "output": 134, "cacheRead": 256, "cacheWrite": 38, "reasoning": 33, "window": 1080, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0038}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025009700, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025009950}
+{"type": "text_delta", "observedAt": 1760025009960}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025009980, "usage": {"input": 245, "output": 137, "cacheRead": 258, "cacheWrite": 39, "reasoning": 34, "window": 1090, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0039000000000000003}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025010000, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025010250}
+{"type": "text_delta", "observedAt": 1760025010260}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025010280, "usage": {"input": 250, "output": 140, "cacheRead": 260, "cacheWrite": 40, "reasoning": 35, "window": 1100, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.004}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025010300, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025010550}
+{"type": "text_delta", "observedAt": 1760025010560}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025010580, "usage": {"input": 255, "output": 143, "cacheRead": 262, "cacheWrite": 41, "reasoning": 36, "window": 1110, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0041}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025010600, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025010850}
+{"type": "text_delta", "observedAt": 1760025010860}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025010880, "usage": {"input": 260, "output": 146, "cacheRead": 264, "cacheWrite": 42, "reasoning": 37, "window": 1120, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.004200000000000001}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025010900, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025011150}
+{"type": "text_delta", "observedAt": 1760025011160}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025011180, "usage": {"input": 265, "output": 149, "cacheRead": 266, "cacheWrite": 43, "reasoning": 38, "window": 1130, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0043}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025011200, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025011450}
+{"type": "text_delta", "observedAt": 1760025011460}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025011480, "usage": {"input": 270, "output": 152, "cacheRead": 268, "cacheWrite": 44, "reasoning": 39, "window": 1140, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0044}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025011500, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025011750}
+{"type": "text_delta", "observedAt": 1760025011760}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025011780, "usage": {"input": 275, "output": 155, "cacheRead": 270, "cacheWrite": 45, "reasoning": 40, "window": 1150, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0045000000000000005}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025011800, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025012050}
+{"type": "text_delta", "observedAt": 1760025012060}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025012080, "usage": {"input": 280, "output": 158, "cacheRead": 272, "cacheWrite": 46, "reasoning": 41, "window": 1160, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0046}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025012100, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025012350}
+{"type": "text_delta", "observedAt": 1760025012360}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025012380, "usage": {"input": 285, "output": 161, "cacheRead": 274, "cacheWrite": 47, "reasoning": 42, "window": 1170, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0047}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025012400, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025012650}
+{"type": "text_delta", "observedAt": 1760025012660}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025012680, "usage": {"input": 290, "output": 164, "cacheRead": 276, "cacheWrite": 48, "reasoning": 43, "window": 1180, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0048000000000000004}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025012700, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025012950}
+{"type": "text_delta", "observedAt": 1760025012960}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025012980, "usage": {"input": 295, "output": 167, "cacheRead": 278, "cacheWrite": 49, "reasoning": 44, "window": 1190, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0049}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025013000, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025013250}
+{"type": "text_delta", "observedAt": 1760025013260}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025013280, "usage": {"input": 300, "output": 170, "cacheRead": 280, "cacheWrite": 50, "reasoning": 45, "window": 1200, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.005}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025013300, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025013550}
+{"type": "text_delta", "observedAt": 1760025013560}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025013580, "usage": {"input": 305, "output": 173, "cacheRead": 282, "cacheWrite": 51, "reasoning": 46, "window": 1210, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0051}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025013600, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025013850}
+{"type": "text_delta", "observedAt": 1760025013860}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025013880, "usage": {"input": 310, "output": 176, "cacheRead": 284, "cacheWrite": 52, "reasoning": 47, "window": 1220, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.005200000000000001}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025013900, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025014150}
+{"type": "text_delta", "observedAt": 1760025014160}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025014180, "usage": {"input": 315, "output": 179, "cacheRead": 286, "cacheWrite": 53, "reasoning": 48, "window": 1230, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0053}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025014200, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025014450}
+{"type": "text_delta", "observedAt": 1760025014460}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025014480, "usage": {"input": 320, "output": 182, "cacheRead": 288, "cacheWrite": 54, "reasoning": 49, "window": 1240, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0054}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025014500, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025014750}
+{"type": "text_delta", "observedAt": 1760025014760}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025014780, "usage": {"input": 325, "output": 185, "cacheRead": 290, "cacheWrite": 55, "reasoning": 50, "window": 1250, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0055000000000000005}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025014800, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025015050}
+{"type": "text_delta", "observedAt": 1760025015060}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025015080, "usage": {"input": 330, "output": 188, "cacheRead": 292, "cacheWrite": 56, "reasoning": 51, "window": 1260, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0056}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025015100, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025015350}
+{"type": "text_delta", "observedAt": 1760025015360}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025015380, "usage": {"input": 335, "output": 191, "cacheRead": 294, "cacheWrite": 57, "reasoning": 52, "window": 1270, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0057}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025015400, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025015650}
+{"type": "text_delta", "observedAt": 1760025015660}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025015680, "usage": {"input": 340, "output": 194, "cacheRead": 296, "cacheWrite": 58, "reasoning": 53, "window": 1280, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0058000000000000005}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025015700, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025015950}
+{"type": "text_delta", "observedAt": 1760025015960}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025015980, "usage": {"input": 345, "output": 197, "cacheRead": 298, "cacheWrite": 59, "reasoning": 54, "window": 1290, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0059}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025016000, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025016250}
+{"type": "text_delta", "observedAt": 1760025016260}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025016280, "usage": {"input": 350, "output": 200, "cacheRead": 300, "cacheWrite": 60, "reasoning": 55, "window": 1300, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.006}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025016300, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025016550}
+{"type": "text_delta", "observedAt": 1760025016560}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025016580, "usage": {"input": 355, "output": 203, "cacheRead": 302, "cacheWrite": 61, "reasoning": 56, "window": 1310, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0061}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025016600, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025016850}
+{"type": "text_delta", "observedAt": 1760025016860}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025016880, "usage": {"input": 360, "output": 206, "cacheRead": 304, "cacheWrite": 62, "reasoning": 57, "window": 1320, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.006200000000000001}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025016900, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025017150}
+{"type": "text_delta", "observedAt": 1760025017160}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025017180, "usage": {"input": 365, "output": 209, "cacheRead": 306, "cacheWrite": 63, "reasoning": 58, "window": 1330, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0063}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025017200, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025017450}
+{"type": "text_delta", "observedAt": 1760025017460}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025017480, "usage": {"input": 370, "output": 212, "cacheRead": 308, "cacheWrite": 64, "reasoning": 59, "window": 1340, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0064}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025017500, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025017750}
+{"type": "text_delta", "observedAt": 1760025017760}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025017780, "usage": {"input": 375, "output": 215, "cacheRead": 310, "cacheWrite": 65, "reasoning": 60, "window": 1350, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.006500000000000001}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025017800, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025018050}
+{"type": "text_delta", "observedAt": 1760025018060}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025018080, "usage": {"input": 380, "output": 218, "cacheRead": 312, "cacheWrite": 66, "reasoning": 61, "window": 1360, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0066}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025018100, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025018350}
+{"type": "text_delta", "observedAt": 1760025018360}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025018380, "usage": {"input": 385, "output": 221, "cacheRead": 314, "cacheWrite": 67, "reasoning": 62, "window": 1370, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0067}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025018400, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025018650}
+{"type": "text_delta", "observedAt": 1760025018660}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025018680, "usage": {"input": 390, "output": 224, "cacheRead": 316, "cacheWrite": 68, "reasoning": 63, "window": 1380, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0068000000000000005}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025018700, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025018950}
+{"type": "text_delta", "observedAt": 1760025018960}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025018980, "usage": {"input": 395, "output": 227, "cacheRead": 318, "cacheWrite": 69, "reasoning": 64, "window": 1390, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0069}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025019000, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025019250}
+{"type": "text_delta", "observedAt": 1760025019260}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025019280, "usage": {"input": 400, "output": 230, "cacheRead": 320, "cacheWrite": 70, "reasoning": 65, "window": 1400, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.007}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025019300, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025019550}
+{"type": "text_delta", "observedAt": 1760025019560}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025019580, "usage": {"input": 405, "output": 233, "cacheRead": 322, "cacheWrite": 71, "reasoning": 66, "window": 1410, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0071}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025019600, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025019850}
+{"type": "text_delta", "observedAt": 1760025019860}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025019880, "usage": {"input": 410, "output": 236, "cacheRead": 324, "cacheWrite": 72, "reasoning": 67, "window": 1420, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.007200000000000001}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025019900, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025020150}
+{"type": "text_delta", "observedAt": 1760025020160}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025020180, "usage": {"input": 415, "output": 239, "cacheRead": 326, "cacheWrite": 73, "reasoning": 68, "window": 1430, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0073}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025020200, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025020450}
+{"type": "text_delta", "observedAt": 1760025020460}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025020480, "usage": {"input": 420, "output": 242, "cacheRead": 328, "cacheWrite": 74, "reasoning": 69, "window": 1440, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0074}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025020500, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025020750}
+{"type": "text_delta", "observedAt": 1760025020760}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025020780, "usage": {"input": 425, "output": 245, "cacheRead": 330, "cacheWrite": 75, "reasoning": 70, "window": 1450, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.007500000000000001}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025020800, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025021050}
+{"type": "text_delta", "observedAt": 1760025021060}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025021080, "usage": {"input": 430, "output": 248, "cacheRead": 332, "cacheWrite": 76, "reasoning": 71, "window": 1460, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0076}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025021100, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025021350}
+{"type": "text_delta", "observedAt": 1760025021360}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025021380, "usage": {"input": 435, "output": 251, "cacheRead": 334, "cacheWrite": 77, "reasoning": 72, "window": 1470, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0077}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025021400, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025021650}
+{"type": "text_delta", "observedAt": 1760025021660}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025021680, "usage": {"input": 440, "output": 254, "cacheRead": 336, "cacheWrite": 78, "reasoning": 73, "window": 1480, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0078000000000000005}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025021700, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025021950}
+{"type": "text_delta", "observedAt": 1760025021960}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025021980, "usage": {"input": 445, "output": 257, "cacheRead": 338, "cacheWrite": 79, "reasoning": 74, "window": 1490, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0079}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025022000, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025022250}
+{"type": "text_delta", "observedAt": 1760025022260}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025022280, "usage": {"input": 450, "output": 260, "cacheRead": 340, "cacheWrite": 80, "reasoning": 75, "window": 1500, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.008}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025022300, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025022550}
+{"type": "text_delta", "observedAt": 1760025022560}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025022580, "usage": {"input": 455, "output": 263, "cacheRead": 342, "cacheWrite": 81, "reasoning": 76, "window": 1510, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0081}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025022600, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025022850}
+{"type": "text_delta", "observedAt": 1760025022860}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025022880, "usage": {"input": 460, "output": 266, "cacheRead": 344, "cacheWrite": 82, "reasoning": 77, "window": 1520, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0082}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025022900, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025023150}
+{"type": "text_delta", "observedAt": 1760025023160}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025023180, "usage": {"input": 465, "output": 269, "cacheRead": 346, "cacheWrite": 83, "reasoning": 78, "window": 1530, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0083}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025023200, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025023450}
+{"type": "text_delta", "observedAt": 1760025023460}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025023480, "usage": {"input": 470, "output": 272, "cacheRead": 348, "cacheWrite": 84, "reasoning": 79, "window": 1540, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.008400000000000001}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025023500, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025023750}
+{"type": "text_delta", "observedAt": 1760025023760}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025023780, "usage": {"input": 475, "output": 275, "cacheRead": 350, "cacheWrite": 85, "reasoning": 80, "window": 1550, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0085}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025023800, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025024050}
+{"type": "text_delta", "observedAt": 1760025024060}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025024080, "usage": {"input": 480, "output": 278, "cacheRead": 352, "cacheWrite": 86, "reasoning": 81, "window": 1560, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0086}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025024100, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025024350}
+{"type": "text_delta", "observedAt": 1760025024360}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025024380, "usage": {"input": 485, "output": 281, "cacheRead": 354, "cacheWrite": 87, "reasoning": 82, "window": 1570, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0087}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025024400, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025024650}
+{"type": "text_delta", "observedAt": 1760025024660}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025024680, "usage": {"input": 490, "output": 284, "cacheRead": 356, "cacheWrite": 88, "reasoning": 83, "window": 1580, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0088}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025024700, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025024950}
+{"type": "text_delta", "observedAt": 1760025024960}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025024980, "usage": {"input": 495, "output": 287, "cacheRead": 358, "cacheWrite": 89, "reasoning": 84, "window": 1590, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.008900000000000002}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025025000, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025025250}
+{"type": "text_delta", "observedAt": 1760025025260}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025025280, "usage": {"input": 500, "output": 290, "cacheRead": 360, "cacheWrite": 90, "reasoning": 85, "window": 1600, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.009000000000000001}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025025300, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025025550}
+{"type": "text_delta", "observedAt": 1760025025560}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025025580, "usage": {"input": 505, "output": 293, "cacheRead": 362, "cacheWrite": 91, "reasoning": 86, "window": 1610, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0091}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025025600, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025025850}
+{"type": "text_delta", "observedAt": 1760025025860}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025025880, "usage": {"input": 510, "output": 296, "cacheRead": 364, "cacheWrite": 92, "reasoning": 87, "window": 1620, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0092}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025025900, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025026150}
+{"type": "text_delta", "observedAt": 1760025026160}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025026180, "usage": {"input": 515, "output": 299, "cacheRead": 366, "cacheWrite": 93, "reasoning": 88, "window": 1630, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0093}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025026200, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025026450}
+{"type": "text_delta", "observedAt": 1760025026460}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025026480, "usage": {"input": 520, "output": 302, "cacheRead": 368, "cacheWrite": 94, "reasoning": 89, "window": 1640, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.009400000000000002}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025026500, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025026750}
+{"type": "text_delta", "observedAt": 1760025026760}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025026780, "usage": {"input": 525, "output": 305, "cacheRead": 370, "cacheWrite": 95, "reasoning": 90, "window": 1650, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.009500000000000001}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025026800, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025027050}
+{"type": "text_delta", "observedAt": 1760025027060}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025027080, "usage": {"input": 530, "output": 308, "cacheRead": 372, "cacheWrite": 96, "reasoning": 91, "window": 1660, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.009600000000000001}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025027100, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025027350}
+{"type": "text_delta", "observedAt": 1760025027360}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025027380, "usage": {"input": 535, "output": 311, "cacheRead": 374, "cacheWrite": 97, "reasoning": 92, "window": 1670, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0097}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025027400, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025027650}
+{"type": "text_delta", "observedAt": 1760025027660}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025027680, "usage": {"input": 540, "output": 314, "cacheRead": 376, "cacheWrite": 98, "reasoning": 93, "window": 1680, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0098}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025027700, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025027950}
+{"type": "text_delta", "observedAt": 1760025027960}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025027980, "usage": {"input": 545, "output": 317, "cacheRead": 378, "cacheWrite": 99, "reasoning": 94, "window": 1690, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.009899999999999999}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025028000, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025028250}
+{"type": "text_delta", "observedAt": 1760025028260}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025028280, "usage": {"input": 550, "output": 320, "cacheRead": 380, "cacheWrite": 100, "reasoning": 95, "window": 1700, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.010000000000000002}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025028300, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025028550}
+{"type": "text_delta", "observedAt": 1760025028560}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025028580, "usage": {"input": 555, "output": 323, "cacheRead": 382, "cacheWrite": 101, "reasoning": 96, "window": 1710, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.010100000000000001}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025028600, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025028850}
+{"type": "text_delta", "observedAt": 1760025028860}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025028880, "usage": {"input": 560, "output": 326, "cacheRead": 384, "cacheWrite": 102, "reasoning": 97, "window": 1720, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0102}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025028900, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025029150}
+{"type": "text_delta", "observedAt": 1760025029160}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025029180, "usage": {"input": 565, "output": 329, "cacheRead": 386, "cacheWrite": 103, "reasoning": 98, "window": 1730, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0103}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025029200, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025029450}
+{"type": "text_delta", "observedAt": 1760025029460}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025029480, "usage": {"input": 570, "output": 332, "cacheRead": 388, "cacheWrite": 104, "reasoning": 99, "window": 1740, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0104}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025029500, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025029750}
+{"type": "text_delta", "observedAt": 1760025029760}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025029780, "usage": {"input": 575, "output": 335, "cacheRead": 390, "cacheWrite": 105, "reasoning": 100, "window": 1750, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.010499999999999999}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025029800, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025030050}
+{"type": "text_delta", "observedAt": 1760025030060}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025030080, "usage": {"input": 580, "output": 338, "cacheRead": 392, "cacheWrite": 106, "reasoning": 101, "window": 1760, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.010600000000000002}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025030100, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025030350}
+{"type": "text_delta", "observedAt": 1760025030360}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025030380, "usage": {"input": 585, "output": 341, "cacheRead": 394, "cacheWrite": 107, "reasoning": 102, "window": 1770, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.010700000000000001}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025030400, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025030650}
+{"type": "text_delta", "observedAt": 1760025030660}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025030680, "usage": {"input": 590, "output": 344, "cacheRead": 396, "cacheWrite": 108, "reasoning": 103, "window": 1780, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0108}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025030700, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025030950}
+{"type": "text_delta", "observedAt": 1760025030960}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025030980, "usage": {"input": 595, "output": 347, "cacheRead": 398, "cacheWrite": 109, "reasoning": 104, "window": 1790, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0109}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025031000, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025031250}
+{"type": "text_delta", "observedAt": 1760025031260}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025031280, "usage": {"input": 600, "output": 350, "cacheRead": 400, "cacheWrite": 110, "reasoning": 105, "window": 1800, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.011}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025031300, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025031550}
+{"type": "text_delta", "observedAt": 1760025031560}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025031580, "usage": {"input": 605, "output": 353, "cacheRead": 402, "cacheWrite": 111, "reasoning": 106, "window": 1810, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.011100000000000002}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025031600, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025031850}
+{"type": "text_delta", "observedAt": 1760025031860}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025031880, "usage": {"input": 610, "output": 356, "cacheRead": 404, "cacheWrite": 112, "reasoning": 107, "window": 1820, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.011200000000000002}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025031900, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025032150}
+{"type": "text_delta", "observedAt": 1760025032160}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025032180, "usage": {"input": 615, "output": 359, "cacheRead": 406, "cacheWrite": 113, "reasoning": 108, "window": 1830, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.011300000000000001}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025032200, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025032450}
+{"type": "text_delta", "observedAt": 1760025032460}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025032480, "usage": {"input": 620, "output": 362, "cacheRead": 408, "cacheWrite": 114, "reasoning": 109, "window": 1840, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0114}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025032500, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025032750}
+{"type": "text_delta", "observedAt": 1760025032760}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025032780, "usage": {"input": 625, "output": 365, "cacheRead": 410, "cacheWrite": 115, "reasoning": 110, "window": 1850, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0115}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025032800, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025033050}
+{"type": "text_delta", "observedAt": 1760025033060}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025033080, "usage": {"input": 630, "output": 368, "cacheRead": 412, "cacheWrite": 116, "reasoning": 111, "window": 1860, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0116}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025033100, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025033350}
+{"type": "text_delta", "observedAt": 1760025033360}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025033380, "usage": {"input": 635, "output": 371, "cacheRead": 414, "cacheWrite": 117, "reasoning": 112, "window": 1870, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.011700000000000002}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025033400, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025033650}
+{"type": "text_delta", "observedAt": 1760025033660}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025033680, "usage": {"input": 640, "output": 374, "cacheRead": 416, "cacheWrite": 118, "reasoning": 113, "window": 1880, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.011800000000000001}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "message_start", "message": {"role": "assistant", "timestamp": "2025-10-09T16:00:01.020Z"}, "observedAt": 1760025033700, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "first_token", "observedAt": 1760025033950}
+{"type": "text_delta", "observedAt": 1760025033960}
+{"type": "message_end", "message": {"role": "assistant"}, "observedAt": 1760025033980, "usage": {"input": 645, "output": 377, "cacheRead": 418, "cacheWrite": 119, "reasoning": 114, "window": 1890, "durationMs": 260, "provider": "zai", "model": "glm-5.4", "thinkingLevel": "high", "cost": {"totalUsd": 0.0119}}, "subagentRunId": "eff-truncated", "subagentAgent": "pcc-backend"}
+{"type": "agent_settled", "aborted": false, "observedAt": 1760025067000}
+{"type": "subagent.step.completed", "ts": 1760025067000, "runId": "eff-truncated", "stepIndex": 0, "agent": "pcc-backend", "exitCode": 0, "durationMs": 67000, "tokens": {"input": 12000, "output": 5500, "total": 17000, "window": 17000, "windowPeak": 17500}}
+{"type": "subagent.run.completed", "ts": 1760025067000, "runId": "eff-truncated", "status": "complete", "durationMs": 67000, "totalTokens": {"input": 12000, "output": 5500, "total": 17000, "window": 17000, "windowPeak": 17500}, "totalCost": {"inputTokens": 12000, "outputTokens": 5500, "costUsd": 0.022}}

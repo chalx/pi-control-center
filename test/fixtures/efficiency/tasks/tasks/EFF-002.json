@@ -1,0 +1,12 @@
+{
+  "id": "EFF-002",
+  "title": "Audit fixture sanitization regressions",
+  "priority": "P2",
+  "status": "backlog",
+  "dependsOn": ["EFF-001"],
+  "agents": ["pcc-reviewer"],
+  "review": { "result": "pending" },
+  "acceptance": [
+    { "id": "AC-1", "description": "Confirm zero PRIVATE- markers in serialized output", "result": "pending" }
+  ]
+}

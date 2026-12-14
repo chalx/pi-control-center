@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "defaults": {
+    "contextWarnTokens": 64000,
+    "contextHighTokens": 32000,
+    "warnRatio": 1.5
+  },
+  "roles": {
+    "parent": {
+      "tokensSoft": 15000,
+      "wallTimeSoftMs": 300000
+    },
+    "ghostRole": {
+      "tokensSoft": 99999,
+      "wallTimeSoftMs": 100000
+    },
+    "implementation": {
+      "tokensSoft": 90000,
+      "tokensWarn": 100000,
+      "wallTimeSoftMs": 1800000,
+      "wallTimeWarnMs": 1800000,
+      "contextWarnTokens": 70000,
+      "contextHighTokens": 65000
+    }
+  },
+  "projects": {
+    "Example-Efficiency": {
+      "tokensSoft": 50000,
+      "wallTimeSoftMs": 1500000
+    },
+    "../etc/passwd": {
+      "tokensSoft": 1
+    },
+    "x": {
+      "tokensSoft": 100000,
+      "wallTimeSoftMs": 100000,
+      "unknownField": 42
+    }
+  },
+  "tasks": {
+    "EFF-001": {
+      "tokensSoft": 50000,
+      "wallTimeSoftMs": 1200000
+    },
+    "1bad": {
+      "tokensSoft": 100
+    },
+    "EFF-002": {
+      "tokensSoft": 30000,
+      "wallTimeSoftMs": 600000
+    }
+  }
+}

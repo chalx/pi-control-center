@@ -1,0 +1,63 @@
+{
+  "lifecycleArtifactVersion": 3,
+  "runId": "eff-cycle-2",
+  "sessionId": "00000000-0000-4000-8000-000000000108",
+  "revivedFrom": "eff-cycle-1",
+  "mode": "single",
+  "state": "completed",
+  "agent": "pcc-qa",
+  "cwd": "/workspace/Example-Efficiency",
+  "startedAt": "2025-10-09T15:10:00.000Z",
+  "endedAt": "2025-10-09T15:18:00.000Z",
+  "durationMs": 480000,
+  "lastActivityAt": "2025-10-09T15:18:00.000Z",
+  "timeoutMs": 1200000,
+  "deadlineAt": "2025-10-09T15:30:00.000Z",
+  "currentStep": 0,
+  "chainStepCount": 1,
+  "steps": [
+    {
+      "agent": "pcc-qa",
+      "description": "PRIVATE-PROMPT eff-cycle-2 QA rerun after first cycle",
+      "thinking": "high",
+      "thinkingCeiling": "high",
+      "model": "zai/glm-5.4",
+      "context": "fresh",
+      "contextLimit": 200000,
+      "requestedModel": "zai/glm-5.4",
+      "launchModel": "zai/glm-5.4:high",
+      "resolvedModel": { "provider": "zai", "model": "glm-5.4" },
+      "recentOutput": ["PRIVATE-OUTPUT eff-cycle-2"],
+      "tokens": {
+        "input": 18000,
+        "output": 4000,
+        "total": 22000,
+        "window": 22000,
+        "windowPeak": 22000
+      },
+      "startedAt": "2025-10-09T15:10:00.000Z",
+      "endedAt": "2025-10-09T15:18:00.000Z",
+      "durationMs": 480000,
+      "totalCost": { "inputTokens": 18000, "outputTokens": 4000, "costUsd": 0.012 },
+      "status": "complete",
+      "exitCode": 0,
+      "turnCount": 2,
+      "toolCount": 1
+    }
+  ],
+  "totalTokens": {
+    "input": 18000,
+    "output": 4000,
+    "total": 22000,
+    "window": 22000,
+    "windowPeak": 22000
+  },
+  "totalCost": { "inputTokens": 18000, "outputTokens": 4000, "costUsd": 0.012 },
+  "toolCount": 1,
+  "turnCount": 2,
+  "processTerminal": {
+    "version": 1,
+    "state": "observed",
+    "exitCode": 0
+  }
+}

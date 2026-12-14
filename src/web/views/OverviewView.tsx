@@ -3,7 +3,11 @@ import type { RunV2, Snapshot } from '../../shared/types.js';
 import { formatCompactNumber, type StateFilter } from '../lib/format.js';
 import { ExecutionDag } from '../graph/ExecutionDag.js';
 import { RunList } from '../components/RunList.js';
-import { RunInspector } from '../components/RunInspector.js';
+import {
+  RunInspector,
+  type EfficiencyInspectorContext,
+  type InspectorTab,
+} from '../components/RunInspector.js';
 
 export interface OverviewViewProps {
   snapshot: Snapshot;
@@ -25,6 +29,8 @@ export interface OverviewViewProps {
   onCloseInspectorDrawer: () => void;
   runSearchRef: RefObject<HTMLInputElement | null>;
   eventSearchRef: RefObject<HTMLInputElement | null>;
+  /** Inspector sub-tab to open on mount (`null` keeps the default `Activity` tab). */
+  inspectorTab: InspectorTab | null;
 }
 
 export function OverviewView({
@@ -47,7 +53,23 @@ export function OverviewView({
   onCloseInspectorDrawer,
   runSearchRef,
   eventSearchRef,
+  inspectorTab,
 }: OverviewViewProps) {
+  const selectedRunId = selectedRun?.id ?? null;
+  const efficiencyContext = useMemo<EfficiencyInspectorContext>(() => {
+    const eff = snapshot.efficiency;
+    return {
+      available: Boolean(eff),
+      mode: snapshot.mode,
+      record: eff && selectedRunId ? (eff.runs.find((r) => r.runId === selectedRunId) ?? null) : null,
+      recommendations: eff && selectedRunId ? eff.recommendations.filter((r) => r.runId === selectedRunId) : [],
+      capabilities: eff?.capabilities.items ?? [],
+      budgetsMode: eff?.budgets.mode ?? null,
+      contextWarnTokens: eff?.budgets.defaults.contextWarnTokens ?? null,
+      contextHighTokens: eff?.budgets.defaults.contextHighTokens ?? null,
+    };
+  }, [selectedRunId, snapshot.efficiency, snapshot.mode]);
+
   const stats = useMemo(() => {
     let running = 0;
     let completed = 0;
@@ -182,6 +204,8 @@ export function OverviewView({
           runsById={runsById}
           onJumpToRun={onSelectRun}
           eventSearchRef={eventSearchRef}
+          initialTab={inspectorTab}
+          efficiency={efficiencyContext}
         />
       </div>
 
@@ -193,6 +217,8 @@ export function OverviewView({
           eventSearchRef={eventSearchRef}
           isDrawer
           onCloseDrawer={onCloseInspectorDrawer}
+          initialTab={inspectorTab}
+          efficiency={efficiencyContext}
         />
       ) : null}
     </div>

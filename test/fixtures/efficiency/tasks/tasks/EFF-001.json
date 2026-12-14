@@ -1,0 +1,13 @@
+{
+  "id": "EFF-001",
+  "title": "Implement efficiency snapshot fixture suite",
+  "priority": "P1",
+  "status": "in_progress",
+  "dependsOn": [],
+  "agents": ["pcc-data"],
+  "review": { "result": "pending" },
+  "acceptance": [
+    { "id": "AC-1", "description": "Build the fixture suite deterministically", "result": "pass" },
+    { "id": "AC-2", "description": "Zero real machine paths or secrets", "result": "pass" }
+  ]
+}

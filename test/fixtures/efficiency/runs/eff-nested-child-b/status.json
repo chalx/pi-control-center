@@ -1,0 +1,76 @@
+{
+  "lifecycleArtifactVersion": 3,
+  "runId": "eff-nested-child-b",
+  "sessionId": "00000000-0000-4000-8000-000000000106",
+  "mode": "single",
+  "state": "complete",
+  "agent": "pcc-frontend",
+  "cwd": "/workspace/Example-Efficiency",
+  "startedAt": "2025-10-09T14:05:00.000Z",
+  "endedAt": "2025-10-09T14:18:00.000Z",
+  "durationMs": 780000,
+  "lastActivityAt": "2025-10-09T14:18:00.000Z",
+  "timeoutMs": 3600000,
+  "deadlineAt": "2025-10-09T15:00:00.000Z",
+  "currentStep": 0,
+  "chainStepCount": 1,
+  "steps": [
+    {
+      "agent": "pcc-frontend",
+      "description": "PRIVATE-PROMPT eff-nested-child-b",
+      "thinking": "high",
+      "thinkingCeiling": "high",
+      "model": "zai/glm-5.4",
+      "context": "fresh",
+      "contextLimit": 200000,
+      "requestedModel": "zai/glm-5.4",
+      "launchModel": "zai/glm-5.4:high",
+      "resolvedModel": {
+        "provider": "zai",
+        "model": "glm-5.4"
+      },
+      "recentOutput": [
+        "PRIVATE-OUTPUT eff-nested-child-b"
+      ],
+      "tokens": {
+        "input": 22000,
+        "output": 8000,
+        "total": 30000,
+        "window": 30000,
+        "windowPeak": 31000
+      },
+      "startedAt": "2025-10-09T14:05:00.000Z",
+      "endedAt": "2025-10-09T14:18:00.000Z",
+      "durationMs": 780000,
+      "totalCost": {
+        "inputTokens": 22000,
+        "outputTokens": 8000,
+        "costUsd": 0.02
+      },
+      "status": "complete",
+      "exitCode": 0,
+      "turnCount": 3,
+      "toolCount": 2
+    }
+  ],
+  "totalTokens": {
+    "input": 22000,
+    "output": 8000,
+    "total": 30000,
+    "window": 30000,
+    "windowPeak": 31000
+  },
+  "totalCost": {
+    "inputTokens": 22000,
+    "outputTokens": 8000,
+    "costUsd": 0.02
+  },
+  "toolCount": 2,
+  "turnCount": 3,
+  "processTerminal": {
+    "version": 1,
+    "state": "observed",
+    "exitCode": 0
+  },
+  "parentWorkflowRunId": "eff-nested-root"
+}

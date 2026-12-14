@@ -2002,3 +2002,751 @@
     display: none;
   }
 }
+
+/* =================================================================== */
+/* PCC-007 Efficiency (read-only)                                       */
+/* Segment tones come from tokens.css (--eff-*) and are always paired  */
+/* with a text label/legend, so color is never the sole cue.           */
+/* =================================================================== */
+.eff-dim {
+  color: var(--text-muted);
+  font-size: var(--text-2xs);
+}
+
+.eff-na,
+.eff-na-text {
+  color: var(--text-muted);
+}
+
+.eff-withheld {
+  color: var(--status-stale-fg);
+}
+
+.eff-reason {
+  color: var(--status-stale-fg);
+}
+
+.eff-note {
+  margin: 0;
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.eff-label {
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.eff-sub-title {
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.eff-kpi-alert {
+  color: var(--status-failed-fg);
+}
+
+/* Timing stacked bar */
+.eff-timing {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.eff-timing-bar {
+  display: flex;
+  width: 100%;
+  height: 11px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.eff-timing-bar-lg {
+  height: 16px;
+}
+
+.eff-seg {
+  display: block;
+  height: 100%;
+  flex: 0 0 auto;
+  background-color: var(--tone);
+  background-image: var(--tone-pattern, none);
+}
+
+.eff-tone-inference {
+  --tone: var(--eff-inference);
+  --tone-pattern: none;
+}
+
+.eff-tone-tool {
+  --tone: var(--eff-tool);
+  --tone-pattern: none;
+}
+
+.eff-tone-retry {
+  --tone: var(--eff-retry);
+  --tone-pattern: repeating-linear-gradient(
+    135deg,
+    transparent 0 3px,
+    var(--eff-pattern-ink) 3px 5px
+  );
+}
+
+.eff-tone-compaction {
+  --tone: var(--eff-compaction);
+  --tone-pattern: radial-gradient(
+    circle at 2.5px 2.5px,
+    var(--eff-pattern-ink) 1.1px,
+    transparent 1.6px
+  );
+  background-size: 5px 5px;
+}
+
+.eff-tone-idle {
+  --tone: var(--eff-idle);
+  --tone-pattern: none;
+}
+
+.eff-tone-unknown {
+  --tone: var(--eff-unknown);
+  --tone-pattern:
+    repeating-linear-gradient(45deg, transparent 0 3px, var(--eff-pattern-ink) 3px 5px),
+    repeating-linear-gradient(-45deg, transparent 0 3px, var(--eff-pattern-ink) 3px 5px);
+}
+
+.eff-tone-none {
+  --tone: var(--border-control);
+  --tone-pattern: none;
+}
+
+.eff-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.eff-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.eff-swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  border: 1px solid var(--border-control);
+  background-color: var(--tone);
+  background-image: var(--tone-pattern, none);
+}
+
+.eff-clip-mark {
+  color: var(--status-stale-fg);
+  font-size: var(--text-2xs);
+  margin-left: 2px;
+}
+
+/* Context peak meter with 32k / 64k target markers */
+.eff-ctx {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 132px;
+}
+
+.eff-ctx-track {
+  position: relative;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+}
+
+.eff-ctx-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+  background: var(--accent);
+}
+
+.eff-ctx-fill-warn {
+  background: var(--status-stale-border);
+}
+
+.eff-ctx-fill-high {
+  background: var(--status-failed-border);
+}
+
+.eff-ctx-marker {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text-primary);
+}
+
+.eff-ctx-scale {
+  position: relative;
+  height: 14px;
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}
+
+.eff-ctx-scale-start {
+  position: absolute;
+  left: 0;
+}
+
+.eff-ctx-scale-mid {
+  position: absolute;
+  transform: translateX(-50%);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.eff-ctx-scale-end {
+  position: absolute;
+  right: 0;
+}
+
+.eff-ctx-text {
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* Context growth chart (inline SVG) */
+.eff-chart-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.eff-chart-measure {
+  width: 100%;
+  min-width: 0;
+}
+
+.eff-chart {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.eff-chart text {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  fill: var(--text-secondary);
+}
+
+.eff-chart-summary {
+  margin: 0;
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* Soft budgets */
+.eff-budgets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.eff-budget {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.eff-budget-warn {
+  border-color: var(--status-stale-border);
+}
+
+.eff-budget-exceeded {
+  border-color: var(--status-failed-border);
+}
+
+.eff-budget-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: var(--text-xs);
+}
+
+.eff-budget-dl {
+  grid-template-columns: 96px minmax(0, 1fr);
+}
+
+.stall-badge {
+  font-weight: 700;
+}
+
+.stall-badge-hint {
+  font-weight: 500;
+}
+
+/* Recommendation cards & capability registry */
+.eff-rec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--sp-3);
+}
+
+.eff-rec-grid-inspector {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-2);
+}
+
+.eff-rec-card {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-3);
+  background: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.eff-rec-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.eff-rec-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.eff-rec-action {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.eff-rec-rationale {
+  margin: 0;
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.eff-cap-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.eff-cap-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: var(--text-2xs);
+}
+
+.eff-limitation {
+  margin: 0;
+  border-left: 3px solid var(--status-stale-border);
+  padding: 4px 8px;
+  font-size: var(--text-xs);
+  color: var(--text-primary);
+  background: var(--status-stale-bg);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  line-height: 1.5;
+}
+
+.eff-rec-actions {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+.eff-pill-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-2xs);
+  color: var(--text-secondary);
+}
+
+.eff-pill-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.eff-caps {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+}
+
+.eff-caps > summary {
+  cursor: pointer;
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.eff-caps[open] > summary {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.eff-caps-body {
+  padding: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.eff-cap-mobile {
+  list-style: none;
+  margin: 0;
+}
+
+/* Filters */
+.eff-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.eff-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.eff-filter-row .event-search-wrap {
+  flex: 0 1 340px;
+}
+
+/* Efficiency tables: full tables on desktop (>=1280), stacked cards below */
+.eff-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.eff-card-list {
+  display: none;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.eff-run-table td,
+.eff-model-table td,
+.eff-task-table td {
+  vertical-align: top;
+}
+
+.eff-model-table .col-num,
+.eff-task-table .col-num {
+  white-space: normal;
+}
+
+.eff-nowrap {
+  white-space: nowrap;
+}
+
+.eff-run-table th,
+.eff-run-table td {
+  padding: var(--sp-2) 10px;
+}
+
+.eff-col-run {
+  min-width: 136px;
+}
+
+.eff-col-timing {
+  min-width: 200px;
+  width: 20%;
+}
+
+.eff-col-context {
+  min-width: 140px;
+}
+
+.eff-col-model {
+  min-width: 250px;
+}
+
+.eff-col-alerts {
+  min-width: 170px;
+  max-width: 260px;
+}
+
+.eff-col-uncertainty {
+  min-width: 220px;
+  max-width: 320px;
+}
+
+.eff-timing-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.eff-wall-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  font-size: var(--text-xs);
+}
+
+.eff-throughput {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: var(--text-xs);
+  min-width: 130px;
+}
+
+.eff-model-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: var(--text-xs);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.eff-run-ident {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: var(--text-xs);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.eff-run-ident .chip-list {
+  gap: 4px;
+}
+
+.eff-timing-cell-card,
+.eff-throughput-card {
+  border-top: 1px dashed var(--border-default);
+  padding-top: var(--sp-2);
+}
+
+.eff-excluded-note {
+  margin-top: 4px;
+  max-width: 280px;
+  white-space: normal;
+}
+
+.eff-callout {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.eff-banner-demo {
+  border-color: var(--mode-demo-border);
+}
+
+/* Inspector efficiency panel */
+.eff-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+/* Container query: the drawer is 400px wide regardless of the viewport, so stack the pair by the width of
+   its wrapper (a container can never query itself). */
+.eff-model-pair-wrap {
+  container-type: inline-size;
+}
+
+.eff-model-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+@container (max-width: 440px) {
+  .eff-model-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.eff-model-col {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-2);
+  background: var(--bg-surface);
+  min-width: 0;
+}
+
+.eff-model-col-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.eff-model-col .dl-grid {
+  grid-template-columns: 84px minmax(0, 1fr);
+  font-size: var(--text-2xs);
+  gap: 4px var(--sp-2);
+}
+
+.eff-bn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.eff-bn::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1px solid var(--border-control);
+  background-color: var(--tone);
+  background-image: var(--tone-pattern, none);
+}
+
+.eff-fp-table td,
+.eff-fp-table th {
+  padding: 6px 8px;
+}
+
+/* Task rollup facts (Efficiency view cards + Project DAG sidebar) */
+.eff-rollup-facts,
+.eff-rollup-state {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.eff-rollup-facts-compact .dl-grid {
+  font-size: var(--text-2xs);
+  grid-template-columns: 104px minmax(0, 1fr);
+}
+
+/* Settings budgets card (static only) */
+.settings-budget-roles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
+}
+
+.settings-budget-roles li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  background: var(--bg-canvas);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.settings-issue-error {
+  color: var(--status-failed-fg);
+}
+
+@media (max-width: 1279px) {
+  /* Tablet: inspector drawer + wrapped grids; dense efficiency tables become cards */
+  .eff-table-wrap {
+    display: none;
+  }
+
+  .eff-card-list {
+    display: flex;
+  }
+
+  .eff-col-timing {
+    width: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Mobile: stacked cards, no horizontal overflow */
+  .eff-model-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .eff-model-col .dl-grid {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+
+  .eff-filters {
+    padding: var(--sp-3);
+  }
+
+  .eff-filter-row .event-search-wrap {
+    flex: 1 1 100%;
+  }
+
+  .eff-rec-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .eff-ctx {
+    min-width: 0;
+  }
+
+  .eff-budget-dl {
+    grid-template-columns: 104px minmax(0, 1fr);
+  }
+}

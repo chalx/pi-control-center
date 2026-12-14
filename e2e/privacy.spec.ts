@@ -38,6 +38,9 @@ const FORBIDDEN_MARKERS = [
   'test/fixtures/tasks',
   'sk-1234567890abcdef1234567890',
   'sk-abcdefghijklmnop1234',
+  // PCC-007 efficiency fixtures (tool args / command text that must never survive hashing)
+  'PRIVATE-REPEAT-ARG-SECRET',
+  'PRIVATE-CMD-SECRET',
 ];
 
 function assertNoForbiddenStrings(payload: string, context: string): void {
@@ -55,10 +58,12 @@ test('Zero sensitive prompts, tool args, outputs, or local paths reach API, SSE,
   const monitor = await attachErrorMonitors(page);
   const bundle = await createRichLocalFixtureBundle({ includeMissingHistoryRun: true });
 
-  // Server 1: static sanitized v3 fixtures + rich session/mission/goal fixtures + local task project (--session-scan, default summaries=false)
+  // Server 1: static sanitized v3 fixtures + PCC-007 efficiency fixtures (repeat/poll/long-tool/truncated
+  // artifacts with PRIVATE-* markers in raw args) + rich session/mission/goal fixtures + local task project
+  // (--session-scan, default summaries=false)
   const server = await startEphemeralServer({
     demoMode: false,
-    roots: [join(FIXTURES_DIR, 'v3'), bundle.runsRoot],
+    roots: [join(FIXTURES_DIR, 'v3'), join(FIXTURES_DIR, 'efficiency', 'runs'), bundle.runsRoot],
     sessionsRoot: bundle.sessionsRoot,
     missionsRoot: bundle.missionsRoot,
     projectRoots: [join(FIXTURES_DIR, 'tasks', 'valid-acyclic')],
@@ -107,7 +112,7 @@ test('Zero sensitive prompts, tool args, outputs, or local paths reach API, SSE,
     ac.abort();
     assertNoForbiddenStrings(sseChunk, 'GET /api/events SSE stream');
 
-    // 2) Walk all 6 views + Run Inspector Activity & Details tabs in browser and audit full DOM
+    // 2) Walk all 7 views + all 3 Run Inspector tabs (Activity | Details | Efficiency) in browser and audit full DOM
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(server.url, { waitUntil: 'networkidle' });
     await expect(page.getByTestId('view-overview')).toBeVisible();
@@ -119,24 +124,73 @@ test('Zero sensitive prompts, tool args, outputs, or local paths reach API, SSE,
       assertNoForbiddenStrings(text, `DOM text (${stage})`);
     };
 
+    // Every rendered fingerprint must be a 16-hex SHA-256 prefix (or explicitly withheld) — never raw args.
+    const assertSafeFingerprints = async (stage: string) => {
+      const cells = page.locator('[data-testid="repeated-tool-row"] td:nth-child(2)');
+      const texts = await cells.allTextContents();
+      for (const text of texts) {
+        expect(text.trim(), `Fingerprint cell (${stage})`).toMatch(
+          /^(sha256:[0-9a-f]{16}|withheld · unexpected fingerprint format)$/,
+        );
+      }
+    };
+
     await auditDom('Overview - Activity');
     await page.getByRole('tab', { name: 'Details' }).click();
     await expect(page.getByTestId('inspector-details')).toBeVisible();
     await auditDom('Overview - Details');
+    await page.getByTestId('inspector-tab-efficiency').click();
+    await expect(page.getByTestId('inspector-efficiency')).toBeVisible();
+    await auditDom('Overview - Efficiency (default run)');
 
     // Also inspect fx-complete from test/fixtures/v3
     await page.getByTestId('run-row-fx-complete').click();
     await auditDom('Overview - fx-complete Details');
     await page.getByRole('tab', { name: /Activity/ }).click();
     await auditDom('Overview - fx-complete Activity');
+    await page.getByTestId('inspector-tab-efficiency').click();
+    await expect(page.getByTestId('inspector-efficiency')).toBeVisible();
+    await auditDom('Overview - fx-complete Efficiency');
 
-    for (const view of ['dependencies', 'tasks', 'sessions', 'usage', 'settings'] as const) {
+    // PCC-007 efficiency fixtures: raw args hold PRIVATE-REPEAT-ARG-SECRET / PRIVATE-CMD-SECRET; only the
+    // tool name + hash fingerprint may reach the Efficiency tab (the tab is sticky across run switches).
+    for (const runId of ['eff-repeat-poll', 'eff-long-tool', 'eff-slow-budget', 'eff-truncated']) {
+      await page.getByTestId(`run-row-${runId}`).click();
+      const panel = page.getByTestId('inspector-efficiency');
+      await expect(panel).toBeVisible();
+      await expect(panel).toHaveAttribute('data-run-id', runId);
+      await assertSafeFingerprints(runId);
+      if (runId !== 'eff-truncated') {
+        // eff-truncated tracks no fingerprints; the others must surface hashes only
+        await expect(page.getByTestId('repeated-tool-fingerprints')).toContainText(/sha256:[0-9a-f]{16}/);
+      }
+      await auditDom(`Overview - ${runId} Efficiency`);
+      await page.getByRole('tab', { name: /Activity/ }).click();
+      await auditDom(`Overview - ${runId} Activity`);
+      await page.getByTestId('inspector-tab-efficiency').click();
+    }
+    for (const view of ['dependencies', 'tasks', 'sessions', 'usage', 'efficiency', 'settings'] as const) {
       await page.getByTestId(`nav-tab-${view}`).click();
       await expect(page.getByTestId(`view-${view}`)).toBeVisible();
       if (view === 'tasks') {
         await expect(page.getByTestId('project-dag-acyclic')).toBeVisible();
         await page.getByTestId('task-node-FX-002').click();
         await expect(page.getByTestId('task-detail-sidebar')).toContainText('FX-002');
+        await expect(page.getByTestId('task-efficiency-detail')).toBeVisible();
+        await auditDom('View tasks - task efficiency detail');
+      }
+      if (view === 'efficiency') {
+        // Expand the capability registry and open the repeat/poll run inspector from this view too
+        await expect(page.getByTestId('run-efficiency-table')).toBeVisible();
+        await page.getByTestId('efficiency-capabilities').locator('summary').click();
+        await expect(page.getByTestId('capability-registry-table')).toBeVisible();
+        await auditDom('View efficiency - capability registry');
+        await page.getByTestId('eff-run-row-eff-repeat-poll').getByRole('button', { name: /Inspect/ }).click();
+        await expect(page.getByTestId('inspector-efficiency')).toBeVisible();
+        await assertSafeFingerprints('efficiency view -> eff-repeat-poll inspector');
+        await auditDom('Efficiency Inspect -> eff-repeat-poll Efficiency');
+        await page.getByTestId('nav-tab-efficiency').click();
+        await expect(page.getByTestId('view-efficiency')).toBeVisible();
       }
       await auditDom(`View ${view}`);
     }

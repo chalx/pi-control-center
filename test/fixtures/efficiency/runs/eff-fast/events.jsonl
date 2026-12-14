@@ -1,0 +1,14 @@
+{"type":"subagent.run.started","ts":1760004000000,"runId":"eff-fast","mode":"single","cwd":"/workspace/Example-Efficiency","pid":11101}
+{"type":"subagent.step.started","ts":1760004000000,"runId":"eff-fast","stepIndex":0,"agent":"pcc-data"}
+{"type":"session_info_changed","name":"eff-fast","observedAt":1760004000050}
+{"type":"agent_start","observedAt":1760004000100,"subagentRunId":"eff-fast","subagentAgent":"pcc-data"}
+{"type":"message_start","message":{"role":"user","content":"PRIVATE-PROMPT eff-fast"},"observedAt":1760004000150}
+{"type":"message_start","message":{"role":"assistant","timestamp":"2025-10-09T10:00:00.020Z"},"observedAt":1760004000160}
+{"type":"first_token","observedAt":1760004000420}
+{"type":"text_delta","observedAt":1760004000450}
+{"type":"tool_execution_start","toolName":"read","args":{"path":"PRIVATE-ARGS"},"observedAt":1760004000500,"toolCallId":"c1"}
+{"type":"tool_execution_end","toolName":"read","result":{"content":[{"type":"text","text":"PRIVATE-RESULT"}]},"isError":false,"durationMs":500,"observedAt":1760004001000,"toolCallId":"c1"}
+{"type":"message_end","message":{"role":"assistant"},"observedAt":1760004008000,"usage":{"input":1200,"output":800,"cacheRead":4000,"cacheWrite":200,"reasoning":300,"window":2000,"durationMs":7820,"cost":{"totalUsd":0.001,"inputUsd":0.0004,"outputUsd":0.0006},"provider":"zai","model":"glm-5.4","thinkingLevel":"high"}}
+{"type":"agent_settled","aborted":false,"observedAt":1760004008500}
+{"type":"subagent.step.completed","ts":1760004009000,"runId":"eff-fast","stepIndex":0,"agent":"pcc-data","exitCode":0,"durationMs":9000,"tokens":{"input":1200,"output":800,"total":2000,"window":2000,"windowPeak":2100}}
+{"type":"subagent.run.completed","ts":1760004009000,"runId":"eff-fast","status":"complete","durationMs":9000,"totalTokens":{"input":1200,"output":800,"total":2000,"window":2000,"windowPeak":2100},"totalCost":{"inputTokens":1200,"outputTokens":800,"costUsd":0.001}}

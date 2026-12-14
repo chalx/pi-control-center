@@ -1,8 +1,17 @@
 import { TASK_LIMITS } from '../../shared/constants.js';
-import type { HistoryReport, Snapshot } from '../../shared/types.js';
+import type { EfficiencySnapshot, HistoryReport, Snapshot } from '../../shared/types.js';
 import type { TransportState } from '../api/client.js';
-import { formatBytes, formatDateTime, formatInt } from '../lib/format.js';
+import {
+  ADVISORY_ONLY_LABEL,
+  budgetModeLabel,
+  formatBytes,
+  formatDateTime,
+  formatDuration,
+  formatInt,
+  formatKilo,
+} from '../lib/format.js';
 import { ModeBadge, ProjectStatusBadge, RunStateBadge } from '../components/StatusBadge.js';
+import { capabilityRegistrySummary } from '../components/EfficiencyWidgets.js';
 
 export interface SettingsViewProps {
   snapshot: Snapshot;
@@ -128,6 +137,177 @@ function DurableHistoryBadge({
     <span className="pill pill-sm">
       {history?.error ? `Error (${history.error})` : 'Disabled'}
     </span>
+  );
+}
+
+const BUDGET_MODE_DETAIL: Record<NonNullable<EfficiencySnapshot>['budgets']['mode'], string> = {
+  'demo-synthetic': 'Demo mode never reads --budgets or local files; thresholds are synthetic.',
+  'cli-config': 'Loaded from the explicit --budgets file (bounded, symlink-safe, read-only).',
+  'programmatic-config': 'Supplied programmatically by the embedding process.',
+  'default-advisory': 'No config supplied; built-in advisory defaults only.',
+  'config-error-fallback':
+    'The supplied config was rejected (never exposing its path); advisory defaults are used instead.',
+};
+
+/**
+ * Card 6 — strictly static. Hard invariant: only <section>, <div>, <h2>/<h3>, <dl>, <dt>, <dd>,
+ * <ul>, <li>, <span> and <p>. ZERO <input>, <textarea>, <select> or <button> elements.
+ */
+function BudgetsPolicyCard({
+  efficiency,
+  mode,
+}: {
+  efficiency: EfficiencySnapshot | undefined;
+  mode: Snapshot['mode'];
+}) {
+  const title = 'Soft Budgets & Efficiency Policy (Read-Only Diagnostics)';
+  if (!efficiency) {
+    return (
+      <section className="card" aria-label="Soft budgets and efficiency policy" data-testid="settings-budgets">
+        <div className="card-header">
+          <h2 className="card-title">{title}</h2>
+          <span className="pill pill-sm status-unknown">Unavailable</span>
+        </div>
+        <div className="card-body">
+          <p className="page-subtitle" style={{ margin: 0 }}>
+            This snapshot has no <span className="mono">efficiency</span> section. Budget policy diagnostics need a
+            Contract v2 collector with efficiency analysis; nothing is reported as configured.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  const { budgets, capabilities } = efficiency;
+  const capSummary = capabilityRegistrySummary(capabilities.items);
+  const modeBadgeClass =
+    budgets.mode === 'demo-synthetic'
+      ? 'mode-badge-demo'
+      : budgets.mode === 'cli-config' || budgets.mode === 'programmatic-config'
+        ? 'mode-badge-local'
+        : budgets.mode === 'config-error-fallback'
+          ? 'status-stale'
+          : '';
+  const roleEntries = Object.entries(budgets.defaults.roles) as Array<
+    [string, { tokensSoft: number; wallTimeSoftMs: number }]
+  >;
+
+  return (
+    <section className="card" aria-label="Soft budgets and efficiency policy" data-testid="settings-budgets">
+      <div className="card-header">
+        <h2 className="card-title">{title}</h2>
+        <div className="chip-list">
+          <span className={`pill pill-sm ${modeBadgeClass}`} data-testid="settings-budgets-mode">
+            {budgetModeLabel(budgets.mode)}
+          </span>
+          <span className="pill pill-sm num">{budgets.mode}</span>
+        </div>
+      </div>
+      <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <dl className="dl-grid">
+          <dt>Budget mode</dt>
+          <dd>
+            <span className="mono">{budgets.mode}</span> — {BUDGET_MODE_DETAIL[budgets.mode]}
+          </dd>
+
+          <dt>Config loaded</dt>
+          <dd>{budgets.configLoaded ? 'Yes' : 'No (built-in advisory defaults)'}</dd>
+
+          <dt>Enforcement</dt>
+          <dd>
+            <span className="pill pill-sm">{budgets.enforced === false ? ADVISORY_ONLY_LABEL : 'Enforced'}</span>
+            <span>
+              <span className="mono">enforced: {String(budgets.enforced)}</span> — budgets never gate, kill, steer or
+              switch a run.
+            </span>
+          </dd>
+
+          <dt>Threshold precedence</dt>
+          <dd>
+            task &gt; role &gt; project &gt; default advisory; status is <span className="mono">ok</span>,{' '}
+            <span className="mono">warn</span> (at warn ratio), <span className="mono">exceeded</span> or{' '}
+            <span className="mono">unavailable</span> when no value or threshold exists.
+          </dd>
+
+          <dt>Context targets</dt>
+          <dd className="num">
+            warn {formatKilo(budgets.defaults.contextWarnTokens)} · high {formatKilo(budgets.defaults.contextHighTokens)} tokens
+          </dd>
+
+          <dt>Overrides</dt>
+          <dd className="num">
+            projects: {formatInt(budgets.overrideCounts.projects)} · roles: {formatInt(budgets.overrideCounts.roles)} ·
+            tasks: {formatInt(budgets.overrideCounts.tasks)}
+          </dd>
+
+          <dt>Scope</dt>
+          <dd>
+            {mode === 'demo'
+              ? 'Demo synthetic telemetry — isolated from local files and --budgets.'
+              : 'Local artifact metadata only — zero raw prompts, arguments or paths.'}
+          </dd>
+        </dl>
+
+        <div>
+          <h3 className="detail-section-title" style={{ marginBottom: '6px' }}>
+            Default role thresholds
+          </h3>
+          <ul className="settings-budget-roles">
+            {roleEntries.map(([role, thresholds]) => (
+              <li key={role}>
+                <span className="mono">{role}</span>
+                <span className="num">
+                  tokens soft {formatKilo(thresholds.tokensSoft)} · wall soft {formatDuration(thresholds.wallTimeSoftMs)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="detail-section-title" style={{ marginBottom: '6px' }}>
+            Configuration issues ({budgets.issues.length})
+          </h3>
+          {budgets.issues.length === 0 ? (
+            <p className="page-subtitle" style={{ margin: 0 }}>
+              No budget configuration issues detected.
+            </p>
+          ) : (
+            <ul className="security-list">
+              {budgets.issues.map((issue, idx) => (
+                <li key={`${issue.code}-${idx}`} className={issue.severity === 'error' ? 'settings-issue-error' : ''}>
+                  <span className={`pill pill-sm ${issue.severity === 'error' ? 'status-failed' : 'status-stale'}`}>
+                    {issue.severity}
+                  </span>{' '}
+                  <span className="mono">{issue.code}</span> — {issue.message}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div>
+          <h3 className="detail-section-title" style={{ marginBottom: '6px' }}>
+            Privacy &amp; capability boundary
+          </h3>
+          <ul className="security-list">
+            <li>
+              Repeat detection keeps only a 16-hex SHA-256 fingerprint per tool call signature. Raw arguments and
+              command text are discarded inside the collector and never serialized.
+            </li>
+            <li>
+              Stall classification compares activity gaps against fixed thresholds only (2m suspect · 5m confirmed ·
+              15m quiet long-running tool); no continuously ticking age is emitted.
+            </li>
+            <li>
+              Runtime capability registry: {capSummary.supported} supported · {capSummary.unsupported} not available ·
+              control plane <span className="mono">{capabilities.controlPlaneMode}</span> · mutating actions supported:{' '}
+              <span className="mono">{String(capabilities.mutatingActionsSupported)}</span>.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -349,6 +529,9 @@ export function SettingsView({
 
       {/* Card 5: Local Task Projects Read-Only Diagnostics (ZERO interactive controls) */}
       <TaskProjectsDiagnosticsCard mode={snapshot.mode} taskProjects={taskProjects} />
+
+      {/* Card 6: Soft Budgets & Efficiency Policy (ZERO interactive controls) */}
+      <BudgetsPolicyCard efficiency={snapshot.efficiency} mode={snapshot.mode} />
     </div>
   );
 }

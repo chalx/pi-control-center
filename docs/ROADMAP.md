@@ -7,6 +7,6 @@
 - PCC-005 — Ollama Balance API server-side with existing local key, cache/rate-limit, safe normalized fields and per-run observed quota deltas. No key exposure, billing operations, or estimated zero cost for missing data.
 - PCC-006 — Packaging, privacy review, npm local CLI, optional local authentication. Read-only V1; process control is separate and requires explicit authorization design.
 
-- PCC-007 — Agent execution efficiency: observed timing/token/context telemetry, soft budgets, repeated work and stall detection, task/run diagnostics, and a separately approvable enforcement design. P0 after PCC-003/PCC-004; read-only until explicit control-plane approval.
+- PCC-007 — Agent execution efficiency: verified interval-merged timing/bottleneck attribution, honest TTFT/stream-start/throughput, workflow-aggregate deduplication, configured vs observed model/thinking comparison with attribution-uncertainty flags, configurable read-only soft budgets (`--budgets`), active-long-running vs confirmed-stall, hashed repeat-tool, polling and >2 fix/review cycle detectors, capability-grounded recommendations, `Efficiency` dashboard view + Run Inspector sub-tab + Project DAG task efficiency rollups, and the separately approvable [control-plane design](CONTROL_PLANE_DESIGN.md) (zero mutating actions implemented in read-only v1); see docs/ARTIFACTS.md and the evidence in tasks/PCC-007.json.
 
 Authoritative backlog: tasks/PCC-*.json. Historical GitHub issues are not used for scheduling or status.

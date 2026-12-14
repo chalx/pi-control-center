@@ -1,7 +1,10 @@
 import { CONTRACT_VERSION, LIMITS, TASK_LIMITS } from '../shared/constants.js';
 import { analyzeProjectTaskGraph } from '../shared/project-graph.js';
+import { analyzeEfficiencySnapshot, createDefaultBudgetsPolicy } from '../shared/efficiency.js';
 import type {
   EventMeta,
+  ExtractedEventTelemetry,
+  ExtractedStatusMeta,
   RunState,
   RunV2,
   Snapshot,
@@ -205,7 +208,7 @@ export function demo(now = Date.now()): Snapshot {
       'high',
       'running',
       258000,
-      36400,
+      64200,
       22,
       11,
       0.088,
@@ -327,6 +330,12 @@ export function demo(now = Date.now()): Snapshot {
     },
   );
 
+  // `data` showcases a soft-token-budget breach and multi-turn context growth crossing 32k/64k.
+  const dataRun = workflowRuns.find((r) => r.id === 'data');
+  if (dataRun && dataRun.tokenBreakdown) {
+    dataRun.tokenBreakdown = { ...dataRun.tokenBreakdown, window: 64800, windowPeak: 66400 };
+  }
+
   // Standalone run with no recorded workflowGraph to demonstrate honest missing-data state.
   const soloEvents: EventMeta[] = [
     { type: 'subagent.run.started', at: iso(45000), tool: null, state: null },
@@ -388,6 +397,317 @@ export function demo(now = Date.now()): Snapshot {
   const runs = [...workflowRuns, soloRun];
   const workflowRunIds = workflowRuns.map((r) => r.id).sort();
 
+  const missions: Snapshot['missions'] = [
+    {
+      id: DEMO_MISSION_ID,
+      status: 'active',
+      project: 'Example-Project',
+      createdAt: iso(295000),
+      updatedAt: iso(1000),
+      runIds: workflowRunIds,
+      runCount: workflowRunIds.length,
+      workflowChildCount: 2,
+      decisionCount: 1,
+      receiptCount: 2,
+      artifactCount: 4,
+      usageTokens: 125200,
+      record: 'present',
+      liveRunIds: workflowRunIds,
+      summary: { status: 'withheld', reason: 'summaries-disabled', fields: {} },
+    },
+  ];
+  const quota: Snapshot['quota'] = {
+    sessionUsedPercent: 12.5,
+    weeklyUsedPercent: 4.2,
+    purchasedCreditUsd: 5.0,
+    source: 'demo',
+  };
+  const taskProjects = demoTaskProjects();
+
+  // Deterministic synthetic efficiency telemetry, anchored to `now` (never Date.now()).
+  const statusMetaDefaults = (): ExtractedStatusMeta => ({
+    mode: 'unknown',
+    revivedFrom: null,
+    timeoutMs: null,
+    deadlineAt: null,
+    lastActivityAt: null,
+    progressUpdatedAt: null,
+    currentTool: null,
+    currentToolStartedAt: null,
+    activityState: null,
+    requestedModel: null,
+    launchModel: null,
+    configuredThinking: null,
+    thinkingCeiling: null,
+    contextMode: null,
+    contextLimit: null,
+    resolvedProvider: null,
+    resolvedModelId: null,
+    steeringRequested: 0,
+    steeringDelivered: 0,
+    steeringFailed: 0,
+    hasFanoutBudget: false,
+  });
+  const telemetryDefaults = (): ExtractedEventTelemetry => ({
+    inferenceIntervals: [],
+    toolIntervals: [],
+    retryWaitIntervals: [],
+    compactionIntervals: [],
+    toolExecutionSumMs: 0,
+    verifiedToolCalls: 0,
+    longestToolCall: null,
+    streamStartLatenciesMs: [],
+    ttftSamplesMs: [],
+    verifiedAssistantTurns: 0,
+    verifiedAssistantOutputTokens: 0,
+    verifiedAssistantInferenceMs: 0,
+    cacheReadTokens: null,
+    cacheWriteTokens: null,
+    reasoningTokens: null,
+    eventCost: null,
+    observedProvider: null,
+    observedModelId: null,
+    observedThinkingLevel: null,
+    contextGrowthSeries: [],
+    contextGrowthTruncated: false,
+    toolUpdateCount: 0,
+    lastEventAt: null,
+    lastToolUpdateAt: null,
+    lastControlActivityState: null,
+    repeatedTools: [],
+    pollCallCount: 0,
+    autoRetryCount: 0,
+    compactionCount: 0,
+    intervalLimitReached: false,
+  });
+
+  const statusMetaByRunId = new Map<string, ExtractedStatusMeta>([
+    [
+      'planner',
+      {
+        ...statusMetaDefaults(),
+        mode: 'workflow',
+        timeoutMs: 300000,
+        deadlineAt: iso(-60000),
+        lastActivityAt: iso(3000),
+        progressUpdatedAt: iso(4000),
+        requestedModel: 'zai/glm-5.4',
+        launchModel: 'zai/glm-5.4:max',
+        configuredThinking: 'max',
+        thinkingCeiling: 'max',
+        contextMode: 'fresh',
+        contextLimit: 200000,
+        resolvedProvider: 'zai',
+        resolvedModelId: 'glm-5.4',
+      },
+    ],
+    [
+      'domain',
+      {
+        ...statusMetaDefaults(),
+        mode: 'single',
+        timeoutMs: 1800000,
+        deadlineAt: iso(-600000),
+        lastActivityAt: iso(3000),
+        progressUpdatedAt: iso(4000),
+        requestedModel: 'ollama/deepseek-v4-pro:cloud',
+        launchModel: 'ollama/deepseek-v4-pro:cloud',
+        configuredThinking: 'off',
+        thinkingCeiling: 'off',
+        contextMode: 'fresh',
+        contextLimit: 200000,
+        resolvedProvider: 'ollama',
+        resolvedModelId: 'deepseek-v4-pro:cloud',
+        steeringRequested: 1,
+        steeringDelivered: 1,
+        hasFanoutBudget: true,
+      },
+    ],
+    [
+      'data',
+      {
+        ...statusMetaDefaults(),
+        mode: 'single',
+        timeoutMs: 1800000,
+        deadlineAt: iso(-600000),
+        lastActivityAt: iso(1000),
+        progressUpdatedAt: iso(2000),
+        currentTool: 'bash',
+        currentToolStartedAt: iso(120000),
+        activityState: 'active_long_running',
+        requestedModel: 'zai/glm-5.4',
+        launchModel: 'zai/glm-5.4:high',
+        configuredThinking: 'high',
+        thinkingCeiling: 'high',
+        contextMode: 'fresh',
+        contextLimit: 200000,
+        resolvedProvider: 'zai',
+        resolvedModelId: 'glm-5.4',
+      },
+    ],
+    [
+      'audit-solo',
+      {
+        ...statusMetaDefaults(),
+        mode: 'single',
+        timeoutMs: 300000,
+        deadlineAt: iso(-60000),
+        lastActivityAt: iso(35000),
+        progressUpdatedAt: iso(36000),
+        requestedModel: 'ollama/deepseek-v4-pro:cloud',
+        launchModel: 'ollama/deepseek-v4-pro:cloud',
+        configuredThinking: 'off',
+        thinkingCeiling: 'off',
+        contextMode: 'fresh',
+        contextLimit: 200000,
+        resolvedProvider: 'ollama',
+        resolvedModelId: 'deepseek-v4-pro:cloud',
+      },
+    ],
+  ]);
+
+  const eventTelemetryByRunId = new Map<string, ExtractedEventTelemetry>([
+    [
+      'planner',
+      {
+        ...telemetryDefaults(),
+        inferenceIntervals: [
+          [now - 84000, now - 76000],
+          [now - 60000, now - 52000],
+          [now - 36000, now - 28000],
+          [now - 16000, now - 8000],
+        ],
+        toolIntervals: [
+          [now - 80000, now - 78000],
+          [now - 70000, now - 68000],
+          [now - 55000, now - 53000],
+          [now - 40000, now - 38000],
+          [now - 25000, now - 23000],
+          [now - 12000, now - 10000],
+        ],
+        toolExecutionSumMs: 12000,
+        verifiedToolCalls: 6,
+        longestToolCall: { tool: 'read', durationMs: 2000, isError: false },
+        verifiedAssistantTurns: 4,
+        verifiedAssistantInferenceMs: 32000,
+        verifiedAssistantOutputTokens: 5096,
+        streamStartLatenciesMs: [820, 640, 910, 730],
+        observedProvider: 'zai',
+        observedModelId: 'glm-5.4',
+        observedThinkingLevel: 'max',
+        contextGrowthSeries: [
+          { at: iso(76000), turnIndex: 0, windowTokens: 9000, inputTokens: 6000, cacheReadTokens: null, cacheWriteTokens: null, outputTokens: 3000 },
+          { at: iso(8000), turnIndex: 1, windowTokens: 18000, inputTokens: 12000, cacheReadTokens: null, cacheWriteTokens: null, outputTokens: 6000 },
+        ],
+        lastEventAt: iso(3000),
+      },
+    ],
+    [
+      'domain',
+      {
+        ...telemetryDefaults(),
+        inferenceIntervals: [
+          [now - 220000, now - 210000],
+          [now - 160000, now - 150000],
+          [now - 100000, now - 90000],
+          [now - 40000, now - 30000],
+        ],
+        toolIntervals: [
+          [now - 120000, now - 60000],
+          [now - 110000, now - 50000],
+          [now - 100000, now - 40000],
+          [now - 90000, now - 30000],
+        ],
+        retryWaitIntervals: [[now - 205000, now - 200000]],
+        toolExecutionSumMs: 240000,
+        verifiedToolCalls: 4,
+        longestToolCall: { tool: 'read', durationMs: 60000, isError: false },
+        verifiedAssistantTurns: 4,
+        verifiedAssistantInferenceMs: 40000,
+        verifiedAssistantOutputTokens: 11984,
+        streamStartLatenciesMs: [310, 280, 420, 350],
+        cacheReadTokens: 18000,
+        observedProvider: 'ollama',
+        observedModelId: 'deepseek-v4-pro:cloud',
+        observedThinkingLevel: 'off',
+        repeatedTools: [
+          { tool: 'read', argsFingerprint: 'a1b2c3d4e5f60718', count: 4, errorCount: 0, totalDurationMs: 240000, firstAt: iso(120000), lastAt: iso(30000) },
+        ],
+        autoRetryCount: 1,
+        lastEventAt: iso(3000),
+      },
+    ],
+    [
+      'data',
+      {
+        ...telemetryDefaults(),
+        inferenceIntervals: [
+          [now - 250000, now - 230000],
+          [now - 180000, now - 160000],
+          [now - 120000, now - 100000],
+          [now - 70000, now - 50000],
+        ],
+        toolIntervals: [[now - 120000, now - 1000]],
+        toolExecutionSumMs: 119000,
+        verifiedToolCalls: 1,
+        longestToolCall: { tool: 'bash', durationMs: 119000, isError: false },
+        verifiedAssistantTurns: 4,
+        verifiedAssistantInferenceMs: 80000,
+        verifiedAssistantOutputTokens: 17976,
+        streamStartLatenciesMs: [1250, 980, 1100, 1420],
+        eventCost: { totalUsd: 0.088, inputUsd: 0.064, outputUsd: 0.024, cacheReadUsd: null, cacheWriteUsd: null },
+        observedProvider: 'zai',
+        observedModelId: 'glm-5.4',
+        observedThinkingLevel: 'max',
+        contextGrowthSeries: [
+          { at: iso(240000), turnIndex: 0, windowTokens: 8000, inputTokens: 6000, cacheReadTokens: null, cacheWriteTokens: null, outputTokens: 2000 },
+          { at: iso(180000), turnIndex: 1, windowTokens: 24000, inputTokens: 18000, cacheReadTokens: null, cacheWriteTokens: null, outputTokens: 6000 },
+          { at: iso(130000), turnIndex: 2, windowTokens: 36000, inputTokens: 27000, cacheReadTokens: null, cacheWriteTokens: null, outputTokens: 9000 },
+          { at: iso(80000), turnIndex: 3, windowTokens: 52000, inputTokens: 39000, cacheReadTokens: null, cacheWriteTokens: null, outputTokens: 13000 },
+          { at: iso(30000), turnIndex: 4, windowTokens: 66400, inputTokens: 46224, cacheReadTokens: null, cacheWriteTokens: null, outputTokens: 17976 },
+        ],
+        toolUpdateCount: 5,
+        lastEventAt: iso(1000),
+        lastToolUpdateAt: iso(1000),
+        lastControlActivityState: 'active_long_running',
+      },
+    ],
+    [
+      'audit-solo',
+      {
+        ...telemetryDefaults(),
+        inferenceIntervals: [
+          [now - 44000, now - 40000],
+          [now - 38000, now - 36000],
+        ],
+        toolIntervals: [[now - 42000, now - 41000]],
+        toolExecutionSumMs: 1000,
+        verifiedToolCalls: 1,
+        longestToolCall: { tool: 'grep', durationMs: 1000, isError: false },
+        verifiedAssistantTurns: 2,
+        verifiedAssistantInferenceMs: 6000,
+        verifiedAssistantOutputTokens: 1000,
+        streamStartLatenciesMs: [450, 380],
+        observedProvider: 'ollama',
+        observedModelId: 'deepseek-v4-pro:cloud',
+        observedThinkingLevel: 'off',
+        lastEventAt: iso(35000),
+      },
+    ],
+  ]);
+
+  const efficiency = analyzeEfficiencySnapshot({
+    mode: 'demo',
+    runs,
+    missions,
+    taskProjects,
+    quota,
+    statusMetaByRunId,
+    eventTelemetryByRunId,
+    budgetsPolicy: createDefaultBudgetsPolicy('demo-synthetic'),
+    nowMs: now,
+  });
+
   return {
     mode: 'demo',
     contractVersion: CONTRACT_VERSION,
@@ -421,25 +741,7 @@ export function demo(now = Date.now()): Snapshot {
         },
       },
     ],
-    missions: [
-      {
-        id: DEMO_MISSION_ID,
-        status: 'active',
-        project: 'Example-Project',
-        createdAt: iso(295000),
-        updatedAt: iso(1000),
-        runIds: workflowRunIds,
-        runCount: workflowRunIds.length,
-        workflowChildCount: 2,
-        decisionCount: 1,
-        receiptCount: 2,
-        artifactCount: 4,
-        usageTokens: 97400,
-        record: 'present',
-        liveRunIds: workflowRunIds,
-        summary: { status: 'withheld', reason: 'summaries-disabled', fields: {} },
-      },
-    ],
+    missions,
     goals: [
       {
         sessionId: DEMO_SESSION_ID,
@@ -447,7 +749,7 @@ export function demo(now = Date.now()): Snapshot {
         slug: 'dashboard-execution-dag',
         status: 'active',
         phase: 'implement',
-        tokensUsed: 97400,
+        tokensUsed: 125200,
         budget: null,
         timeStartedAt: iso(290000),
         criterionCount: 5,
@@ -475,13 +777,9 @@ export function demo(now = Date.now()): Snapshot {
       sessionsRootConfigured: false,
       missionsRootConfigured: false,
     },
-    quota: {
-      sessionUsedPercent: 12.5,
-      weeklyUsedPercent: 4.2,
-      purchasedCreditUsd: 5.0,
-      source: 'demo',
-    },
-    taskProjects: demoTaskProjects(),
+    quota,
+    taskProjects,
+    efficiency,
   };
 }
 

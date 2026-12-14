@@ -1,0 +1,32 @@
+{"type":"subagent.run.started","ts":1760007600000,"runId":"eff-slow-budget","mode":"single","cwd":"/workspace/Example-Efficiency","pid":11102}
+{"type":"subagent.step.started","ts":1760007600000,"runId":"eff-slow-budget","stepIndex":0,"agent":"pcc-backend"}
+{"type":"session_info_changed","name":"eff-slow-budget","observedAt":1760007600050}
+{"type":"agent_start","observedAt":1760007600100,"subagentRunId":"eff-slow-budget","subagentAgent":"pcc-backend"}
+{"type":"message_start","message":{"role":"user","content":"PRIVATE-PROMPT eff-slow-budget"},"observedAt":1760007600150}
+{"type":"message_start","message":{"role":"assistant","timestamp":"2025-10-09T11:00:00.020Z"},"observedAt":1760007600160}
+{"type":"text_delta","observedAt":1760007600400}
+{"type":"tool_execution_start","toolName":"read","args":{"path":"PRIVATE-ARGS-A"},"observedAt":1760007601000,"toolCallId":"c1"}
+{"type":"tool_execution_end","toolName":"read","result":{"content":[{"type":"text","text":"PRIVATE-RESULT"}]},"isError":false,"durationMs":2000,"observedAt":1760007603000,"toolCallId":"c1"}
+{"type":"auto_retry_start","observedAt":1760007605000,"delayMs":4000,"reason":"rate-limit","attempt":1}
+{"type":"auto_retry_end","observedAt":1760007609000}
+{"type":"message_end","message":{"role":"assistant"},"observedAt":1760007900000,"usage":{"input":18000,"output":2200,"cacheRead":12000,"cacheWrite":1500,"reasoning":900,"window":33000,"durationMs":295000,"provider":"ollama","model":"deepseek-v4-pro:cloud","thinkingLevel":"high","cost":{"totalUsd":0.012}}}
+{"type":"message_start","message":{"role":"assistant","timestamp":"2025-10-09T11:08:00.020Z"},"observedAt":1760008080000}
+{"type":"text_delta","observedAt":1760008080400}
+{"type":"tool_execution_start","toolName":"bash","args":{"command":"PRIVATE-CMD-SECRET first compile"},"observedAt":1760008081000,"toolCallId":"c2"}
+{"type":"tool_execution_end","toolName":"bash","result":{"content":"PRIVATE-RESULT"},"isError":false,"durationMs":180000,"observedAt":1760008261000,"toolCallId":"c2"}
+{"type":"message_end","message":{"role":"assistant"},"observedAt":1760008300000,"usage":{"input":38000,"output":4400,"cacheRead":22000,"cacheWrite":2500,"reasoning":1500,"window":56000,"durationMs":220000,"provider":"ollama","model":"deepseek-v4-pro:cloud","thinkingLevel":"high","cost":{"totalUsd":0.025}}}
+{"type":"message_start","message":{"role":"assistant","timestamp":"2025-10-09T11:18:00.020Z"},"observedAt":1760008680000}
+{"type":"text_delta","observedAt":1760008680400}
+{"type":"tool_execution_start","toolName":"bash","args":{"command":"PRIVATE-CMD-SECRET second compile"},"observedAt":1760008681000,"toolCallId":"c3"}
+{"type":"tool_execution_end","toolName":"bash","result":{"content":"PRIVATE-RESULT"},"isError":false,"durationMs":240000,"observedAt":1760008921000,"toolCallId":"c3"}
+{"type":"auto_retry_start","observedAt":1760008925000,"delayMs":5000,"reason":"timeout","attempt":2}
+{"type":"auto_retry_end","observedAt":1760008930000}
+{"type":"message_end","message":{"role":"assistant"},"observedAt":1760009000000,"usage":{"input":55000,"output":7000,"cacheRead":32000,"cacheWrite":3500,"reasoning":2000,"window":72000,"durationMs":320000,"provider":"ollama","model":"deepseek-v4-pro:cloud","thinkingLevel":"high","cost":{"totalUsd":0.04}}}
+{"type":"message_start","message":{"role":"assistant","timestamp":"2025-10-09T11:28:00.020Z"},"observedAt":1760009280000}
+{"type":"text_delta","observedAt":1760009280400}
+{"type":"tool_execution_start","toolName":"bash","args":{"command":"PRIVATE-CMD-SECRET final verify"},"observedAt":1760009281000,"toolCallId":"c4"}
+{"type":"tool_execution_end","toolName":"bash","result":{"content":"PRIVATE-RESULT"},"isError":false,"durationMs":240000,"observedAt":1760009521000,"toolCallId":"c4"}
+{"type":"message_end","message":{"role":"assistant"},"observedAt":1760009700000,"usage":{"input":55000,"output":11000,"cacheRead":38000,"cacheWrite":4000,"reasoning":2400,"window":78000,"durationMs":420000,"provider":"ollama","model":"deepseek-v4-pro:cloud","thinkingLevel":"high","cost":{"totalUsd":0.05}}}
+{"type":"agent_settled","aborted":false,"observedAt":1760009700100}
+{"type":"subagent.step.completed","ts":1760009700000,"runId":"eff-slow-budget","stepIndex":0,"agent":"pcc-backend","exitCode":0,"durationMs":2100000,"tokens":{"input":55000,"output":11000,"total":72000,"window":78000,"windowPeak":78000}}
+{"type":"subagent.run.completed","ts":1760009700000,"runId":"eff-slow-budget","status":"complete","durationMs":2100000,"totalTokens":{"input":55000,"output":11000,"total":72000,"window":78000,"windowPeak":78000},"totalCost":{"inputTokens":55000,"outputTokens":11000,"costUsd":0.05}}

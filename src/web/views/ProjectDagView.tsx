@@ -5,6 +5,7 @@ import type {
   Snapshot,
   TaskBlockReason,
   TaskDiagnosticIssue,
+  TaskEfficiencyRollup,
   TaskProjectRecord,
   TaskRecord,
 } from '../../shared/types.js';
@@ -16,10 +17,20 @@ import {
   TaskStatusBadge,
 } from '../components/StatusBadge.js';
 import { ProjectDag } from '../graph/ProjectDag.js';
+import { TaskRollupFacts } from '../components/EfficiencyWidgets.js';
+
+export interface TaskFocusRequest {
+  projectId: string;
+  taskId: string;
+}
 
 export interface ProjectDagViewProps {
   snapshot: Snapshot;
   onJumpToSessions: () => void;
+  /** One-shot request to open a specific task (e.g. from an Efficiency recommendation). */
+  taskFocus?: TaskFocusRequest | null;
+  /** Called once the focus request has been applied so later snapshots never re-select the task. */
+  onTaskFocusConsumed?: () => void;
 }
 
 const BLOCK_REASON_LABELS: Record<TaskBlockReason, string> = {
@@ -195,13 +206,49 @@ function TaskBlockingDetail({
   );
 }
 
+/**
+ * Compact read-only efficiency rollup. `rollup === null` means the efficiency section exists but no
+ * rollup matches this task; `undefined` means the snapshot carries no efficiency telemetry at all.
+ */
+function TaskEfficiencyDetail({
+  rollup,
+  efficiencyAvailable,
+  taskId,
+}: {
+  rollup: TaskEfficiencyRollup | null | undefined;
+  efficiencyAvailable: boolean;
+  taskId: string;
+}) {
+  return (
+    <div className="detail-section" aria-label="Task efficiency rollup" data-testid="task-efficiency-detail">
+      <h3 className="detail-section-title">Task Efficiency Rollup</h3>
+      {!efficiencyAvailable ? (
+        <p className="eff-note" style={{ margin: 0 }}>
+          Efficiency telemetry unavailable: this snapshot has no efficiency section. Nothing is inferred.
+        </p>
+      ) : rollup ? (
+        <TaskRollupFacts rollup={rollup} compact />
+      ) : (
+        <p className="eff-note" style={{ margin: 0 }}>
+          No efficiency rollup recorded for <span className="mono">{taskId}</span>.
+        </p>
+      )}
+      <span className="eff-dim">Read-only · advisory · union wall time counts overlapping runs once</span>
+    </div>
+  );
+}
+
 function TaskDetailSidebar({
   task,
+  rollup,
+  efficiencyAvailable,
   onClose,
   onSelectTask,
   onJumpToSessions,
 }: {
   task: TaskRecord;
+  rollup: TaskEfficiencyRollup | null | undefined;
+  efficiencyAvailable: boolean;
   onClose: () => void;
   onSelectTask: (taskId: string) => void;
   onJumpToSessions: () => void;
@@ -381,6 +428,8 @@ function TaskDetailSidebar({
           </div>
         )}
       </div>
+
+      <TaskEfficiencyDetail rollup={rollup} efficiencyAvailable={efficiencyAvailable} taskId={task.id} />
 
       {task.unsupportedFields.length > 0 ? (
         <div>
@@ -821,11 +870,19 @@ function ProjectIssuesPanel({ project }: { project: TaskProjectRecord }) {
   );
 }
 
-export function ProjectDagView({ snapshot, onJumpToSessions }: ProjectDagViewProps) {
+export function ProjectDagView({
+  snapshot,
+  onJumpToSessions,
+  taskFocus = null,
+  onTaskFocusConsumed,
+}: ProjectDagViewProps) {
   const taskProjects = snapshot.taskProjects;
   const projects = useMemo(() => taskProjects?.projects ?? [], [taskProjects]);
+  const efficiency = snapshot.efficiency;
 
-  const [selectedProjectId, setSelectedProjectId] = useState<string>(() => projects[0]?.id ?? '');
+  const [selectedProjectId, setSelectedProjectId] = useState<string>(
+    () => (taskFocus && projects.some((p) => p.id === taskFocus.projectId) ? taskFocus.projectId : projects[0]?.id ?? ''),
+  );
   const [direction, setDirection] = useState<LayoutDirection>('DOWN');
   const [showMiniMap, setShowMiniMap] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
@@ -847,6 +904,22 @@ export function ProjectDagView({ snapshot, onJumpToSessions }: ProjectDagViewPro
     if (projects.length === 0) return null;
     return projects.find((p) => p.id === selectedProjectId) ?? projects[0];
   }, [projects, selectedProjectId]);
+
+  const selectedTaskRollup = useMemo(() => {
+    if (!efficiency || !activeProject || !selectedTaskId) return null;
+    return efficiency.tasks.find((t) => t.projectId === activeProject.id && t.taskId === selectedTaskId) ?? null;
+  }, [efficiency, activeProject, selectedTaskId]);
+
+  // Apply a one-shot focus request (declared before the topology effect so its selection wins on mount),
+  // then hand it back so live SSE updates never re-select the task or reopen a closed sidebar.
+  useEffect(() => {
+    if (!taskFocus || !activeProject || activeProject.id !== taskFocus.projectId) return;
+    if (activeProject.tasks.some((t) => t.id === taskFocus.taskId)) {
+      setSelectedTaskId(taskFocus.taskId);
+    }
+    onTaskFocusConsumed?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per focus request
+  }, [taskFocus]);
 
   // Keyed strictly on (project.id, nodeIds, edgeKeys) so live SSE updates to task status/title
   // never reopen an explicitly closed task detail sidebar.
@@ -980,6 +1053,8 @@ export function ProjectDagView({ snapshot, onJumpToSessions }: ProjectDagViewPro
         {showSidebar && selectedTask ? (
           <TaskDetailSidebar
             task={selectedTask}
+            rollup={selectedTaskRollup}
+            efficiencyAvailable={Boolean(efficiency)}
             onClose={() => setSelectedTaskId(null)}
             onSelectTask={(taskId) => setSelectedTaskId(taskId)}
             onJumpToSessions={onJumpToSessions}

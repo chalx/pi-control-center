@@ -29,8 +29,17 @@ import {
   type MissionCorrelationSource,
   type ProjectSourceConfig,
 } from './tasks.js';
+import { analyzeEfficiencySnapshot } from '../shared/efficiency.js';
+import { createBudgetsLoader } from './budgets.js';
+import {
+  createEventEfficiencyAccumulator,
+  extractStatusEfficiencyMeta,
+} from './efficiency-extractor.js';
 import type {
+  BudgetsConfigInput,
   EventMeta,
+  ExtractedEventTelemetry,
+  ExtractedStatusMeta,
   GoalRecord,
   IndexerLimits,
   MissingRunInfo,
@@ -285,6 +294,8 @@ interface RunStateEntry {
   pointer: { missionId: string; missionDir: string | null; projectRoot: string | null } | null;
   pointerStat: { size: number; mtimeMs: number } | null;
   linkMismatch?: boolean;
+  statusMeta: ExtractedStatusMeta | null;
+  eventAcc: ReturnType<typeof createEventEfficiencyAccumulator>;
 }
 
 interface MissionEntry {
@@ -325,6 +336,8 @@ export interface IndexerOptions {
   projectRoots?: string[] | null;
   tasksDirs?: string[] | null;
   projects?: ProjectSourceConfig[] | null;
+  budgetsFile?: string | null;
+  budgets?: BudgetsConfigInput | null;
 }
 
 export interface Indexer {
@@ -342,8 +355,11 @@ export function createIndexer({
   projectRoots = null,
   tasksDirs = null,
   projects = null,
+  budgetsFile = null,
+  budgets = null,
 }: IndexerOptions = {}): Indexer {
   const L: IndexerLimits = { ...LIMITS, ...limits };
+  const budgetsLoader = createBudgetsLoader({ budgetsFile, budgets, demoMode: false });
   const runs = new Map<string, RunStateEntry>();
   const missions = new Map<string, MissionEntry>();
   const sessions = new Map<string, SessionEntryState>();
@@ -380,7 +396,12 @@ export function createIndexer({
     }
     const step = Array.isArray(raw.steps) && isObject(raw.steps[0]) ? raw.steps[0] : null;
     s = Object.assign(
-      s ?? { events: createTail(L.eventLineBytes), pointer: null, pointerStat: null },
+      s ?? {
+        events: createTail(L.eventLineBytes),
+        pointer: null,
+        pointerStat: null,
+        eventAcc: createEventEfficiencyAccumulator(),
+      },
       {
         dir,
         run,
@@ -388,6 +409,7 @@ export function createIndexer({
         statusMtime: st.mtimeMs,
         sessionPath: typeof raw.sessionId === 'string' ? raw.sessionId : undefined,
         childSessionPath: typeof step?.sessionFile === 'string' ? step.sessionFile : undefined,
+        statusMeta: extractStatusEfficiencyMeta(raw),
       },
     );
     runs.set(dir, s);
@@ -428,6 +450,7 @@ export function createIndexer({
     const t = s.events;
     if (!stat) {
       t.reset();
+      s.eventAcc.reset();
       t.size = null;
       Object.assign(s.run, {
         events: [],
@@ -441,6 +464,7 @@ export function createIndexer({
     }
     if (t.size !== null && stat.size < t.size) {
       t.reset();
+      s.eventAcc.reset();
       index.truncations++;
     }
     const read = await t.read(
@@ -450,7 +474,8 @@ export function createIndexer({
       Math.max(0, budget),
       (line) => {
         if (!line.trim()) return;
-        const meta = normalizeEvent(parseLine(line));
+        const parsed = parseLine(line);
+        const meta = normalizeEvent(parsed);
         if (!meta) {
           t.invalid++;
           return;
@@ -458,6 +483,7 @@ export function createIndexer({
         t.indexed++;
         bump(t.counts, meta.type, L.maxTypes);
         ring(t.ring, meta, L.eventRing);
+        s.eventAcc.ingest(parsed);
       },
     );
     index.eventBytesRead += read;
@@ -848,17 +874,40 @@ export function createIndexer({
       limited: taskProjectsInternal.limited,
     };
 
+    const shownRuns = shown.map((s) => structuredClone(s.run));
+    const shownMissions = missionList.slice(0, L.maxMissions).map((m) => ({
+      ...structuredClone(m.normalized!),
+      record: 'present' as const,
+      liveRunIds: [...new Set(m.liveRunIds)].sort(),
+    }));
+    const statusMetaByRunId = new Map<string, ExtractedStatusMeta>();
+    for (const s of shown) {
+      if (s.statusMeta) statusMetaByRunId.set(s.run.id, s.statusMeta);
+    }
+    const eventTelemetryByRunId = new Map<string, ExtractedEventTelemetry>();
+    for (const s of shown) {
+      eventTelemetryByRunId.set(s.run.id, s.eventAcc.telemetry);
+    }
+    const { policy: budgetsPolicy } = await budgetsLoader.load();
+    const efficiency = analyzeEfficiencySnapshot({
+      mode: 'local',
+      runs: shownRuns,
+      missions: shownMissions,
+      taskProjects,
+      quota: null,
+      statusMetaByRunId,
+      eventTelemetryByRunId,
+      budgetsPolicy,
+      nowMs: now(),
+    });
+
     return {
       mode: 'local',
       contractVersion: CONTRACT_VERSION,
       collectedAt,
-      runs: shown.map((s) => structuredClone(s.run)),
+      runs: shownRuns,
       sessions: sessionList.slice(0, L.maxSessions),
-      missions: missionList.slice(0, L.maxMissions).map((m) => ({
-        ...structuredClone(m.normalized!),
-        record: 'present' as const,
-        liveRunIds: [...new Set(m.liveRunIds)].sort(),
-      })),
+      missions: shownMissions,
       goals: goals.slice(0, L.maxGoals),
       diagnostics: { roots: useRoots.length, scanned, unreadable, statusless, limited: capped },
       index: {
@@ -876,6 +925,7 @@ export function createIndexer({
       },
       quota: null,
       taskProjects,
+      efficiency,
     };
   }
 

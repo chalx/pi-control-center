@@ -1,0 +1,18 @@
+{"type":"subagent.run.started","ts":1760023200000,"runId":"eff-cycle-3","mode":"single","cwd":"/workspace/Example-Efficiency","pid":11111}
+{"type":"subagent.step.started","ts":1760023200000,"runId":"eff-cycle-3","stepIndex":0,"agent":"pcc-reviewer"}
+{"type":"session_info_changed","name":"eff-cycle-3","observedAt":1760023200050}
+{"type":"agent_start","observedAt":1760023200100,"subagentRunId":"eff-cycle-3","subagentAgent":"pcc-reviewer"}
+{"type":"message_start","message":{"role":"user","content":"PRIVATE-PROMPT eff-cycle-3"},"observedAt":1760023200150}
+{"type":"message_start","message":{"role":"assistant","timestamp":"2025-10-09T15:20:00.020Z"},"observedAt":1760023200160}
+{"type":"text_delta","observedAt":1760023200400}
+{"type":"tool_execution_start","toolName":"read","args":{"path":"PRIVATE-ARGS /cycle-3"},"observedAt":1760023201000,"toolCallId":"c1"}
+{"type":"tool_execution_end","toolName":"read","result":{"content":"PRIVATE-RESULT"},"isError":false,"durationMs":4000,"observedAt":1760023205000,"toolCallId":"c1"}
+{"type":"message_end","message":{"role":"assistant"},"observedAt":1760023400000,"usage":{"input":24000,"output":6000,"cacheRead":9000,"cacheWrite":1100,"reasoning":700,"window":30000,"durationMs":200000,"provider":"zai","model":"glm-5.4","thinkingLevel":"high","cost":{"totalUsd":0.018}}}
+{"type":"message_start","message":{"role":"assistant","timestamp":"2025-10-09T15:25:00.020Z"},"observedAt":1760023500000}
+{"type":"text_delta","observedAt":1760023500400}
+{"type":"tool_execution_start","toolName":"bash","args":{"command":"PRIVATE-CMD-SECRET cycle-3 final review"},"observedAt":1760023501000,"toolCallId":"c2"}
+{"type":"tool_execution_end","toolName":"bash","result":{"content":"PRIVATE-RESULT"},"isError":false,"durationMs":180000,"observedAt":1760023681000,"toolCallId":"c2"}
+{"type":"message_end","message":{"role":"assistant"},"observedAt":1760023800000,"usage":{"input":24000,"output":6000,"cacheRead":9500,"cacheWrite":1200,"reasoning":800,"window":30000,"durationMs":600000,"provider":"zai","model":"glm-5.4","thinkingLevel":"high","cost":{"totalUsd":0.018}}}
+{"type":"agent_settled","aborted":false,"observedAt":1760023800500}
+{"type":"subagent.step.completed","ts":1760023800000,"runId":"eff-cycle-3","stepIndex":0,"agent":"pcc-reviewer","exitCode":0,"durationMs":600000,"tokens":{"input":24000,"output":6000,"total":30000,"window":30000,"windowPeak":30000}}
+{"type":"subagent.run.completed","ts":1760023800000,"runId":"eff-cycle-3","status":"complete","durationMs":600000,"totalTokens":{"input":24000,"output":6000,"total":30000,"window":30000,"windowPeak":30000},"totalCost":{"inputTokens":24000,"outputTokens":6000,"costUsd":0.018}}

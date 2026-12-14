@@ -1,0 +1,11 @@
+{"type":"subagent.run.started","ts":1760013000000,"runId":"eff-stalled","mode":"single","cwd":"/workspace/Example-Efficiency","pid":11104}
+{"type":"subagent.step.started","ts":1760013000000,"runId":"eff-stalled","stepIndex":0,"agent":"pcc-backend"}
+{"type":"session_info_changed","name":"eff-stalled","observedAt":1760013000050}
+{"type":"agent_start","observedAt":1760013000100,"subagentRunId":"eff-stalled","subagentAgent":"pcc-backend"}
+{"type":"message_start","message":{"role":"user","content":"PRIVATE-PROMPT eff-stalled"},"observedAt":1760013000150}
+{"type":"message_start","message":{"role":"assistant","timestamp":"2025-10-09T12:30:00.020Z"},"observedAt":1760013000160}
+{"type":"text_delta","observedAt":1760013000400}
+{"type":"tool_execution_start","toolName":"bash","args":{"command":"PRIVATE-CMD-SECRET initial probe"},"observedAt":1760013000500,"toolCallId":"c1"}
+{"type":"tool_execution_end","toolName":"bash","result":{"content":"PRIVATE-RESULT"},"isError":true,"durationMs":30000,"observedAt":1760013030500,"toolCallId":"c1"}
+{"type":"subagent.control","event":{"type":"needs_attention","ts":1760013060000,"runId":"eff-stalled","agent":"pcc-backend","index":0,"message":"PRIVATE-NOTICE needs intervention","reason":"stale"},"channels":["eff"],"childIntercomTarget":"eff-stalled","noticeText":"PRIVATE-NOTICE"}
+{"type":"message_end","message":{"role":"assistant"},"observedAt":1760013060000,"usage":{"input":5000,"output":600,"cacheRead":2000,"cacheWrite":200,"reasoning":300,"window":5600,"durationMs":60000,"provider":"zai","model":"glm-5.4","thinkingLevel":"high","cost":{"totalUsd":0.002}}}

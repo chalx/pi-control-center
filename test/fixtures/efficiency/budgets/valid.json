@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "defaults": {
+    "contextWarnTokens": 32000,
+    "contextHighTokens": 64000,
+    "warnRatio": 0.8
+  },
+  "roles": {
+    "parent": {
+      "tokensSoft": 15000,
+      "wallTimeSoftMs": 300000
+    },
+    "planner": {
+      "tokensSoft": 25000,
+      "wallTimeSoftMs": 300000
+    },
+    "design": {
+      "tokensSoft": 40000,
+      "wallTimeSoftMs": 600000
+    },
+    "implementation": {
+      "tokensSoft": 60000,
+      "wallTimeSoftMs": 1800000
+    },
+    "qa": {
+      "tokensSoft": 30000,
+      "wallTimeSoftMs": 600000
+    },
+    "reviewer": {
+      "tokensSoft": 40000,
+      "wallTimeSoftMs": 900000
+    }
+  },
+  "projects": {
+    "Example-Efficiency": {
+      "tokensSoft": 55000,
+      "wallTimeSoftMs": 1500000
+    }
+  },
+  "tasks": {
+    "EFF-001": {
+      "tokensSoft": 50000,
+      "wallTimeSoftMs": 1200000
+    },
+    "EFF-002": {
+      "tokensSoft": 30000,
+      "wallTimeSoftMs": 600000
+    }
+  }
+}

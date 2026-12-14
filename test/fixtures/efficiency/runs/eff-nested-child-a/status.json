@@ -1,0 +1,76 @@
+{
+  "lifecycleArtifactVersion": 3,
+  "runId": "eff-nested-child-a",
+  "sessionId": "00000000-0000-4000-8000-000000000106",
+  "mode": "single",
+  "state": "complete",
+  "agent": "pcc-backend",
+  "cwd": "/workspace/Example-Efficiency",
+  "startedAt": "2025-10-09T14:00:00.000Z",
+  "endedAt": "2025-10-09T14:15:00.000Z",
+  "durationMs": 900000,
+  "lastActivityAt": "2025-10-09T14:15:00.000Z",
+  "timeoutMs": 3600000,
+  "deadlineAt": "2025-10-09T15:00:00.000Z",
+  "currentStep": 0,
+  "chainStepCount": 1,
+  "steps": [
+    {
+      "agent": "pcc-backend",
+      "description": "PRIVATE-PROMPT eff-nested-child-a",
+      "thinking": "high",
+      "thinkingCeiling": "high",
+      "model": "ollama/deepseek-v4-pro:cloud",
+      "context": "fresh",
+      "contextLimit": 128000,
+      "requestedModel": "ollama/deepseek-v4-pro:cloud",
+      "launchModel": "ollama/deepseek-v4-pro:cloud",
+      "resolvedModel": {
+        "provider": "ollama",
+        "model": "deepseek-v4-pro:cloud"
+      },
+      "recentOutput": [
+        "PRIVATE-OUTPUT eff-nested-child-a"
+      ],
+      "tokens": {
+        "input": 26000,
+        "output": 14000,
+        "total": 40000,
+        "window": 40000,
+        "windowPeak": 41000
+      },
+      "startedAt": "2025-10-09T14:00:00.000Z",
+      "endedAt": "2025-10-09T14:15:00.000Z",
+      "durationMs": 900000,
+      "totalCost": {
+        "inputTokens": 26000,
+        "outputTokens": 14000,
+        "costUsd": 0.03
+      },
+      "status": "complete",
+      "exitCode": 0,
+      "turnCount": 4,
+      "toolCount": 2
+    }
+  ],
+  "totalTokens": {
+    "input": 26000,
+    "output": 14000,
+    "total": 40000,
+    "window": 40000,
+    "windowPeak": 41000
+  },
+  "totalCost": {
+    "inputTokens": 26000,
+    "outputTokens": 14000,
+    "costUsd": 0.03
+  },
+  "toolCount": 2,
+  "turnCount": 4,
+  "processTerminal": {
+    "version": 1,
+    "state": "observed",
+    "exitCode": 0
+  },
+  "parentWorkflowRunId": "eff-nested-root"
+}

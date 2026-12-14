@@ -11,6 +11,7 @@ import { loadAssetAllowlist, readSafeAsset, type StaticAssetEntry } from './asse
 import { createSseHub } from './sse.js';
 import type { ProjectSourceConfig } from './tasks.js';
 import type {
+  BudgetsConfigInput,
   HistoryReport,
   IndexerLimits,
   Snapshot,
@@ -52,6 +53,7 @@ export interface CliOptions {
   missionsRoot: string;
   projectRoots: string[];
   tasksDirs: string[];
+  budgetsFile: string | null;
 }
 
 // CLI flags. v0.1/v0.2 flags and their exact error messages are preserved.
@@ -69,6 +71,7 @@ export function parseArgs(args: string[]): CliOptions {
     missionsRoot: join(agentDir(), 'missions'),
     projectRoots: [],
     tasksDirs: [],
+    budgetsFile: null,
   };
   let i = 0;
   const value = (flag: string): string => {
@@ -106,6 +109,10 @@ export function parseArgs(args: string[]): CliOptions {
       const v = value(flag);
       if (v.includes('\0')) throw Error('Invalid --tasks-dir');
       options.tasksDirs.push(v);
+    } else if (flag === '--budgets') {
+      const v = value(flag);
+      if (v.includes('\0')) throw Error('Invalid --budgets');
+      options.budgetsFile = v;
     } else if (flag === '--retention-days') {
       options.retentionDays = integer(flag, 1, 3650);
     } else if (flag === '--history-max-records') {
@@ -140,6 +147,8 @@ export interface ServerOptions {
   projectRoots?: string[];
   tasksDirs?: string[];
   projects?: ProjectSourceConfig[];
+  budgetsFile?: string | null;
+  budgets?: BudgetsConfigInput | null;
 }
 
 // The CLI option names map explicitly onto createApp/makeServer options; nothing is spread blindly.
@@ -153,6 +162,7 @@ export function serverOptions(options: CliOptions): Omit<ServerOptions, 'history
     sessionScan: options.sessionScan,
     ...(options.projectRoots.length ? { projectRoots: options.projectRoots } : {}),
     ...(options.tasksDirs.length ? { tasksDirs: options.tasksDirs } : {}),
+    ...(options.budgetsFile ? { budgetsFile: options.budgetsFile } : {}),
   };
 }
 
@@ -181,6 +191,8 @@ export function createApp({
   projectRoots,
   tasksDirs,
   projects,
+  budgetsFile = null,
+  budgets = null,
 }: ServerOptions = {}): FastifyInstance {
   let cache: { time: number; data: Snapshot } | null = null;
   let pending: Promise<Snapshot> | null = null;
@@ -209,6 +221,8 @@ export function createApp({
           projectRoots,
           tasksDirs,
           projects,
+          budgetsFile,
+          budgets,
         });
         const data = await indexer.update();
         if (history) {
