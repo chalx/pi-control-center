@@ -22,7 +22,12 @@ async function main(): Promise<void> {
     }
   }
 
-  const app = createApp({ ...serverOptions(options), history });
+  const app = createApp({
+    ...serverOptions(options),
+    history,
+    // PCC-005: the only place the environment is read for the balance adapter; demo never reads it.
+    ollamaApiKey: options.demo ? null : (process.env.OLLAMA_API_KEY ?? null),
+  });
   let closing = false;
   const shutdown = (): void => {
     if (closing) return;

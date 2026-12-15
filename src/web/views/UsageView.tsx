@@ -5,6 +5,7 @@ import {
   formatCost,
   formatDuration,
   formatInt,
+  runProvider,
 } from '../lib/format.js';
 import { QuotaCard, RunStateBadge } from '../components/StatusBadge.js';
 
@@ -16,7 +17,29 @@ export interface UsageViewProps {
   onOpenEfficiencyView?: () => void;
 }
 
-type GroupBy = 'model' | 'agent' | 'thinking' | 'run';
+type GroupBy = 'provider' | 'model' | 'agent' | 'thinking' | 'run';
+
+const GROUP_BY_CHIPS: ReadonlyArray<readonly [GroupBy, string]> = [
+  ['provider', 'By Provider'],
+  ['model', 'By Model'],
+  ['agent', 'By Agent'],
+  ['thinking', 'By Thinking'],
+  ['run', 'Per Run'],
+];
+
+const ALL_PROVIDERS = 'all';
+
+/** Stable testid-safe key for a provider name (lowercase, `a-z0-9-`). */
+const providerKey = (provider: string): string =>
+  provider.toLowerCase().replace(/[^a-z0-9-]/g, '-');
+
+/** Provider filter key of a run: derived from the `provider/model[:thinking]` prefix of `run.model`. */
+const runProviderKey = (run: RunV2): string => providerKey(runProvider(run));
+
+/** Display name of the active provider filter (falls back to the key when it left the run set). */
+function activeProviderLabel(providers: string[], providerFilter: string): string {
+  return providers.find((p) => providerKey(p) === providerFilter) ?? providerFilter;
+}
 
 interface AggRow {
   key: string;
@@ -39,6 +62,20 @@ function maxNullable(a: number | null, b: number | null | undefined): number | n
   return a == null ? b : Math.max(a, b);
 }
 
+/** Aggregation key for a run; `run` (Per Run) never aggregates and is handled separately. */
+function groupKey(run: RunV2, groupBy: GroupBy): string {
+  switch (groupBy) {
+    case 'provider':
+      return runProvider(run);
+    case 'agent':
+      return run.agent || 'Unknown agent';
+    case 'thinking':
+      return run.thinking ?? 'Unreported';
+    default:
+      return run.model ?? 'Unreported';
+  }
+}
+
 export function UsageView({
   snapshot,
   runs,
@@ -46,6 +83,23 @@ export function UsageView({
   onOpenEfficiencyView,
 }: UsageViewProps) {
   const [groupBy, setGroupBy] = useState<GroupBy>('model');
+  // PCC-005: client-side provider filter. Narrowing happens inside this view only; App-level
+  // project/state/search filters keep flowing in through `runs` untouched.
+  const [providerFilter, setProviderFilter] = useState<string>(ALL_PROVIDERS);
+
+  const providers = useMemo(
+    () => [...new Set(runs.map((run) => runProvider(run)))].sort(),
+    [runs],
+  );
+
+  const visibleRuns = useMemo(
+    () =>
+      providerFilter === ALL_PROVIDERS
+        ? runs
+        : runs.filter((run) => runProviderKey(run) === providerFilter),
+    [providerFilter, runs],
+  );
+  const providerActive = providerFilter !== ALL_PROVIDERS;
 
   const breakdown = useMemo(() => {
     let inputSum = 0;
@@ -55,7 +109,7 @@ export function UsageView({
     let hasTotal = false;
     let maxPeak: number | null = null;
 
-    for (const run of runs) {
+    for (const run of visibleRuns) {
       if (run.tokens !== null) {
         totalReported += run.tokens;
         hasTotal = true;
@@ -87,18 +141,13 @@ export function UsageView({
       inputPct,
       outputPct,
     };
-  }, [runs]);
+  }, [visibleRuns]);
 
   const groupedRows = useMemo<AggRow[]>(() => {
     if (groupBy === 'run') return [];
     const map = new Map<string, AggRow>();
-    for (const run of runs) {
-      const key =
-        groupBy === 'model'
-          ? run.model ?? 'Unreported'
-          : groupBy === 'agent'
-            ? run.agent || 'Unknown agent'
-            : run.thinking ?? 'Unreported';
+    for (const run of visibleRuns) {
+      const key = groupKey(run, groupBy);
       const cur = map.get(key) ?? {
         key,
         runs: 0,
@@ -121,7 +170,7 @@ export function UsageView({
     return [...map.values()].sort(
       (a, b) => (b.totalTokens ?? -1) - (a.totalTokens ?? -1) || a.key.localeCompare(b.key),
     );
-  }, [groupBy, runs]);
+  }, [groupBy, visibleRuns]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }} data-testid="view-usage">
@@ -129,7 +178,10 @@ export function UsageView({
         <div>
           <h1 className="page-title">Token usage & reported cost</h1>
           <p className="page-subtitle">
-            Aggregated provider-reported token and cost metadata across {runs.length} filtered runs.
+            Aggregated provider-reported token and cost metadata across{' '}
+            {providerActive
+              ? `${visibleRuns.length} of ${runs.length} filtered runs (provider filter active).`
+              : `${runs.length} filtered runs.`}
           </p>
         </div>
       </div>
@@ -200,14 +252,7 @@ export function UsageView({
         <div className="card-header">
           <h2 className="card-title">Usage Breakdown</h2>
           <div className="chip-list" role="group" aria-label="Group usage by">
-            {(
-              [
-                ['model', 'By Model'],
-                ['agent', 'By Agent'],
-                ['thinking', 'By Thinking'],
-                ['run', 'Per Run'],
-              ] as const
-            ).map(([key, label]) => (
+            {GROUP_BY_CHIPS.map(([key, label]) => (
               <button
                 key={key}
                 type="button"
@@ -219,18 +264,57 @@ export function UsageView({
               </button>
             ))}
           </div>
+          <div
+            className="chip-list usage-provider-filter"
+            role="group"
+            aria-label="Filter by provider"
+            data-testid="usage-provider-filter"
+          >
+            <button
+              type="button"
+              className={`btn btn-sm ${providerActive ? '' : 'btn-active'}`}
+              aria-pressed={!providerActive}
+              data-testid="usage-provider-all"
+              onClick={() => setProviderFilter(ALL_PROVIDERS)}
+            >
+              All providers
+            </button>
+            {providers.map((provider) => {
+              const key = providerKey(provider);
+              const pressed = providerFilter === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className={`btn btn-sm ${pressed ? 'btn-active' : ''}`}
+                  aria-pressed={pressed}
+                  data-testid={`usage-provider-${key}`}
+                  onClick={() => setProviderFilter(key)}
+                >
+                  {provider}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="card-body" style={{ padding: 0 }}>
-          {runs.length === 0 ? (
-            <div className="empty-card">
-              <h3>No runs in current filter</h3>
-              <p>Usage metrics will appear once runs are discovered.</p>
-            </div>
+          {visibleRuns.length === 0 ? (
+            providerActive ? (
+              <div className="empty-card" data-testid="usage-provider-empty">
+                <h3>No runs for provider {activeProviderLabel(providers, providerFilter)}</h3>
+                <p>Choose All providers or widen the run filters to see usage again.</p>
+              </div>
+            ) : (
+              <div className="empty-card">
+                <h3>No runs in current filter</h3>
+                <p>Usage metrics will appear once runs are discovered.</p>
+              </div>
+            )
           ) : groupBy === 'run' ? (
             <>
               <div className="table-wrap desktop-table-only">
-                <table className="data-table">
+                <table className="data-table" data-testid="usage-run-table">
                   <caption className="sr-only">Per-run token and cost usage</caption>
                   <thead>
                     <tr>
@@ -247,7 +331,7 @@ export function UsageView({
                     </tr>
                   </thead>
                   <tbody>
-                    {runs.map((run) => (
+                    {visibleRuns.map((run) => (
                       <tr key={run.id}>
                         <td>
                           <div style={{ fontWeight: 600 }}>{run.agent}</div>
@@ -286,13 +370,15 @@ export function UsageView({
               </div>
 
               <div className="mobile-cards" style={{ padding: '12px' }}>
-                {runs.map((run) => (
-                  <article key={run.id} className="mobile-def-card">
+                {visibleRuns.map((run) => (
+                  <article key={run.id} className="mobile-def-card" data-testid="usage-run-card">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
                       <strong>{run.agent}</strong>
                       <RunStateBadge state={run.state} compact />
                     </div>
                     <dl className="dl-grid">
+                      <dt>Run</dt>
+                      <dd className="mono">{run.id}</dd>
                       <dt>Model</dt>
                       <dd className="mono">{run.model ?? '—'}</dd>
                       <dt>Total Tokens</dt>
@@ -314,7 +400,7 @@ export function UsageView({
           ) : (
             <>
               <div className="table-wrap desktop-table-only">
-                <table className="data-table">
+                <table className="data-table" data-testid="usage-group-table">
                   <caption className="sr-only">Grouped usage summary</caption>
                   <thead>
                     <tr>
@@ -349,7 +435,7 @@ export function UsageView({
 
               <div className="mobile-cards" style={{ padding: '12px' }}>
                 {groupedRows.map((row) => (
-                  <article key={row.key} className="mobile-def-card">
+                  <article key={row.key} className="mobile-def-card" data-testid="usage-group-card">
                     <strong className={groupBy === 'agent' ? '' : 'mono'}>{row.key}</strong>
                     <dl className="dl-grid">
                       <dt>Runs</dt>

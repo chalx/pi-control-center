@@ -10,6 +10,7 @@ import {promisify} from 'node:util';
 import {createHistory,HISTORY_FIELDS,HISTORY_DEFAULTS} from '../dist/server/history.js';
 import {makeServer,parseArgs,serverOptions} from '../dist/server/server.js';
 import {createIndexer} from '../dist/server/indexer.js';
+import {createOllamaQuotaAdapter} from '../dist/server/ollama-quota.js';
 
 // PCC-002: durable local history with retention, and the server wiring that uses it. History is
 // written only when a history object is injected; demo mode never touches one. Every value is
@@ -175,7 +176,7 @@ test('a live server built without a history never uses one; with one, the snapsh
  try{
   await withServer({roots:[empty]},async({port})=>{
    const snapshot=JSON.parse((await request(port,{path:'/api/snapshot'})).body);
-   assert.deepEqual([snapshot.mode,snapshot.contractVersion,'history'in snapshot,snapshot.diagnostics,snapshot.quota],['local',2,false,{roots:1,scanned:0,unreadable:0,statusless:0,limited:false},null]);
+   assert.deepEqual([snapshot.mode,snapshot.contractVersion,'history'in snapshot,snapshot.diagnostics,snapshot.quota.status],['local',2,false,{roots:1,scanned:0,unreadable:0,statusless:0,limited:false},'unavailable']);
    const history=JSON.parse((await request(port,{path:'/api/history'})).body);
    assert.deepEqual([history.mode,history.enabled,history.recordCount,history.runs],['local',false,0,[]]);
   });
@@ -197,7 +198,7 @@ test('a live server built without a history never uses one; with one, the snapsh
 });
 
 test('the live snapshot keeps v0.1 diagnostics and equals the indexer output for the fixture root',async()=>{
- const expected=await createIndexer({roots:[v3]}).update();
+ const expected=await createIndexer({roots:[v3],quotaReader:createOllamaQuotaAdapter({})}).update();
  await withServer({roots:[v3]},async({port})=>{
   const snapshot=JSON.parse((await request(port,{path:'/api/snapshot'})).body);
   assert.deepEqual({...snapshot,collectedAt:null},{...expected,collectedAt:null});

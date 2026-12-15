@@ -2750,3 +2750,43 @@
     grid-template-columns: 104px minmax(0, 1fr);
   }
 }
+
+/* =================================================================== */
+/* PCC-005 Ollama Legacy quota (read-only, advisory display only)       */
+/* Tokens only: status tones reuse the existing --status-* / --mode-*   */
+/* set; text labels always accompany colour.                            */
+/* =================================================================== */
+.quota-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Status text can be long ("Unavailable · Balance endpoint returned an HTTP error"):
+   let the pill wrap instead of overflowing the card on narrow viewports. */
+.quota-status-pill {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.quota-pill-ok { color: var(--mode-local-fg); background: var(--mode-local-bg); border-color: var(--mode-local-border); }
+.quota-pill-stale { color: var(--status-stale-fg); background: var(--status-stale-bg); border-color: var(--status-stale-border); }
+.quota-pill-unavailable { color: var(--status-unknown-fg); background: var(--status-unknown-bg); border-color: var(--status-unknown-border); }
+.quota-pill-rate-limited { color: var(--status-paused-fg); background: var(--status-paused-bg); border-color: var(--status-paused-border); }
+.quota-threshold-pill { color: var(--status-failed-fg); background: var(--status-failed-bg); border-color: var(--status-failed-border); white-space: normal; }
+
+.quota-threshold-pill {
+  align-self: flex-start;
+}
+
+/* An unknown reading is not "0% used": dashed, flat track so the empty bar never reads as zero. */
+.meter-track[data-state='unknown'] {
+  background: var(--bg-raised);
+  border: 1px dashed var(--border-control);
+}
+
+/* Usage provider filter: own full-width row inside the Usage Breakdown card header. */
+.usage-provider-filter {
+  flex-basis: 100%;
+}

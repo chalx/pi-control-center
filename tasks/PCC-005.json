@@ -2,7 +2,7 @@
   "id": "PCC-005",
   "title": "Provider usage and Ollama Legacy analytics",
   "priority": "P1",
-  "status": "backlog",
+  "status": "done",
   "dependsOn": [
     "PCC-003"
   ],
@@ -17,32 +17,41 @@
     {
       "id": "AC-1",
       "description": "Integrate official balance API with existing environment key server-side; cache, honor rate limits and timeout, no key exposure.",
-      "result": "pending",
-      "evidence": ""
+      "result": "pass",
+      "evidence": "src/server/ollama-quota.ts: read-only adapter for the fixed endpoint GET https://ollama.com/api/balance; key only in the Authorization header; redirect 'error'; AbortSignal.timeout 8 s; 60 s TTL cache with single-flight (independent of snapshot/SSE polling); HTTP 429 Retry-After integer seconds honored (else 60 s floor, clamped to 7 d, never advertising a retry before the TTL); no retry inside a request; read() never rejects; output is a static enum-coded QuotaInfo (never body, header, URL, message). Key read from the environment only in src/server/cli.ts (skipped under --demo, never logged) and injected via ServerOptions.ollamaApiKey; createApp never reads process.env; the adapter is constructed only when demoMode is false. Tests: test/ollama-quota.test.mjs (16) and the server-guards key-never-in-any-response / no-key-no-request / demo-never-requests test, exit 0. Live on a private loopback port with the real environment key: quota status ok with session/weekly used %, resets, credit and checkedAt, key absent from the snapshot body and server stdout; no key gave unavailable/key-not-set; --demo gave demo. Independent QA (zai/glm-5.3-flash, high) PASS and delta QA PASS."
     },
     {
       "id": "AC-2",
       "description": "Display session/weekly usage, resets, available credits and timestamp; unknown fields not shown as zero.",
-      "result": "pending",
-      "evidence": ""
+      "result": "pass",
+      "evidence": "QuotaCard renders ok/stale/rate-limited/unavailable/demo and null from the contract alone: session and weekly used %, both resets_at, available purchased credit and checkedAt (absolute plus relative), progressbar aria kept; every nullable field renders as an em dash, never 0% or $0.00; stale and rate-limited readings are named next to their numbers on the card and on the Overview KPI. e2e/quota.spec.ts covers the card states, the advisory 80% threshold pill and 375 px dark/light overflow; exit 0. Interactive BrowserOS screenshots of the live card were taken by the parent; headless Playwright by QA."
     },
     {
       "id": "AC-3",
       "description": "Record observed per-run deltas with attribution limitations; no legacy dollar estimate from tokens.",
-      "result": "pending",
-      "evidence": ""
+      "result": "pass",
+      "evidence": "src/server/quota-samples.ts records one QuotaDeltaSample per provider/model group per reading interval when the account-level used% changed between two good readings and a run of the group overlapped the interval (baseline first, repeated checkedAt ignored, ring of 256, percentage points only; grep for usd/costUsd/$ in the module finds nothing). src/shared/efficiency.ts exposes observedQuotaDelta.available only for a group with a matching non-reset sample and never in demo, and every shown delta is flagged uncertain with account-level-quota-delta (review fix) plus overlapping-sessions / quota-reset-window as applicable. Tests: test/quota-samples.test.mjs (10), the efficiency-engine tests including the single-unshared-group regression, and the indexer wiring test; exit 0. Live: while a real read-only Ollama child ran, a second reading produced an observed delta on the ollama/deepseek-v4-pro:cloud rows (session +0.22 pp, weekly +0.04 pp) flagged overlapping-sessions."
     },
     {
       "id": "AC-4",
       "description": "Add provider/model/run filters and test thresholds, missing credentials, errors and non-Legacy responses.",
-      "result": "pending",
-      "evidence": ""
+      "result": "pass",
+      "evidence": "UsageView adds a By Provider grouping and a client-side provider chip filter (App-level search/state filters and Per Run unchanged); e2e/usage.spec.ts (2) exit 0. Adapter tests cover thresholds (remaining 0 and 100), missing key with no network call, HTTP 400/401/403/500/503, 429 with and without Retry-After (including a header shorter than the TTL), timeout and network failure, invalid JSON, non-JSON or missing content type and non-Legacy bodies. QA PASS."
     }
   ],
   "review": {
-    "result": "pending",
-    "evidence": ""
+    "result": "pass",
+    "evidence": "Independent read-only review by pcc-reviewer (zai/glm-5.4, max). Round 1, run acb9aeba: AC-1, AC-2 and AC-4 passed; AC-3 failed with 1 blocking finding (an observed delta could render with attributionUncertain false as \"No known uncertainty\" although the delta is account-level overlap attribution) plus 14 non-blocking notes. The parent added the account-level-quota-delta uncertainty reason (types, engine, label, regression test, docs), aligned the 429 retryAt with the TTL and removed a duplicated HTTP code label (two notes), and re-ran typecheck, npm test (255 + 4) and e2e (24). Delta confirmation run 798952e1: PASS with no blocking findings. Delta QA run 142e506e (zai/glm-5.3-flash, high) independently confirmed the final tree; its attestation line was emitted by resumed run eb09f8b9 after the first report omitted it."
   },
-  "notes": [],
+  "notes": [
+    "Plan: pcc-planner run 5eea2c81 (zai/glm-5.4, max; terminal observed, runner exit 0) returned PLAN_READY with paste-ready contracts. Writer order F->B->D on branch pcc-005: pass 1 pcc-frontend under explicit zai/glm-5.4:high (owns shared QuotaInfo/QuotaDeltaSample contract, QuotaCard states, Usage provider filter, e2e), pass 2 pcc-backend (server-side fail-closed cached single-flight balance adapter wired from cli.ts env key), pass 3 pcc-data (per-run observed deltas by wall-clock overlap, honest availability). Balance at start: ok (session 0%, weekly ~13.6% used).",
+    "Writer passes on branch pcc-005 (one writer at a time, acceptance verified on each): pass 1 pcc-frontend under the explicit zai/glm-5.4:high visual override landed the shared QuotaInfo/QuotaDeltaSample contract, demo quota literal, QuotaCard states, Usage provider filter, format helpers and e2e; pass 2 pcc-backend (ollama/deepseek-v4-pro:cloud, thinking off) landed the adapter, cli/server/indexer wiring and 16 adapter tests plus the server-guards key test; pass 3 pcc-data (ollama/minimax-m3:cloud, thinking off) landed the sampler, engine availability rules and tests. Every writer run ended with exit 0, observed process-terminal proof and acceptance evidenceStatus verified; diffs were limited to owned paths; nothing was staged.",
+    "Deviations from the plan, all behaviour-neutral or test-proven: behaviour-neutral rewrites of nested ternaries and a corrected provider-filter expression in pass 1; pass 2 also passed a no-key quotaReader to one direct createIndexer call in test/history.test.mjs so it mirrors the server; pass 3 aligned one indexer assertion with the emitted reason code.",
+    "Parent integration: README, docs/ARTIFACTS, docs/ROADMAP and docs/CONTROL_PLANE_DESIGN updated; Overview KPI now qualifies stale and rate-limited numbers; e2e/quota.spec.ts navigates with domcontentloaded and runs serial in one worker; e2e/helpers.ts close() now drops connections before app.close() because a half-closed SSE socket after a page navigation otherwise stalled server.close() (reproduced outside Playwright as a multi-second close; presented as rotating pure-timeout e2e failures with every assertion green). After the fix: quota.spec 6 of 6 and the full suite 24 of 24 twice. The real cli.ts shutdown path shares the pre-existing close latency; recorded as a follow-up, not changed here.",
+    "Ollama balance was ok before and after every Ollama child (session 0% to about 24% used over the run, weekly about 14% to 18%); allowOllama stayed true, so the documented Z.AI fallback was never needed and was reviewed, not exercised. The visual pass used the explicit Z.AI override by rule.",
+    "Found during integration (pre-existing, not part of this task): default run-root discovery reported roots 0 although 179 run directories existed, because dirs() in src/server/collector.ts sorts and slices to 3000 entries before applying the pi-subagents-* pattern and the OS temp directory held about 4000 directories. Live evidence therefore used the documented --root flag. Recorded as backlog task PCC-008.",
+    "Known limitations accepted for v1: the balance read sits on the snapshot collect path (a slow or black-holed endpoint can delay one refresh by up to 8 s per TTL); per-run samples live in memory (ring of 256), are forgotten on restart and are shown only while the attributed runs are still present in the scanned run roots; attribution is coarse (60 s readings, full interval delta to every active group, running runs bounded by their last artifact update).",
+    "A local-mode instance was listening on port 3461 early in the run (roots 0) and was gone later; no orchestrator command targeted it (private instances used random free ports and were stopped by their own PIDs). The long-running --demo instance on port 3483 was left untouched."
+  ],
   "legacyIssue": 5
 }

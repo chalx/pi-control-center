@@ -9,6 +9,7 @@ import { HISTORY_DEFAULTS, type HistoryStore } from './history.js';
 import { demo } from './demo.js';
 import { loadAssetAllowlist, readSafeAsset, type StaticAssetEntry } from './assets.js';
 import { createSseHub } from './sse.js';
+import { createOllamaQuotaAdapter, type QuotaRequest } from './ollama-quota.js';
 import type { ProjectSourceConfig } from './tasks.js';
 import type {
   BudgetsConfigInput,
@@ -149,6 +150,14 @@ export interface ServerOptions {
   projects?: ProjectSourceConfig[];
   budgetsFile?: string | null;
   budgets?: BudgetsConfigInput | null;
+  /** PCC-005: Ollama API key. Only cli.ts reads the environment; tests inject a fake plus `quotaRequest`. */
+  ollamaApiKey?: string | null;
+  /** Injectable balance request for tests/e2e. Default: global fetch. */
+  quotaRequest?: QuotaRequest | null;
+  /** Balance cache TTL in ms (default 60_000). */
+  quotaTtlMs?: number;
+  /** Balance request timeout in ms (default 8_000). */
+  quotaTimeoutMs?: number;
 }
 
 // The CLI option names map explicitly onto createApp/makeServer options; nothing is spread blindly.
@@ -193,11 +202,19 @@ export function createApp({
   projects,
   budgetsFile = null,
   budgets = null,
+  ollamaApiKey = null,
+  quotaRequest = null,
+  quotaTtlMs = 60_000,
+  quotaTimeoutMs = 8_000,
 }: ServerOptions = {}): FastifyInstance {
   let cache: { time: number; data: Snapshot } | null = null;
   let pending: Promise<Snapshot> | null = null;
   let indexer: Indexer | null = null;
   const demoNow = now();
+  // PCC-005: the balance adapter exists only in local mode; demo never constructs it.
+  const quotaReader = demoMode
+    ? null
+    : createOllamaQuotaAdapter({ key: ollamaApiKey, request: quotaRequest, now, ttlMs: quotaTtlMs, timeoutMs: quotaTimeoutMs });
 
   const assets: Map<string, StaticAssetEntry> = loadAssetAllowlist(webDir);
   const allowedPaths = new Set<string>([
@@ -223,6 +240,7 @@ export function createApp({
           projects,
           budgetsFile,
           budgets,
+          quotaReader,
         });
         const data = await indexer.update();
         if (history) {

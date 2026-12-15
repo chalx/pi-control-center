@@ -120,12 +120,12 @@ test('Local fixture server: Sessions/Missions/Goals/History, Usage local quota h
     await assertNoHorizontalOverflow(page, 'local-sessions-1440');
     await saveScreenshot(page, '08-sessions-history-v2-1440.png', true);
 
-    // View 4: Usage & honest local Ollama quota card (Pending PCC-005)
+    // View 4: Usage & honest local Ollama quota card (PCC-005 adapter states)
     await page.getByTestId('nav-tab-usage').click();
     await expect(page.getByTestId('view-usage')).toBeVisible();
     await expect(page.getByTestId('usage-disclaimer')).toContainText('not billing data');
     const quotaCard = page.getByTestId('quota-card');
-    await expect(quotaCard).toContainText('Not connected · Pending PCC-005');
+    await expect(quotaCard).toContainText('Unavailable · OLLAMA_API_KEY not set');
     await expect(quotaCard).not.toContainText('0%');
     await expect(quotaCard).not.toContainText('$0.00');
     await page.getByRole('button', { name: 'By Agent' }).click();

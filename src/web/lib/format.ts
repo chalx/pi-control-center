@@ -9,6 +9,9 @@ import type {
   BudgetStatus,
   ModelComparisonRow,
   ModelTaskType,
+  QuotaInfo,
+  QuotaReason,
+  QuotaStatus,
   RecommendationCategory,
   RunEfficiencyRecord,
   RunState,
@@ -300,6 +303,125 @@ export function formatSignedCompact(n: number | null | undefined): string {
   return n < 0 ? `−${body}` : `+${body}`;
 }
 
+// ---------------------------------------------------------------------------
+// PCC-005 Ollama Legacy quota formatting (read-only; every unknown renders as —)
+// ---------------------------------------------------------------------------
+
+/** Signed percentage-point delta, e.g. `+5.00 pp` / `−1.25 pp` / `0.00 pp`; unknown renders as `—`. */
+export function formatSignedPctPoints(n: number | null | undefined, digits = 2): string {
+  if (n == null || !Number.isFinite(n)) return '—';
+  const rounded = Number(n.toFixed(digits));
+  let sign = '';
+  if (rounded > 0) sign = '+';
+  else if (rounded < 0) sign = '−';
+  return `${sign}${Math.abs(rounded).toFixed(digits)} pp`;
+}
+
+/** Coarse relative age for a pinned ISO instant: `42s ago`, `1m 5s ago`, `2h 3m ago`; unknown renders as `—`. */
+export function formatRelativeAge(iso: string | null | undefined, nowMs: number): string {
+  if (!iso) return '—';
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return '—';
+  const s = Math.max(0, Math.round((nowMs - t) / 1000));
+  if (s < 60) return `${s}s ago`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m ${s % 60}s ago`;
+  return `${Math.floor(m / 60)}h ${m % 60}m ago`;
+}
+
+/** Provider prefix of `provider/model[:thinking]`; runs without a slash are reported as `Unreported`. */
+export function runProvider(run: { model: string | null }): string {
+  const text = run.model ?? '';
+  const slash = text.indexOf('/');
+  return slash > 0 ? text.slice(0, slash) : 'Unreported';
+}
+
+export function quotaDeltaUnavailableText(reason: string): string {
+  if (reason.startsWith('demo-synthetic')) return QUOTA_UNAVAILABLE_DEMO;
+  if (reason === 'no-observed-quota-delta') return 'No observed delta yet';
+  return 'Unavailable · adapter not connected';
+}
+
+export const QUOTA_NULL_PILL = 'Not connected · no quota adapter';
+
+/** Effective card status: demo wins (never a live number), `null` means no quota adapter/reader. */
+export function quotaStatusOf(quota: QuotaInfo | null | undefined, mode: SnapshotMode): QuotaStatus | null {
+  if (!quota) return null;
+  if (mode === 'demo' || quota.status === 'demo' || quota.source === 'demo') return 'demo';
+  return quota.status;
+}
+
+export function quotaStatusPillLabel(status: QuotaStatus): string {
+  switch (status) {
+    case 'ok': return 'Connected · Live';
+    case 'stale': return 'Stale · last good reading';
+    case 'rate-limited': return 'Rate limited · retry scheduled';
+    case 'unavailable': return 'Unavailable';
+    case 'demo': return 'Demo quota · Synthetic';
+    default: return String(status);
+  }
+}
+
+export function quotaReasonLabel(reason: QuotaReason | null | undefined): string {
+  switch (reason) {
+    case null: case undefined: return '—';
+    case 'ok': return 'OK';
+    case 'demo-synthetic': return 'Synthetic demo data';
+    case 'key-not-set': return 'OLLAMA_API_KEY not set';
+    case 'rate-limited': return 'Ollama rate limit';
+    case 'balance-request-failed': return 'Balance request failed or timed out';
+    case 'balance-http-error': return 'Balance endpoint returned an HTTP error';
+    case 'invalid-content-type': return 'Balance response was not JSON';
+    case 'invalid-json': return 'Balance response was not valid JSON';
+    case 'non-legacy-or-invalid-balance': return 'Not a Legacy balance response';
+    default: return String(reason);
+  }
+}
+
+export function quotaStatusPillText(quota: QuotaInfo | null, status: QuotaStatus | null): string {
+  if (!quota || status === null) return QUOTA_NULL_PILL;
+  if (status === 'unavailable') return `Unavailable · ${quotaReasonLabel(quota.reason)}`;
+  return quotaStatusPillLabel(status);
+}
+export function quotaStatusDetail(quota: QuotaInfo | null, status: QuotaStatus | null): string | null {
+  if (!quota || status === null) {
+    return 'No quota adapter is configured for this snapshot. No quota percentages or dollar values are estimated.';
+  }
+  if (status === 'demo' || status === 'ok') return null;
+  const http = quota.httpStatus === null ? '' : ` (HTTP ${quota.httpStatus})`;
+  const hasReading = quota.sessionUsedPercent !== null;
+  if (status === 'unavailable') {
+    return quota.reason === 'key-not-set'
+      ? 'Set OLLAMA_API_KEY in the environment of the server process to read the Ollama Legacy balance server-side. The key never reaches the browser. No quota percentages or dollar values are estimated.'
+      : `Balance unavailable: ${quotaReasonLabel(quota.reason)}${http}. No quota percentages or dollar values are estimated.`;
+  }
+  if (status === 'stale') {
+    return `Last balance request failed: ${quotaReasonLabel(quota.reason)}${http}. Showing the last good reading with its original check time; nothing is estimated.`;
+  }
+  return `Ollama asked for a pause (HTTP 429). ${quota.retryAt ? `Retries after ${formatDateTime(quota.retryAt)}.` : 'Retry time not provided.'} ${
+    hasReading
+      ? 'Showing the last good reading with its original check time; nothing is estimated.'
+      : 'No reading yet; nothing is estimated.'
+  }`;
+}
+
+export function quotaKpiSub(quota: QuotaInfo | null, mode: SnapshotMode): string {
+  if (!quota) return 'Ollama quota: unavailable';
+  const status = quotaStatusOf(quota, mode);
+  if (quota.sessionUsedPercent === null) {
+    let label = 'unavailable';
+    if (status === 'rate-limited') label = 'rate limited';
+    else if (status === 'stale') label = 'stale';
+    return `Ollama quota: ${label}`;
+  }
+  const prefix = status === 'demo' ? 'Demo quota' : 'Ollama quota';
+  // A stale or rate-limited reading is a genuine past reading, never a fresh one: name the state next to the number.
+  let qualifier = '';
+  if (status === 'stale') qualifier = ' (stale)';
+  else if (status === 'rate-limited') qualifier = ' (rate limited)';
+  return `${prefix}: ${quota.sessionUsedPercent.toFixed(1)}% session used${qualifier}`;
+}
+
 const REASON_LABELS: Readonly<Record<string, string>> = {
   'no-first-token-event-recorded': 'no first-token event recorded',
   'events-truncated': 'events truncated',
@@ -314,7 +436,10 @@ const REASON_LABELS: Readonly<Record<string, string>> = {
   'no-observed-value': 'no observed value',
   'no-role-budget-configured': 'no role budget configured',
   'no-threshold-configured': 'no threshold configured',
-  'quota-adapter-unavailable-pending-pcc-005': 'Quota adapter unavailable · Pending PCC-005',
+  'quota-adapter-unavailable-pending-pcc-005': 'Quota adapter unavailable',
+  'quota-adapter-unavailable': 'Quota adapter unavailable',
+  'no-observed-quota-delta': 'No observed quota delta yet',
+  'observed-quota-delta': 'Observed provider quota window delta',
   'demo-synthetic-quota-no-per-run-delta': 'Demo synthetic quota · no per-run delta',
   'excluded-workflow-aggregates-covered-by-live-children':
     'Excluded workflow aggregate(s) already covered by live children',
@@ -335,7 +460,6 @@ export function formatReason(reason: string | null | undefined): string {
 
 export const ADVISORY_ONLY_LABEL = 'Advisory only · never enforced';
 export const COST_ESTIMATE_LABEL = 'Provider-reported estimate · not billing';
-export const QUOTA_UNAVAILABLE_LOCAL = 'Unavailable · Pending PCC-005';
 export const QUOTA_UNAVAILABLE_DEMO = 'Demo synthetic';
 export const SUPPORTED_TODAY_LABEL = 'Supported today';
 export const PROCEDURAL_FUTURE_LABEL = 'Procedural / future control plane';
@@ -569,8 +693,12 @@ export function uncertaintyReasonLabel(reason: AttributionUncertaintyReason): st
       return 'Small sample (n < 3)';
     case 'mixed-or-unreported-model':
       return 'Mixed or unreported model';
-    default:
+    case 'demo-synthetic-quota':
       return 'Demo synthetic quota';
+    case 'account-level-quota-delta':
+      return 'Account-level delta · overlap-attributed';
+    default:
+      return reason;
   }
 }
 
@@ -580,25 +708,27 @@ export interface QuotaDeltaText {
   unavailable: boolean;
 }
 
-/** Honesty rule: quota deltas are only shown when `available === true`; otherwise an explicit label with reason. */
+/** Honesty rule: quota deltas are only shown when `available === true`; otherwise an explicit label with reason.
+ *  `mode` is kept for call-site compatibility; the unavailable wording is driven by the engine reason code. */
 export function quotaDeltaLabel(
   delta: ModelComparisonRow['observedQuotaDelta'] | null | undefined,
   mode: SnapshotMode,
 ): QuotaDeltaText {
+  void mode;
   if (!delta) {
     return { text: '—', title: 'No quota delta recorded', unavailable: true };
   }
   if (!delta.available) {
-    const demo = mode === 'demo' || delta.reason.startsWith('demo-synthetic');
     return {
-      text: demo ? QUOTA_UNAVAILABLE_DEMO : QUOTA_UNAVAILABLE_LOCAL,
+      text: quotaDeltaUnavailableText(delta.reason),
       title: formatReason(delta.reason),
       unavailable: true,
     };
   }
   return {
-    text: `session ${formatSignedCompact(delta.sessionPctDelta)} pp · weekly ${formatSignedCompact(delta.weeklyPctDelta)} pp`,
-    title: 'Observed provider quota window delta attributed to this model/task group',
+    text: `session ${formatSignedPctPoints(delta.sessionPctDelta)} · weekly ${formatSignedPctPoints(delta.weeklyPctDelta)}`,
+    title:
+      'Observed provider quota window delta (percentage points) summed over balance-reading intervals in which a run of this group was active. Account-level and overlap-attributed: the interval change can include usage of no indexed run and is shared with every other group active in the same interval',
     unavailable: false,
   };
 }

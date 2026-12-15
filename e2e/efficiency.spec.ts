@@ -422,7 +422,7 @@ test('Demo: Efficiency tab (shortcut 6), KPI strip, honest stall/budget badges, 
   }
 });
 
-test('Local efficiency fixtures: confirmed stall, budget exceeded, repeat/poll fingerprints, missing + truncated coverage, Pending PCC-005 quota, procedural pill, Settings budgets; long tool is not a stall before its deadline', async ({
+test('Local efficiency fixtures: confirmed stall, budget exceeded, repeat/poll fingerprints, missing + truncated coverage, PCC-005 quota, procedural pill, Settings budgets; long tool is not a stall before its deadline', async ({
   page,
 }) => {
   const monitor = await attachErrorMonitors(page);
@@ -487,15 +487,15 @@ test('Local efficiency fixtures: confirmed stall, budget exceeded, repeat/poll f
     const longTool = page.getByTestId('eff-run-row-eff-long-tool');
     await expect(longTool).toContainText('Confirmed stall');
 
-    // Quota deltas stay explicitly unavailable until the PCC-005 adapter ships, while effective
-    // provider/model resolves cleanly from status.json steps[0].resolvedModel.
+    // Quota deltas stay explicitly unavailable in this pass: no balance samples exist without the adapter/without
+    // two readings, while effective provider/model resolves cleanly from status.json steps[0].resolvedModel.
     const modelTable = page.getByTestId('model-comparison-table');
     await expect(modelTable).toContainText('zai/glm-5.4');
     await expect(modelTable).toContainText('ollama/deepseek-v4-pro:cloud');
-    await expect(modelTable).toContainText('Unavailable · Pending PCC-005');
+    await expect(modelTable).toContainText('Unavailable · adapter not connected');
     await expect(modelTable).not.toContainText('Demo synthetic');
     await expect(modelTable).toContainText('Quota adapter unavailable');
-    await expect(modelTable.getByTestId('quota-delta').first()).toHaveText('Unavailable · Pending PCC-005');
+    await expect(modelTable.getByTestId('quota-delta').first()).toHaveText('Unavailable · adapter not connected');
 
     // Procedural recommendation: never claimed as available today
     const cycleRec = page.getByTestId('eff-rec-eff-rec-1');

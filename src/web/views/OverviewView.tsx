@@ -1,6 +1,6 @@
 import { useMemo, type RefObject } from 'react';
 import type { RunV2, Snapshot } from '../../shared/types.js';
-import { formatCompactNumber, type StateFilter } from '../lib/format.js';
+import { formatCompactNumber, quotaKpiSub, type StateFilter } from '../lib/format.js';
 import { ExecutionDag } from '../graph/ExecutionDag.js';
 import { RunList } from '../components/RunList.js';
 import {
@@ -161,11 +161,7 @@ export function OverviewView({
             {snapshot.missions.length}{' '}
             {snapshot.missions.length === 1 ? 'mission' : 'missions'}
           </span>
-          <span className="kpi-sub">
-            {snapshot.quota
-              ? `Demo quota: ${snapshot.quota.sessionUsedPercent.toFixed(1)}%`
-              : 'Ollama quota: pending PCC-005'}
-          </span>
+          <span className="kpi-sub">{quotaKpiSub(snapshot.quota, snapshot.mode)}</span>
         </article>
       </section>
 

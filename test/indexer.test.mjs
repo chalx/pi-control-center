@@ -424,3 +424,38 @@ test('reasons follow the live set across updates: an expired parent, a resolved 
   assert.equal(fourth.sessions[0].accessible,false);
  }finally{await rm(base,{recursive:true,force:true});await rm(h.base,{recursive:true,force:true});}
 });
+
+test('PCC-005: quota reader feeds the snapshot and two readings produce an observed per-run delta',async()=>{
+ const {list:[root],base}=await roots();
+ try{
+  await writeRun(root,'fx-a',{events:[event('subagent.run.started'),event('tool_execution_start',{toolName:'read'})]});
+  let clock=T0;
+  const baseReading={
+   status:'ok',source:'ollama-com',reason:'ok',httpStatus:null,retryAt:null,
+   sessionResetsAt:null,weeklyResetsAt:null,purchasedCreditUsd:null,
+  };
+  const reading={...baseReading,checkedAt:iso(T0),sessionUsedPercent:20,weeklyUsedPercent:10};
+  const reading2={...baseReading,checkedAt:iso(T0+5000),sessionUsedPercent:24.5,weeklyUsedPercent:12};
+  const calls=[];
+  const reader={read:async()=>{calls.push(clock);return clock===T0?reading:reading2;}};
+  const ix=createIndexer({roots:[root],now:()=>clock,sessionsRoot:null,missionsRoot:null,quotaReader:reader});
+  const first=await ix.update();
+  assert.equal(calls.length,1);
+  assert.deepEqual(first.quota,reading);
+  assert.equal(first.efficiency.models[0].observedQuotaDelta.available,false);
+  // Second update: same checkedAt → reader still called, but no new sample (cache/baseline)
+  clock=T0+5000;
+  const second=await ix.update();
+  assert.equal(calls.length,2);
+  assert.deepEqual(second.efficiency.models[0].observedQuotaDelta,{sessionPctDelta:4.5,weeklyPctDelta:2,available:true,reason:'observed-quota-delta'});
+  // Third update: reading unchanged → identical delta
+  const third=await ix.update();
+  assert.equal(calls.length,3);
+  assert.deepEqual(third.efficiency.models[0].observedQuotaDelta,{sessionPctDelta:4.5,weeklyPctDelta:2,available:true,reason:'observed-quota-delta'});
+  // Indexer without reader: quota stays null and observedQuotaDelta is unavailable (reason: adapter unavailable)
+  const fourth=await createIndexer({roots:[root],now:()=>clock,sessionsRoot:null,missionsRoot:null}).update();
+  assert.equal(fourth.quota,null);
+  assert.equal(fourth.efficiency.models[0].observedQuotaDelta.available,false);
+  assert.equal(fourth.efficiency.models[0].observedQuotaDelta.reason,'quota-adapter-unavailable');
+ }finally{await rm(base,{recursive:true,force:true});}
+});

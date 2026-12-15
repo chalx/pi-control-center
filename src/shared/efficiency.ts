@@ -1214,10 +1214,10 @@ export function analyzeEfficiencySnapshot(input: EfficiencyAnalysisInput): Effic
     return pairs;
   })();
 
-  const quotaUnavailable =
-    mode === 'demo' || quota?.source === 'demo'
-      ? 'demo-synthetic-quota-no-per-run-delta'
-      : 'quota-adapter-unavailable-pending-pcc-005';
+  const quotaIsDemo = mode === 'demo' || quota?.source === 'demo';
+  // PCC-005: the adapter is "down" only when there is no quota object or it reports `unavailable`
+  // (e.g. key-not-set). A stale or rate-limited adapter still carries genuine past readings.
+  const quotaAdapterDown = !quotaIsDemo && (quota === null || quota.status === 'unavailable');
 
   const groups = new Map<string, RunEfficiencyRecord[]>();
   for (const r of countedRecords) {
@@ -1252,16 +1252,37 @@ export function analyzeEfficiencySnapshot(input: EfficiencyAnalysisInput): Effic
       const costVals = list.map((r) => r.tokensContext.reportedCost.totalUsd).filter((v): v is number => v !== null);
 
       const uncertaintyReasons: AttributionUncertaintyReason[] = [];
-      if (mode === 'demo' || quota?.source === 'demo') uncertaintyReasons.push('demo-synthetic-quota');
-      if (mode !== 'demo' && quota === null) uncertaintyReasons.push('quota-adapter-unavailable');
+      if (quotaIsDemo) uncertaintyReasons.push('demo-synthetic-quota');
+      if (quotaAdapterDown) uncertaintyReasons.push('quota-adapter-unavailable');
       if (provider === 'unreported' || model === 'unreported') uncertaintyReasons.push('mixed-or-unreported-model');
       if (sampleSize < ANOMALY_DEFAULTS.smallSampleThreshold) uncertaintyReasons.push('small-sample-size');
-      if (overlapPairs.has(`${provider}|${model}`)) uncertaintyReasons.push('overlapping-sessions');
-      if (quotaSamples.some((s) => s.resetDetected === true)) uncertaintyReasons.push('quota-reset-window');
 
-      const matchingSamples = quotaSamples.filter(
-        (s) => (s.provider === undefined || s.provider === provider) && (s.model === undefined || s.model === model),
+      // PCC-005: a sample belongs to this group when any of its run ids is one of this group's runs;
+      // the optional provider/model pair is the fallback for samples produced without run ids.
+      const groupRunIds = new Set(list.map((r) => r.runId));
+      const matchingSamples = quotaSamples.filter((s) =>
+        s.runId !== undefined || (s.runIds !== undefined && s.runIds.length > 0)
+          ? (s.runId !== undefined && groupRunIds.has(s.runId)) ||
+            (s.runIds ?? []).some((id) => groupRunIds.has(id))
+          : (s.provider === undefined || s.provider === provider) &&
+            (s.model === undefined || s.model === model),
       );
+      const countedSamples = matchingSamples.filter(
+        (s): s is QuotaDeltaSample & { sessionPctDelta: number; weeklyPctDelta: number } =>
+          s.resetDetected !== true &&
+          typeof s.sessionPctDelta === 'number' &&
+          typeof s.weeklyPctDelta === 'number',
+      );
+      const usableSamples = quotaIsDemo ? [] : countedSamples;
+      if (
+        overlapPairs.has(`${provider}|${model}`) ||
+        matchingSamples.some((s) => (s.intervalGroups ?? 1) > 1)
+      ) {
+        uncertaintyReasons.push('overlapping-sessions');
+      }
+      if (matchingSamples.some((s) => s.resetDetected === true)) uncertaintyReasons.push('quota-reset-window');
+      // PCC-005 review: every shown delta is account-level and overlap-attributed, so it is never certain.
+      if (usableSamples.length > 0) uncertaintyReasons.push('account-level-quota-delta');
 
       return {
         provider,
@@ -1280,10 +1301,21 @@ export function analyzeEfficiencySnapshot(input: EfficiencyAnalysisInput): Effic
         medianOutputTokensPerSec: tokPerSecVals.length ? round1(median(tokPerSecVals) ?? 0) : null,
         reportedCostUsd: costVals.length ? round4(costVals.reduce((a, b) => a + b, 0)) : null,
         observedQuotaDelta: {
-          sessionPctDelta: matchingSamples[0]?.sessionPctDelta ?? null,
-          weeklyPctDelta: matchingSamples[0]?.weeklyPctDelta ?? null,
-          available: false,
-          reason: quotaUnavailable,
+          sessionPctDelta: usableSamples.length
+            ? round2(usableSamples.reduce((a, s) => a + s.sessionPctDelta, 0))
+            : null,
+          weeklyPctDelta: usableSamples.length
+            ? round2(usableSamples.reduce((a, s) => a + s.weeklyPctDelta, 0))
+            : null,
+          // Honest by construction: numbers only when a non-reset observed sample matched this group; never in demo.
+          available: usableSamples.length > 0,
+          reason: quotaIsDemo
+            ? 'demo-synthetic-quota-no-per-run-delta'
+            : usableSamples.length > 0
+              ? 'observed-quota-delta'
+              : quotaAdapterDown
+                ? 'quota-adapter-unavailable'
+                : 'no-observed-quota-delta',
         },
         attributionUncertain: uncertaintyReasons.length > 0,
         uncertaintyReasons,

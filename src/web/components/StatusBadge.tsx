@@ -1,13 +1,23 @@
+import { useEffect, useState } from 'react';
+import { QUOTA_LEGACY_USED_THRESHOLD_PCT } from '../../shared/constants.js';
 import type {
   ProjectTasksStatus,
   QuotaInfo,
+  QuotaStatus,
   RunState,
   SnapshotMode,
   SummaryBlock,
   TaskPriority,
   TaskStatus,
 } from '../../shared/types.js';
-import { tokenizeRedactedText } from '../lib/format.js';
+import {
+  formatDateTime,
+  formatRelativeAge,
+  quotaStatusDetail,
+  quotaStatusOf,
+  quotaStatusPillText,
+  tokenizeRedactedText,
+} from '../lib/format.js';
 
 export function StatusIcon({ state }: { state: RunState }) {
   switch (state) {
@@ -392,73 +402,97 @@ export function SummaryBlockView({ summary }: { summary: SummaryBlock }) {
   );
 }
 
-export function QuotaCard({
-  quota,
-  mode,
-}: {
-  quota: QuotaInfo | null;
-  mode: SnapshotMode;
-}) {
-  if (!quota) {
-    return (
-      <section className="card" aria-label="Ollama Quota" data-testid="quota-card">
-        <div className="card-header">
-          <h2 className="card-title">Ollama Quota</h2>
-          <span className="pill pill-sm">Not connected · Pending PCC-005</span>
-        </div>
-        <div className="card-body">
-          <p className="page-subtitle" style={{ marginTop: 0, marginBottom: '12px' }}>
-            Server-side Ollama balance adapter ships in PCC-005. No quota percentages or dollar values are estimated.
-          </p>
-          <dl className="dl-grid">
-            <dt>Session Window</dt>
-            <dd className="num">—</dd>
-            <dt>Weekly Window</dt>
-            <dd className="num">—</dd>
-            <dt>Purchased Credit</dt>
-            <dd className="num">—</dd>
-          </dl>
-        </div>
-      </section>
-    );
-  }
+/** Pill tone class per effective quota status (tokens only; `null` keeps the neutral pill). */
+function quotaPillClass(status: QuotaStatus | null): string {
+  if (status === null) return '';
+  if (status === 'demo') return 'mode-badge-demo';
+  return `quota-pill-${status}`;
+}
 
-  const sessionPct = Math.max(0, Math.min(100, quota.sessionUsedPercent));
-  const weeklyPct = Math.max(0, Math.min(100, quota.weeklyUsedPercent));
-
+/**
+ * Read-only Ollama Legacy balance card. Renders every contract state (ok / stale / unavailable /
+ * rate-limited / demo / null) from `QuotaInfo` alone; every unknown value renders as "—" and is
+ * never replaced by 0% or $0.00. Advisory threshold pill is display-only (never enforced).
+ */
+export function QuotaCard({ quota, mode }: { quota: QuotaInfo | null; mode: SnapshotMode }) {
+  const checkedAt = quota?.checkedAt ?? null;
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (!checkedAt) return;
+    const id = window.setInterval(() => setTick((n) => n + 1), 1000);
+    return () => window.clearInterval(id);
+  }, [checkedAt]);
+  const status = quotaStatusOf(quota, mode);
+  const sessionRaw = quota?.sessionUsedPercent ?? null;
+  const weeklyRaw = quota?.weeklyUsedPercent ?? null;
+  const sessionPct = sessionRaw === null ? null : Math.max(0, Math.min(100, sessionRaw));
+  const weeklyPct = weeklyRaw === null ? null : Math.max(0, Math.min(100, weeklyRaw));
+  const thresholdReached =
+    (status === 'ok' || status === 'demo') &&
+    ((sessionPct !== null && sessionPct >= QUOTA_LEGACY_USED_THRESHOLD_PCT) ||
+      (weeklyPct !== null && weeklyPct >= QUOTA_LEGACY_USED_THRESHOLD_PCT));
+  const detail = quotaStatusDetail(quota, status);
+  const pillClass = quotaPillClass(status);
   return (
-    <section className="card" aria-label="Ollama Quota" data-testid="quota-card">
+    <section className="card" aria-label="Ollama Quota" data-testid="quota-card" data-quota-status={status ?? 'none'}>
       <div className="card-header">
         <h2 className="card-title">Ollama Quota</h2>
-        <span className={`pill pill-sm ${mode === 'demo' ? 'mode-badge-demo' : 'mode-badge-local'}`}>
-          {mode === 'demo' ? 'Demo quota · Synthetic' : `Source: ${quota.source}`}
+        <span className={`pill pill-sm quota-status-pill ${pillClass}`} data-testid="quota-status-pill">
+          {quotaStatusPillText(quota, status)}
         </span>
       </div>
-      <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--text-xs)', marginBottom: '4px' }}>
-            <span>Session Used</span>
-            <strong className="num">{quota.sessionUsedPercent.toFixed(2)}%</strong>
-          </div>
-          <div className="meter-track" role="progressbar" aria-valuenow={sessionPct} aria-valuemin={0} aria-valuemax={100} aria-label="Session quota used">
-            <div className="meter-fill-quota" style={{ width: `${sessionPct}%` }} />
-          </div>
-        </div>
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--text-xs)', marginBottom: '4px' }}>
-            <span>Weekly Used</span>
-            <strong className="num">{quota.weeklyUsedPercent.toFixed(2)}%</strong>
-          </div>
-          <div className="meter-track" role="progressbar" aria-valuenow={weeklyPct} aria-valuemin={0} aria-valuemax={100} aria-label="Weekly quota used">
-            <div className="meter-fill-quota" style={{ width: `${weeklyPct}%` }} />
-          </div>
-        </div>
+      <div className="card-body quota-card-body">
+        {detail ? (
+          <p className="page-subtitle" style={{ margin: 0 }} data-testid="quota-status-detail">{detail}</p>
+        ) : null}
+        {thresholdReached ? (
+          <span className="pill pill-sm quota-threshold-pill" data-testid="quota-threshold-pill">
+            ≥{QUOTA_LEGACY_USED_THRESHOLD_PCT}% used · Legacy fallback threshold (advisory)
+          </span>
+        ) : null}
+        <QuotaMeterRow label="Session Used" testId="quota-session-used" percent={sessionPct} ariaLabel="Session quota used" />
+        <QuotaMeterRow label="Weekly Used" testId="quota-weekly-used" percent={weeklyPct} ariaLabel="Weekly quota used" />
         <dl className="dl-grid">
-          <dt>Purchased Credit</dt>
-          <dd className="num">${quota.purchasedCreditUsd.toFixed(2)}</dd>
+          <dt>Session resets</dt>
+          <dd className="num" data-testid="quota-session-resets" title={quota?.sessionResetsAt ?? undefined}>{formatDateTime(quota?.sessionResetsAt)}</dd>
+          <dt>Weekly resets</dt>
+          <dd className="num" data-testid="quota-weekly-resets" title={quota?.weeklyResetsAt ?? undefined}>{formatDateTime(quota?.weeklyResetsAt)}</dd>
+          <dt>Available credit</dt>
+          <dd className="num" data-testid="quota-credit">{quota?.purchasedCreditUsd != null ? `$${quota.purchasedCreditUsd.toFixed(2)}` : '—'}</dd>
+          <dt>Checked</dt>
+          <dd className="num" data-testid="quota-checked-at" data-checked-at={checkedAt ?? undefined} title={checkedAt ?? undefined}>
+            {checkedAt ? `Checked ${formatDateTime(checkedAt)} · ${formatRelativeAge(checkedAt, Date.now())}` : '—'}
+          </dd>
         </dl>
+        {status === 'rate-limited' && quota?.retryAt ? (
+          <p className="page-subtitle" style={{ margin: 0 }} data-testid="quota-retry-at" title={quota.retryAt}>
+            Retries after {formatDateTime(quota.retryAt)}
+          </p>
+        ) : null}
       </div>
     </section>
+  );
+}
+
+function QuotaMeterRow({ label, testId, percent, ariaLabel }: { label: string; testId: string; percent: number | null; ariaLabel: string }) {
+  return (
+    <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--text-xs)', marginBottom: '4px' }}>
+        <span>{label}</span>
+        <strong className="num" data-testid={testId}>{percent === null ? '—' : `${percent.toFixed(2)}%`}</strong>
+      </div>
+      <div
+        className="meter-track"
+        role="progressbar"
+        aria-valuenow={percent ?? undefined}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={ariaLabel}
+        data-state={percent === null ? 'unknown' : 'known'}
+      >
+        <div className="meter-fill-quota" style={{ width: `${percent ?? 0}%` }} />
+      </div>
+    </div>
   );
 }
 

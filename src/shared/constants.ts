@@ -163,6 +163,10 @@ export const DEFAULT_SOFT_BUDGETS = Object.freeze({
   }),
 });
 
+// ---- PCC-005: read-only Ollama Legacy balance (advisory display only; mirrors the procedural orchestration policy) ----
+
+export const QUOTA_LEGACY_USED_THRESHOLD_PCT = 80;
+
 export const ANOMALY_DEFAULTS = Object.freeze({
   staleSuspectMs: 120_000,
   confirmedStallMs: 300_000,
@@ -313,7 +317,8 @@ export const RUNTIME_CAPABILITIES_CATALOG = Object.freeze<RuntimeCapability[]>([
     scope: 'procedural-only',
     source: 'verified-catalog',
     observedCount: 0,
-    notes: 'Procedural via ollama-balance.mjs; no live balance adapter until PCC-005.',
+    notes:
+      'Procedural via ollama-balance.mjs; PCC-005 adds a live read-only balance adapter, still no cross-process enforcement.',
   },
   {
     id: 'automatic-fix-review-cycle-cap',

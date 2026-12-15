@@ -31,6 +31,8 @@ import {
 } from './tasks.js';
 import { analyzeEfficiencySnapshot } from '../shared/efficiency.js';
 import { createBudgetsLoader } from './budgets.js';
+import type { QuotaReader } from './ollama-quota.js';
+import { createQuotaSampler } from './quota-samples.js';
 import {
   createEventEfficiencyAccumulator,
   extractStatusEfficiencyMeta,
@@ -338,6 +340,8 @@ export interface IndexerOptions {
   projects?: ProjectSourceConfig[] | null;
   budgetsFile?: string | null;
   budgets?: BudgetsConfigInput | null;
+  /** Read-only balance reader. Absent/null → `Snapshot.quota` is null and no sampling happens. */
+  quotaReader?: QuotaReader | null;
 }
 
 export interface Indexer {
@@ -357,6 +361,7 @@ export function createIndexer({
   projects = null,
   budgetsFile = null,
   budgets = null,
+  quotaReader = null,
 }: IndexerOptions = {}): Indexer {
   const L: IndexerLimits = { ...LIMITS, ...limits };
   const budgetsLoader = createBudgetsLoader({ budgetsFile, budgets, demoMode: false });
@@ -368,6 +373,7 @@ export function createIndexer({
     { size: number; mtimeMs: number; value: { reason: string | null; parentId: string | null } }
   >();
   let lastSeen = new Map<string, { state: RunState; at: string }>();
+  const quotaSampler = createQuotaSampler();
   const index = {
     statusReads: 0,
     pointerReads: 0,
@@ -889,12 +895,22 @@ export function createIndexer({
       eventTelemetryByRunId.set(s.run.id, s.eventAcc.telemetry);
     }
     const { policy: budgetsPolicy } = await budgetsLoader.load();
+    let quota: Snapshot['quota'] = null;
+    if (quotaReader) {
+      try {
+        quota = await quotaReader.read();
+      } catch {
+        quota = null;
+      }
+    }
+    const quotaSamples = quotaSampler.observe({ quota, runs: shownRuns });
     const efficiency = analyzeEfficiencySnapshot({
       mode: 'local',
       runs: shownRuns,
       missions: shownMissions,
       taskProjects,
-      quota: null,
+      quota,
+      quotaSamples,
       statusMetaByRunId,
       eventTelemetryByRunId,
       budgetsPolicy,
@@ -923,7 +939,7 @@ export function createIndexer({
         sessionsRootConfigured: Boolean(sessionsRoot),
         missionsRootConfigured: Boolean(missionsRoot),
       },
-      quota: null,
+      quota,
       taskProjects,
       efficiency,
     };

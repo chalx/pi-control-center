@@ -417,10 +417,17 @@ export function demo(now = Date.now()): Snapshot {
     },
   ];
   const quota: Snapshot['quota'] = {
+    status: 'demo',
+    source: 'demo',
+    reason: 'demo-synthetic',
+    httpStatus: null,
+    checkedAt: iso(0),
+    retryAt: null,
     sessionUsedPercent: 12.5,
     weeklyUsedPercent: 4.2,
+    sessionResetsAt: new Date(now + 3 * 60 * 60 * 1000).toISOString(),
+    weeklyResetsAt: new Date(now + 2 * 24 * 60 * 60 * 1000).toISOString(),
     purchasedCreditUsd: 5.0,
-    source: 'demo',
   };
   const taskProjects = demoTaskProjects();
 

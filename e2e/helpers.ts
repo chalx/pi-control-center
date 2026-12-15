@@ -46,6 +46,10 @@ export async function startEphemeralServer(
     url: `http://127.0.0.1:${addr.port}`,
     port: addr.port,
     close: async () => {
+      // A page navigation can leave a half-closed SSE socket behind; Node's server.close() then waits
+      // on it (observed as multi-second stalls and, under Chromium, test timeouts with every assertion
+      // already green). Drop connections first; the SSE hub's socket handlers clean up their clients.
+      app.server.closeAllConnections();
       await app.close();
     },
   };

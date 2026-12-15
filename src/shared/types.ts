@@ -253,11 +253,43 @@ export type HistorySummary =
       error: string;
     };
 
+// ---- PCC-005: Ollama Legacy balance (read-only, server-side adapter) ----
+
+export type QuotaStatus = 'ok' | 'stale' | 'unavailable' | 'rate-limited' | 'demo';
+
+export type QuotaSource = 'demo' | 'ollama-com';
+
+/** Static reason codes only: never an HTTP body, header, URL, host or key fragment. */
+export type QuotaReason =
+  | 'ok'
+  | 'demo-synthetic'
+  | 'key-not-set'
+  | 'rate-limited'
+  | 'balance-request-failed'
+  | 'balance-http-error'
+  | 'invalid-content-type'
+  | 'invalid-json'
+  | 'non-legacy-or-invalid-balance';
+
 export interface QuotaInfo {
-  sessionUsedPercent: number;
-  weeklyUsedPercent: number;
-  purchasedCreditUsd: number;
-  source: 'demo' | string;
+  status: QuotaStatus;
+  source: QuotaSource;
+  /** Why `status` is what it is; `'ok'` only while the latest reading is fresh. */
+  reason: QuotaReason;
+  /** HTTP status when the latest attempt failed on a status code (429 included); else null. */
+  httpStatus: number | null;
+  /** ISO-8601 instant of the last good reading; null when no reading ever succeeded. */
+  checkedAt: string | null;
+  /** ISO-8601 instant after which the adapter contacts the endpoint again (HTTP 429 only); else null. */
+  retryAt: string | null;
+  /** `100 - remaining_percent` of the last good reading (percentage points); null when unknown. Never estimated. */
+  sessionUsedPercent: number | null;
+  weeklyUsedPercent: number | null;
+  /** `included.*.resets_at` when present and parseable; null when absent or invalid. */
+  sessionResetsAt: string | null;
+  weeklyResetsAt: string | null;
+  /** `purchased.balance_usd` exactly as reported (available purchased credit); null when absent/invalid. Never derived from tokens. */
+  purchasedCreditUsd: number | null;
 }
 
 export interface Snapshot {
@@ -719,7 +751,9 @@ export type AttributionUncertaintyReason =
   | 'quota-reset-window'
   | 'small-sample-size'
   | 'mixed-or-unreported-model'
-  | 'demo-synthetic-quota';
+  | 'demo-synthetic-quota'
+  /** An observed delta is always account-level, wall-clock-overlap attributed: the interval change can include usage of no indexed run. */
+  | 'account-level-quota-delta';
 
 export interface ModelComparisonRow {
   provider: string;
@@ -999,10 +1033,20 @@ export interface NormalizedBudgetsPolicy {
 }
 
 export interface QuotaDeltaSample {
+  /** Legacy single-run form; prefer `runIds`. */
   runId?: string;
+  /** Every run of one provider/model group that overlapped the reading interval. */
+  runIds?: string[];
   provider?: string;
   model?: string;
+  /** Observed change in used percentage points across the interval; null when a reset was detected. */
   sessionPctDelta: number | null;
   weeklyPctDelta: number | null;
+  /** Used% decreased in either window: a delta across a reset is meaningless and is withheld. */
   resetDetected?: boolean;
+  /** Distinct provider/model groups with at least one run overlapping the interval; > 1 means the delta is shared. */
+  intervalGroups?: number;
+  /** Reading pair that produced this sample (ISO-8601). */
+  fromCheckedAt?: string;
+  toCheckedAt?: string;
 }

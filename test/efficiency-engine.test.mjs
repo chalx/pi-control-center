@@ -109,12 +109,14 @@ function telemetry(over = {}) {
   };
 }
 
-function analyze(runs, { status = {}, events = {}, nowMs = T0 + 5000000, mode = 'local' } = {}) {
+function analyze(runs, { status = {}, events = {}, nowMs = T0 + 5000000, mode = 'local', quota = null, quotaSamples = [] } = {}) {
   const statusMetaByRunId = new Map(Object.entries(status));
   const eventTelemetryByRunId = new Map(Object.entries(events));
   return analyzeEfficiencySnapshot({
     mode,
     runs,
+    quota,
+    quotaSamples,
     statusMetaByRunId,
     eventTelemetryByRunId,
     nowMs,
@@ -443,10 +445,183 @@ test('model comparison groups by provider/model/role and flags attribution uncer
     assert.ok(row.uncertaintyReasons.includes('quota-adapter-unavailable'));
     assert.ok(row.uncertaintyReasons.includes('small-sample-size'));
     assert.equal(row.observedQuotaDelta.available, false);
-    assert.equal(row.observedQuotaDelta.reason, 'quota-adapter-unavailable-pending-pcc-005');
+    assert.equal(row.observedQuotaDelta.reason, 'quota-adapter-unavailable');
   }
   assert.ok(snap.models.some((m) => m.provider === 'zai' && m.model === 'glm-5.4'));
   assert.ok(snap.models.some((m) => m.provider === 'ollama' && m.model === 'minimax-m3'));
+});
+
+test('observed quota deltas are available only with matching non-reset samples; shared intervals and resets flag uncertainty', () => {
+  const a = run({
+    id: 'a',
+    model: 'zai/glm-5.4',
+    durationMs: 9000,
+    tokens: 1200,
+    tokenBreakdown: { input: 600, output: 600, window: 1200, windowPeak: 1200 },
+  });
+  const b = run({
+    id: 'b',
+    model: 'ollama/minimax-m3',
+    durationMs: 18000,
+    tokens: 2400,
+    tokenBreakdown: { input: 1200, output: 1200, window: 2400, windowPeak: 2400 },
+  });
+  const quota = {
+    status: 'ok',
+    source: 'ollama-com',
+    reason: 'ok',
+    httpStatus: null,
+    checkedAt: iso(T0 + 120000),
+    retryAt: null,
+    sessionUsedPercent: 25,
+    weeklyUsedPercent: 21,
+    sessionResetsAt: null,
+    weeklyResetsAt: null,
+    purchasedCreditUsd: null,
+  };
+  const events = {
+    a: telemetry({ observedProvider: 'zai', observedModelId: 'glm-5.4' }),
+    b: telemetry({ observedProvider: 'ollama', observedModelId: 'minimax-m3' }),
+  };
+
+  // No samples yet → both unavailable, no `quota-adapter-unavailable`, reason = no-observed-quota-delta
+  const none = analyze([a, b], { events, quota, quotaSamples: [] });
+  assert.equal(none.models.length, 2);
+  for (const row of none.models) {
+    assert.equal(row.observedQuotaDelta.available, false);
+    assert.equal(row.observedQuotaDelta.sessionPctDelta, null);
+    assert.equal(row.observedQuotaDelta.weeklyPctDelta, null);
+    assert.equal(row.observedQuotaDelta.reason, 'no-observed-quota-delta');
+    assert.ok(!row.uncertaintyReasons.includes('quota-adapter-unavailable'));
+  }
+
+  // Sample matching only 'a' → zai row becomes available; ollama row stays unavailable
+  const matchA = analyze([a, b], {
+    events,
+    quota,
+    quotaSamples: [
+      { runIds: ['a'], sessionPctDelta: 5, weeklyPctDelta: 4, intervalGroups: 1 },
+    ],
+  });
+  const zaiA = matchA.models.find((m) => m.provider === 'zai');
+  const ollamaA = matchA.models.find((m) => m.provider === 'ollama');
+  assert.deepEqual(zaiA.observedQuotaDelta, {
+    sessionPctDelta: 5,
+    weeklyPctDelta: 4,
+    available: true,
+    reason: 'observed-quota-delta',
+  });
+  assert.equal(ollamaA.observedQuotaDelta.available, false);
+  assert.equal(ollamaA.observedQuotaDelta.reason, 'no-observed-quota-delta');
+
+  // Mixed samples for 'a': one shared interval, one reset, one fresh → zai aggregates 5+1 = 6, available,
+  // reasons include overlapping-sessions and quota-reset-window; ollama has no reset window
+  const mixed = analyze([a, b], {
+    events,
+    quota,
+    quotaSamples: [
+      { runIds: ['a'], sessionPctDelta: 5, weeklyPctDelta: 4, intervalGroups: 2 },
+      { runIds: ['a'], sessionPctDelta: null, weeklyPctDelta: null, resetDetected: true, intervalGroups: 1 },
+      { runIds: ['a'], sessionPctDelta: 1, weeklyPctDelta: 1, intervalGroups: 1 },
+    ],
+  });
+  const zaiMixed = mixed.models.find((m) => m.provider === 'zai');
+  const ollamaMixed = mixed.models.find((m) => m.provider === 'ollama');
+  assert.deepEqual(zaiMixed.observedQuotaDelta, {
+    sessionPctDelta: 6,
+    weeklyPctDelta: 5,
+    available: true,
+    reason: 'observed-quota-delta',
+  });
+  assert.ok(zaiMixed.uncertaintyReasons.includes('overlapping-sessions'));
+  assert.ok(zaiMixed.uncertaintyReasons.includes('quota-reset-window'));
+  assert.ok(!ollamaMixed.uncertaintyReasons.includes('quota-reset-window'));
+  assert.equal(ollamaMixed.observedQuotaDelta.available, false);
+
+  // demo with injected samples → never available, reason demo-synthetic-quota-no-per-run-delta
+  const demoSnap = analyze([a, b], {
+    mode: 'demo',
+    events,
+    quota: { ...quota, source: 'demo', reason: 'demo-synthetic', status: 'demo' },
+    quotaSamples: [
+      { runIds: ['a'], sessionPctDelta: 5, weeklyPctDelta: 4, intervalGroups: 1 },
+    ],
+  });
+  for (const row of demoSnap.models) {
+    assert.equal(row.observedQuotaDelta.available, false);
+    assert.equal(row.observedQuotaDelta.sessionPctDelta, null);
+    assert.equal(row.observedQuotaDelta.weeklyPctDelta, null);
+    assert.equal(row.observedQuotaDelta.reason, 'demo-synthetic-quota-no-per-run-delta');
+  }
+});
+
+test('an observed delta is always flagged uncertain: account-level overlap attribution even for a single unshared group', () => {
+  // Review regression (PCC-005): three sequential, non-overlapping runs of one reported model (n >= 3),
+  // adapter ok, one matching non-reset sample with intervalGroups 1. No other uncertainty reason applies,
+  // yet the delta is account-level and must never render as "No known uncertainty".
+  const seq = (id, startMs) =>
+    run({
+      id,
+      model: 'zai/glm-5.4',
+      startedAt: iso(startMs),
+      updatedAt: iso(startMs + 10000),
+      endedAt: iso(startMs + 10000),
+      durationMs: 10000,
+      tokens: 1200,
+      tokenBreakdown: { input: 600, output: 600, window: 1200, windowPeak: 1200 },
+    });
+  const r1 = seq('r1', T0);
+  const r2 = seq('r2', T0 + 20000);
+  const r3 = seq('r3', T0 + 40000);
+  const quota = {
+    status: 'ok',
+    source: 'ollama-com',
+    reason: 'ok',
+    httpStatus: null,
+    checkedAt: iso(T0 + 60000),
+    retryAt: null,
+    sessionUsedPercent: 25,
+    weeklyUsedPercent: 21,
+    sessionResetsAt: null,
+    weeklyResetsAt: null,
+    purchasedCreditUsd: null,
+  };
+  const events = {
+    r1: telemetry({ observedProvider: 'zai', observedModelId: 'glm-5.4' }),
+    r2: telemetry({ observedProvider: 'zai', observedModelId: 'glm-5.4' }),
+    r3: telemetry({ observedProvider: 'zai', observedModelId: 'glm-5.4' }),
+  };
+  const snap = analyze([r1, r2, r3], {
+    events,
+    quota,
+    quotaSamples: [{ runIds: ['r1', 'r2', 'r3'], sessionPctDelta: 2, weeklyPctDelta: 1, intervalGroups: 1 }],
+  });
+  assert.equal(snap.models.length, 1);
+  const row = snap.models[0];
+  assert.equal(row.sampleSize, 3);
+  assert.deepEqual(row.observedQuotaDelta, {
+    sessionPctDelta: 2,
+    weeklyPctDelta: 1,
+    available: true,
+    reason: 'observed-quota-delta',
+  });
+  assert.equal(row.attributionUncertain, true, 'an observed delta is never certain');
+  assert.ok(row.uncertaintyReasons.includes('account-level-quota-delta'));
+  for (const absent of [
+    'overlapping-sessions',
+    'small-sample-size',
+    'mixed-or-unreported-model',
+    'quota-reset-window',
+    'quota-adapter-unavailable',
+    'demo-synthetic-quota',
+  ]) {
+    assert.ok(!row.uncertaintyReasons.includes(absent), `must not include ${absent}`);
+  }
+
+  // The same group without any sample stays unavailable and does not carry the account-level reason.
+  const none = analyze([r1, r2, r3], { events, quota, quotaSamples: [] });
+  assert.equal(none.models[0].observedQuotaDelta.available, false);
+  assert.ok(!none.models[0].uncertaintyReasons.includes('account-level-quota-delta'));
 });
 
 // ---- AC-3: soft budget precedence ----

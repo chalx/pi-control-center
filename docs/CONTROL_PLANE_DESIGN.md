@@ -45,7 +45,7 @@ An unknown or unverified version combination yields `unverified` for every capab
 | Context | `context: "fresh"` / `"fork"`, `forkContextMode: "pruned"` | Launch time; Pi session compaction inside the child | No external RPC forces mid-turn compaction; a pruned fork fails closed on prune error |
 | Event-driven coordination | Native async completion notices, `bg_wait({ nonBlocking: true })`, `contact_supervisor` | Interactive and RPC parent sessions | Plain SDK embedding without a UI context rejects non-blocking subscriptions |
 | Retry | Pi `auto_retry` for transient API errors | Per request | No native outer fix/QA/review cycle cap; the two-cycle advisory is procedural |
-| Provider quota | `.pi/scripts/ollama-balance.mjs` | Pre-launch, per orchestrator | Procedural only; a live server-side adapter is PCC-005 |
+| Provider quota | `.pi/scripts/ollama-balance.mjs`; server-side `src/server/ollama-quota.ts` (PCC-005) | Pre-launch, per orchestrator; dashboard read-only | Procedural for routing; the live adapter is display-only, never enforces |
 
 Explicitly unsupported and never to be claimed: mutating anything through Pi Control Center, mid-run model or thinking switches, killing a child for a hard token threshold, cross-process quota enforcement and automatic fix/review cycle caps.
 
@@ -97,7 +97,7 @@ Every operation below is gated by capability discovery, owner opt-in, confirmati
 ### 3.8 Quota and spend governance hook (PCC-005)
 
 - Today quota is procedural: `ollama-balance.mjs` before every Ollama launch, at or above 80 percent in either window route to the documented Z.AI fallback, `Retry-After` is respected and no retry follows a quota failure inside a task.
-- PCC-005 would add a live server-side balance adapter with cache and rate limits. Until then every quota delta in the efficiency model comparison is published as unavailable with its reason, and attribution is flagged uncertain. Phase 2 may read that adapter but must never purchase credit, change billing or claim a hard dollar cap.
+- PCC-005 adds a live read-only server-side balance adapter with cache and rate limits (no enforcement; routing stays procedural). Every quota delta in the efficiency model comparison is published only when a non-reset sample matched the group, with its reason otherwise, and attribution is always flagged uncertain. Phase 2 may read that adapter but must never purchase credit, change billing or claim a hard dollar cap.
 
 ## 4. Governance
 

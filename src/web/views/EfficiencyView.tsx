@@ -638,8 +638,10 @@ function ModelComparisonSection({ models, mode }: { models: ModelComparisonRow[]
   <div className="card-body" style={{ padding: 0 }}>
     <div className="notice-banner notice-banner-compact" style={{ margin: 'var(--sp-3)' }} data-testid="model-comparison-notes">
       <span>
-        <strong>Attribution is uncertain by default.</strong> Observed quota deltas are unavailable until the
-        PCC-005 adapter ships (demo mode is synthetic). Costs are <span className="mono">{COST_ESTIMATE_LABEL.toLowerCase()}</span>.
+        <strong>Attribution is uncertain by default.</strong> Observed quota deltas come from server-side balance
+        readings sampled while a run of the group was active; every group active in the same interval receives the
+        full interval delta and is flagged as shared. Costs are <span className="mono">{COST_ESTIMATE_LABEL.toLowerCase()}</span>.
+        Nothing is estimated from tokens (demo mode is synthetic).
         Overlapping sessions, quota reset windows, small samples and unreported models are flagged per group.
       </span>
     </div>

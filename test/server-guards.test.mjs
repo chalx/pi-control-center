@@ -130,7 +130,8 @@ test('an empty live root yields an honest empty snapshot', async () => {
       assert.equal(snapshot.mode, 'local');
       assert.equal(snapshot.contractVersion, 2);
       assert.deepEqual(snapshot.runs, []);
-      assert.equal(snapshot.quota, null);
+      assert.equal(snapshot.quota.status, 'unavailable');
+      assert.equal(snapshot.quota.reason, 'key-not-set');
       assert.deepEqual(snapshot.diagnostics, {
         roots: 1,
         scanned: 0,
@@ -140,6 +141,73 @@ test('an empty live root yields an honest empty snapshot', async () => {
       });
       assert.equal((await request(port, { path: '/' })).status, 200);
     });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('PCC-005: the Ollama key is used only in the Authorization header and never reaches any response; no key means no request; demo never requests', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'pcc-quota-'));
+  const KEY = 'FAKE-UNIT-KEY-pcc-005';
+  const good = () => ({
+    ok: true,
+    status: 200,
+    headers: { get: () => 'application/json' },
+    json: async () => ({
+      included: { session: { remaining_percent: 80 }, weekly: { remaining_percent: 80 } },
+    }),
+  });
+  try {
+    // With a key + injected request: exactly one authenticated call, key only in the header.
+    const calls = [];
+    const req = async (url, init) => {
+      calls.push({ url, init });
+      return good();
+    };
+    await withServer({ roots: [root], ollamaApiKey: KEY, quotaRequest: req }, async ({ port }) => {
+      const snap = JSON.parse((await request(port, { path: '/api/snapshot' })).body);
+      assert.equal(snap.quota.status, 'ok');
+      assert.equal(calls.length, 1);
+      assert.equal(calls[0].init.headers.Authorization, 'Bearer ' + KEY);
+      const text = (await request(port, { path: '/api/snapshot' })).body;
+      assert.ok(!text.includes(KEY), 'key never reaches a response body');
+    });
+
+    // No key: no request, honest unavailable snapshot.
+    const noKeyCalls = [];
+    await withServer(
+      {
+        roots: [root],
+        quotaRequest: async () => {
+          noKeyCalls.push(1);
+          return good();
+        },
+      },
+      async ({ port }) => {
+        const snap = JSON.parse((await request(port, { path: '/api/snapshot' })).body);
+        assert.equal(snap.quota.status, 'unavailable');
+        assert.equal(snap.quota.reason, 'key-not-set');
+        assert.equal(noKeyCalls.length, 0);
+      },
+    );
+
+    // Demo never constructs the adapter, so the request is never made.
+    const demoCalls = [];
+    await withServer(
+      {
+        demoMode: true,
+        ollamaApiKey: KEY,
+        quotaRequest: async () => {
+          demoCalls.push(1);
+          return good();
+        },
+      },
+      async ({ port }) => {
+        const snap = JSON.parse((await request(port, { path: '/api/snapshot' })).body);
+        assert.equal(snap.quota.status, 'demo');
+        assert.equal(demoCalls.length, 0);
+      },
+    );
   } finally {
     await rm(root, { recursive: true, force: true });
   }
