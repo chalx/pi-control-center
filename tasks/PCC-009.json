@@ -1,0 +1,42 @@
+{
+  "id": "PCC-009",
+  "title": "Live-mode CLI test inherits OLLAMA_API_KEY and calls the balance endpoint during npm test",
+  "priority": "P1",
+  "status": "backlog",
+  "dependsOn": [
+    "PCC-005"
+  ],
+  "agents": [
+    "pcc-backend",
+    "pcc-qa"
+  ],
+  "scope": "P1 — Test hygiene and network privacy. Depends on PCC-005.",
+  "nonGoals": "No change to the balance adapter, the card or quota sampling; no change to how the real CLI reads OLLAMA_API_KEY; no new endpoints; no key handling code outside tests.",
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "description": "test/history.test.mjs spawns the live-mode CLI with an environment that never contains OLLAMA_API_KEY (explicit allowlist or deletion) and asserts the snapshot reports quota unavailable/key-not-set, so npm test makes no request to the balance endpoint when the developer shell holds the key.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-2",
+      "description": "Add a shared test helper that strips OLLAMA_API_KEY from a spawned process environment, use it for every CLI or server spawn under test/ and e2e/, and add a unit test asserting the helper strips the key while preserving PATH and HOME.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-3",
+      "description": "Independent QA: with OLLAMA_API_KEY set to a sentinel value in the shell, npm test on Node 22 and Node 24 exits 0 and the sentinel appears nowhere in test output or in any spawned snapshot; confirm zero balance requests through the helper assertion.",
+      "result": "pending",
+      "evidence": ""
+    }
+  ],
+  "review": {
+    "result": "pending",
+    "evidence": ""
+  },
+  "notes": [
+    "Found during PCC-006 independent review (2026-12-15): test/history.test.mjs spawns the built CLI in live mode with env {...process.env, HOME}, so a developer shell that holds OLLAMA_API_KEY makes every npm test run perform a real GET to the balance endpoint and count against the account's rate limit. Pre-existing since PCC-005; out of PCC-006 scope. The demo-mode spawn in the same file is unaffected because --demo never reads the key."
+  ]
+}
