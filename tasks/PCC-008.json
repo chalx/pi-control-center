@@ -1,0 +1,48 @@
+{
+  "id": "PCC-008",
+  "title": "Collector default root discovery survives crowded temp directories",
+  "priority": "P1",
+  "status": "backlog",
+  "dependsOn": [
+    "PCC-001"
+  ],
+  "agents": [
+    "pcc-observability",
+    "pcc-qa"
+  ],
+  "scope": "P1 — Collector discovery robustness. Depends on PCC-001.",
+  "nonGoals": "No change to read-only product semantics, no scanning outside the documented tmpdir `pi-subagents-*` pattern, no new roots or auto-detection heuristics.",
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "description": "Apply the directory-listing cap only after the pi-subagents-* pattern filter (or filter first, then cap) in discoverRoots/dirs; add a regression test with more than 3000 synthetic sibling directories where the match sorts after the cap.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-2",
+      "description": "Expose an honest diagnostic when a directory listing was truncated by the cap (snapshot diagnostics + Settings view), so zero discovered roots is explainable.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-3",
+      "description": "Document the behaviour and the --root workaround in README; verify on this installation that default discovery finds the run root without --root.",
+      "result": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "AC-4",
+      "description": "Independent QA: unit, quota and Playwright suites green on Node 22 and Node 24; real-artifact scan discovers at least one root by default.",
+      "result": "pending",
+      "evidence": ""
+    }
+  ],
+  "review": {
+    "result": "pending",
+    "evidence": ""
+  },
+  "notes": [
+    "Found during PCC-005 integration (2026-12-15): default discovery reported roots: 0 while 179 run directories existed under the only pi-subagents-* directory; dirs() in src/server/collector.ts sorts and slices to 3000 entries before the pattern filter is applied, and the OS temp directory held 3947 directories with the target at sorted index 3702. The long-running demo instance is unaffected (demo never scans); live instances silently show zero runs until --root is passed."
+  ]
+}
