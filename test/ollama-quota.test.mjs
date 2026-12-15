@@ -53,10 +53,18 @@ const errorResponse = (status, retryAfter = null) => ({
   headers: { get: (n) => (n.toLowerCase() === 'retry-after' ? retryAfter : null) },
   json: async () => ({ error: KEY }),
 });
+// AbortSignal.timeout() is driven by an unref'ed timer. A mock that settles only on the abort event lets
+// the event loop drain on Node 22, where node:test then cancels this test and every test after it
+// (observed as 9 cancelled tests; Node 24's runner keeps the process alive). Hold a ref'ed timer until
+// the abort arrives so the suite behaves the same on both Node lines. PCC-006.
 const neverResolves = (_url, init) =>
-  new Promise((_, reject) =>
-    init.signal.addEventListener('abort', () => reject(new Error(`aborted ${KEY}`))),
-  );
+  new Promise((_, reject) => {
+    const keepAlive = setTimeout(() => {}, 10_000);
+    init.signal.addEventListener('abort', () => {
+      clearTimeout(keepAlive);
+      reject(new Error(`aborted ${KEY}`));
+    });
+  });
 
 function harness(responses, { ttlMs = 60_000, timeoutMs = 8_000, key = KEY } = {}) {
   let clock = T0;

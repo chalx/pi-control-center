@@ -6,13 +6,15 @@ Local, read-only observability for Pi + pi-subagents. TypeScript, React/Vite, Fa
 
 ```sh
 npm ci
-npm run build
+npm start         # builds first when dist/ is missing, then serves actual local artifact discovery
+npm run demo      # same, with explicit simulated contractVersion 2 fixtures only
+npm run build     # explicit rebuild after source edits
 npm test          # builds and runs unit + quota suites
 npm run test:e2e  # Playwright browser E2E suite on ephemeral localhost ports
-npm run demo      # explicit simulated contractVersion 2 fixtures
-# or, in a separate terminal:
-npm start         # actual local artifact discovery
+npm start -- --help      # or: --version, --port 3462, --root /absolute/path, ... (flags below)
 ```
+
+`npm start` and `npm run demo` are single commands: their `prestart` / `predemo` hook builds only when `dist/` is missing, so they do not pick up source edits. Run `npm run build` explicitly after editing (`npm test` always rebuilds). `--help` (`-h`) and `--version` (`-v`) exit 0 before history, artifacts or a listener are opened; an invalid flag exits 1 with a one-line message.
 
 Open http://127.0.0.1:3461. Flags:
 
@@ -29,6 +31,25 @@ Open http://127.0.0.1:3461. Flags:
 - `OLLAMA_API_KEY` (environment of the server process) enables the read-only Ollama Legacy balance card server-side. The key is sent only to `https://ollama.com/api/balance` (8 s timeout, `redirect: "error"`), cached for 60 s with single-flight, and HTTP 429 `Retry-After` is honored; it never reaches the browser, logs or API. Without it the card reports `unavailable · key-not-set` and makes no network call. Ignored in `--demo`.
 
 No credentials required; `OLLAMA_API_KEY` is optional and only enables the read-only balance card.
+
+## Supported versions, install and updates
+
+- Validated: Node 22 and Node 24 on macOS and Linux (unit, quota, CLI startup and Playwright suites on both Node lines). Windows is unvalidated. `package.json` declares `engines.node >=22` and `os: [darwin, linux]`.
+- Safe defaults: loopback-only listener on port 3461; summaries and session scanning off; `--demo` never reads artifacts, history or `OLLAMA_API_KEY`; history retention 30 days / 20 000 records under `--data-dir`; no task or process control.
+- Local tarball install (the package stays `private: true`; publication is owner-controlled):
+
+```sh
+npm pack --ignore-scripts
+npm install --prefix /path/to/install ./pi-control-center-<version>.tgz
+/path/to/install/node_modules/.bin/pi-control-center --demo --port 3462
+```
+
+  The tarball ships exactly `dist/`, `src/`, `docs/`, `scripts/`, `README.md`, `package.json` and `LICENSE`; `test/pack.test.mjs` enforces that allowlist and that no task, agent-configuration, test or local-only file is packed.
+- Updates are manual: no auto-update, telemetry or update checker (the only outbound request is the optional balance call above). Update with `git pull && npm ci && npm run build`, or rebuild and reinstall the tarball; `--version` prints the running version.
+
+## Licensing
+
+Apache-2.0; see `LICENSE`. Distributed builds carry third-party code: the declared runtime dependency `fastify` (MIT, installed from npm, not bundled) and, inside the `dist/web` bundle, `react`, `react-dom`, `@xyflow/react`, `@xyflow/system`, `zustand`, `classcat`, `scheduler` (MIT), `d3-drag`, `d3-selection`, `d3-zoom`, `d3-interpolate` (ISC) and `elkjs` (EPL-2.0 OR GPL-3.0-or-later). No third-party notice file is shipped yet; before any external distribution, generate the list from the bundle and ship a `THIRD_PARTY_NOTICES` (EPL-2.0 text and source pointer for `elkjs`, the MIT and ISC notices). Dev-only tooling (`vite`, `@vitejs/plugin-react` MIT; `typescript`, `@playwright/test` Apache-2.0) is not shipped. The privacy, local-only access, path handling, redaction, retention and update review is in [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Included
 - Production React/TypeScript + Vite dashboard (`Overview`, `Dependencies`, `Project DAG`, `Sessions`, `Usage`, `Efficiency`, `Settings`) with responsive desktop/tablet/mobile layout, persistent dark/light themes, keyboard navigation (`1`–`7`), and loading/empty/stale/error states.
@@ -48,4 +69,4 @@ The artifact contract of the installed pi-subagents 0.90.0 (`lifecycleArtifactVe
 - https://github.com/nicobailon/pi-subagents/blob/main/docs/configuration.md
 
 ## Next
-See [roadmap](docs/ROADMAP.md). Development uses [local task files](tasks/README.md), not GitHub Issues or Projects. Start Pi in the repo root and run /pcc-next; see [agent configuration](docs/PI.md).
+See [roadmap](docs/ROADMAP.md). Development uses [local task files](tasks/README.md), not GitHub Issues or Projects. Start Pi in the repo root and run /pcc-next; see [agent configuration](docs/PI.md). The privacy, local-only access and retention review is [docs/PRIVACY.md](docs/PRIVACY.md).
