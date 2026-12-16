@@ -16,6 +16,8 @@ npm start -- --help      # or: --version, --port 3462, --root /absolute/path, ..
 
 `npm start` and `npm run demo` are single commands: their `prestart` / `predemo` hook builds only when `dist/` is missing, so they do not pick up source edits. Run `npm run build` explicitly after editing (`npm test` always rebuilds). `--help` (`-h`) and `--version` (`-v`) exit 0 before history, artifacts or a listener are opened; an invalid flag exits 1 with a one-line message.
 
+For UI work, `npm run dev` starts the Vite dev server on http://127.0.0.1:5173; it proxies only the three API routes (`/api/snapshot`, `/api/history`, `/api/events`) to a backend that must already be running under `npm start`. The source module `src/web/api/client.ts` is served by Vite and is not proxied.
+
 Open http://127.0.0.1:3461. Flags:
 
 - `--root /absolute/path/to/async-subagent-runs` (repeatable) indexes the given async-run roots. By default the collector discovers `pi-subagents-*/async-subagent-runs` directly below Node's OS temporary directory; the name filter is applied before the 3000-entry listing cap, so a crowded temp directory cannot hide the run root. Settings → Collector & Transport shows `Root Discovery` (`Discovered`, `None found`, `Explicit roots`, `Temp directory unreadable`, or `Not applicable` in demo) and `Listings Truncated`; both explain a zero without exposing any path. If no runs appear, inspect the `details.asyncDir` returned by Pi for a known async run and pass its parent directory using `--root`.
