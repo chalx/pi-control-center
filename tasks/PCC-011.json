@@ -1,0 +1,48 @@
+{
+  "id": "PCC-011",
+  "title": "Dev server proxies the source module /api/client.ts to the backend, so npm run dev cannot boot the dashboard",
+  "priority": "P1",
+  "status": "done",
+  "dependsOn": ["PCC-003"],
+  "agents": ["pcc-frontend", "pcc-reviewer"],
+  "scope": "P1 — Developer workflow. vite.config.ts sets the Vite root to src/web and proxied the '/api' prefix to the backend on 127.0.0.1:3461. The source module src/web/api/client.ts is served at /api/client.ts, which matched that prefix and was forwarded to the backend; the backend answered 404 for it, or the proxy failed with ECONNREFUSED when no backend was running, so the dashboard could not boot under `npm run dev`. This task narrows the dev proxy to the three real API routes.",
+  "nonGoals": "No change to the production server, its routes, security guards or the built bundle; vite.config.ts is dev and build tooling only and is not shipped in the package tarball. No change to client code or module layout. No convenience that starts the backend from the dev server.",
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "description": "Through the Vite dev server, GET /api/client.ts returns the transformed JavaScript module (200, text/javascript) instead of a proxied backend response.",
+      "result": "pass",
+      "evidence": "vite.config.ts: the proxy key is now the regular expression '^/api/(snapshot|events|history)(\\?.*)?$' (the optional query-string group exists because Vite tests the key against the full request URL). curl against the dev server on its loopback port with a backend running: before the fix GET /api/client.ts returned 404 text/plain with the body 'Not found' (the backend's answer); after the fix it returns 200 text/javascript whose body starts with the Vite transformed React import. A run without any backend showed the routing directly: /api/client.ts still answered 200 text/javascript while the three API routes failed with proxy errors (500)."
+    },
+    {
+      "id": "AC-2",
+      "description": "The three API routes are still proxied to the backend: /api/snapshot and /api/history answer 200 application/json and /api/events answers 200 text/event-stream.",
+      "result": "pass",
+      "evidence": "curl through the dev server with a demo backend on the proxy target, final configuration: /api/snapshot 200 application/json; /api/history 200 application/json; /api/events 200 text/event-stream (read with a 2s limit); /api/snapshot with a query string was proxied as well and answered by the backend's exact-path guard with 404 text/plain (it would have received the dev server's 200 text/html fallback had it not been proxied). /api/nope is no longer proxied and receives the dev server's HTML fallback."
+    },
+    {
+      "id": "AC-3",
+      "description": "The dashboard boots under npm run dev against a running backend: in a real browser the Overview lists runs, the transport pill reports live, the Project DAG renders its nodes and edges, and no view has horizontal overflow.",
+      "result": "pass",
+      "evidence": "BrowserOS neo browser on the dev server URL with a demo backend behind the proxy, final configuration: the dashboard boots, the Overview lists the 6 demo runs, the execution graph renders 5 nodes and 5 edges, the transport pill reports live, the Project DAG renders 5 nodes and 4 edges in state project-dag-acyclic, computed font sizes are 16px on the root and 15px on the body, document horizontal overflow is 0 on Overview, Dependencies, Project DAG and Efficiency, and no resource failed to load. An earlier run against a live-mode backend listed 150 runs and rendered the Project DAG with 10 nodes and 11 edges. All seven views were then measured on the final configuration in the same real browser, at its natural width (2320px) and at an emulated 1440x900: document horizontal overflow 0 and app-shell horizontal overflow 0 on Overview, Dependencies, Project DAG, Sessions, Usage, Efficiency and Settings, transport pill live, no failed resource."
+    },
+    {
+      "id": "AC-4",
+      "description": "Checks are green and the production bundle is unchanged: vite build exits 0 with the same asset names as dist/web, typecheck exits 0, the pack test confirms vite.config.ts stays out of the tarball, and the unit, quota and Playwright suites pass on both supported Node lines.",
+      "result": "pass",
+      "evidence": "`npx vite build` to a temporary outDir: exit 0, asset names identical to the existing dist/web (same content hashes), dist/ untouched so a backend that was running kept serving. `npm run typecheck` exit 0. `node --test test/pack.test.mjs` exit 0, 2 pass / 0 fail. On the final tree, Node 24.18.0: `npm test` exit 0 (unit 275 pass / 0 fail, quota 4 pass / 0 fail) and `npx playwright test` exit 0, 27 passed; Node 22.13.0 via nvm: `npm test` exit 0 (same counts) and `npx playwright test` exit 0, 27 passed. The built asset names were identical after every build. No Linux container leg was run: the change is a dev-server proxy rule with no server, CLI or dependency change."
+    }
+  ],
+  "review": {
+    "result": "pass",
+    "evidence": "Independent read-only review by pcc-reviewer (zai/glm-5.4, max). Round 1: AC-1, AC-2 and AC-4 PASS; AC-3 FAIL as recorded because only four of the seven views had been measured; no code blocker (the diagnosis and the regular expression were traced against the installed Vite source and the backend's exact-path guard). Round 2 on the delta only, after all seven views were measured on the final configuration: AC-3 PASS, overall PASS, nothing blocking. Non-blocking notes carried forward: unknown /api paths in dev now receive the dev server's HTML fallback instead of the backend's 404; the proxy target is fixed to the default backend port; vite.config.ts is outside both tsconfig includes, so `npm run typecheck` does not cover it (validity shown by the build and the dev server); no automated dev-server test (follow-up)."
+  },
+  "notes": [
+    "Origin: while a report was being checked that the graphs did not appear, the owner pasted a Vite proxy error (`connect ECONNREFUSED 127.0.0.1:3461` for /api/client.ts). The system log showed that the backend process had been terminated externally a few seconds earlier and that `npm run dev` was started right after, so that particular error only meant no backend was running. The probe then exposed the pre-existing proxy collision, which breaks dev mode even with a backend running; it dates from the dashboard task that introduced the proxy.",
+    "The Playwright suite exercises the production build served by the backend, not the Vite dev server; it was still run on both Node lines to prove the production path is unaffected, and the production bundle was verified unchanged. The dev-server behaviour itself is covered by the curl and real-browser checks in AC-1 to AC-3, not by automated tests: no test starts the Vite dev server, and adding one was left out of scope. A regression test for this task would need a fixture that boots the dev server and asserts that /api/client.ts answers as JavaScript.",
+    "`npm run dev` needs the backend (`npm start`) on 127.0.0.1:3461 as a second process; without it the dev server reports `ECONNREFUSED` for the three API routes. This task does not change that, and the README now says so.",
+    "The fix and its checks were done while PCC-010 was the active task, so this task is recorded as ready with its acceptance evidence already collected. It still needs the independent pcc-reviewer pass before done, and a local commit only after review.",
+    "An earlier real-browser run used a live-mode backend and was taken immediately before the optional query-string group was added to the proxy key. The run recorded in AC-3 was repeated on the final configuration against a demo backend, so every result above describes the final code. The demo backend and the dev server used for these checks ran only for the duration of the probe on the ports the owner uses and were stopped afterwards. Horizontal overflow was read as scrollWidth minus clientWidth of the document and of the app shell, because the shell clips horizontal overflow.",
+    "Non-blocking review notes carried forward, not applied: unknown /api paths in dev get the dev server's HTML fallback, so a future API route added without updating the proxy key fails in dev as a JSON parse error while working in production; the proxy target is fixed to the default backend port; vite.config.ts is outside both tsconfig includes; no automated test boots the dev server (a Node test through Vite's createServer JS API with a port 0 override was suggested)."
+  ]
+}

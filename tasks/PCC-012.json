@@ -1,0 +1,45 @@
+{
+  "id": "PCC-012",
+  "title": "Regression tests and robustness follow-ups from the PCC-010 and PCC-011 reviews",
+  "priority": "P2",
+  "status": "backlog",
+  "dependsOn": ["PCC-010", "PCC-011"],
+  "agents": ["pcc-qa", "pcc-frontend", "pcc-reviewer"],
+  "scope": "P2 — Test hardening with no product behaviour change. The independent reviews that closed PCC-010 and PCC-011 approved the code and named what protects it only indirectly. This task adds the missing guards: (1) an assertion that the root keeps the browser default font size and the body computes the nominal token size, or a static check that no rem font-size is declared on html or :root; (2) container-level fit checks for the Overview panes and the dense tables at 1440, 768 and 390, because the app shell clips horizontal overflow and the document-level assertNoHorizontalOverflow guard cannot fail inside it; (3) an assertion that a rendered DAG node card has the width and height of the layout constants in src/shared/layout.ts, which today is kept in sync with app.css by comments only; (4) a Node test that boots the Vite dev server through its createServer JS API on a free port and asserts that /api/client.ts is served as JavaScript while /api/snapshot is routed to the proxy; (5) a decision on the Linux E2E leg for the thin 1440 fit margin of the efficiency run table (Inter is not bundled, so other fallback fonts are wider): run the E2E suite on Linux before any push, or relax that guard to accept inner scroll.",
+  "nonGoals": "No change to the type scale, the dev proxy rule or any layout value. No new dependency. Optional cleanups (tokenizing the literals that sit outside the token block, replacing the structural topbar selector with a class) only if the owner asks for them.",
+  "acceptance": [
+    {
+      "id": "AC-1",
+      "description": "An automated check fails if a rem font-size is declared on the root element again: it asserts the computed root font size equals the browser default and the computed body font size equals the nominal --text-sm value, or it statically inspects the stylesheet for the same invariant.",
+      "result": "pending"
+    },
+    {
+      "id": "AC-2",
+      "description": "Automated fit checks at 1440, 768 and 390 verify that the Overview panes and the dense tables fit their container without horizontal clipping, and fail when content overflows inside the app shell, which the document-level guard cannot detect.",
+      "result": "pending"
+    },
+    {
+      "id": "AC-3",
+      "description": "An automated check fails when the rendered width or height of a DAG node card or a task node card differs from NODE_WIDTH, NODE_HEIGHT, PROJECT_NODE_WIDTH or PROJECT_NODE_HEIGHT.",
+      "result": "pending"
+    },
+    {
+      "id": "AC-4",
+      "description": "A Node test boots the dev server on a free port and asserts that the source module under /api is served as JavaScript while the API routes are routed to the proxy, so a proxy key that captures the module fails the test.",
+      "result": "pending"
+    },
+    {
+      "id": "AC-5",
+      "description": "The Linux E2E question for the 1440 fit margin is settled with evidence: either the E2E suite passes on a Linux Node 22 and Node 24 image, or the 1440 table guard is changed to accept inner scroll and the reason is recorded.",
+      "result": "pending"
+    }
+  ],
+  "review": {
+    "result": "pending",
+    "evidence": ""
+  },
+  "notes": [
+    "Origin: follow-ups named by the independent reviews of PCC-010 and PCC-011 and recorded in their task files. The reviews judged none of them a gate for those tasks: the changes are presentational CSS with two layout constants and a dev-server-only proxy rule, the owners saw the result, and the live audit carried the layout evidence.",
+    "Not started. Pick up with /pcc-next when wanted; it is independent of any feature work."
+  ]
+}
