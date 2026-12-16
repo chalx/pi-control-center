@@ -138,6 +138,8 @@ test('an empty live root yields an honest empty snapshot', async () => {
         unreadable: 0,
         statusless: 0,
         limited: false,
+        discovery: 'configured',
+        truncatedListings: 0,
       });
       assert.equal((await request(port, { path: '/' })).status, 200);
     });

@@ -17,7 +17,7 @@ const assertNoPrivate=value=>{const text=JSON.stringify(value);for(const marker 
 
 test('verified v3 fixtures normalize to the documented contract without inventing fields',async()=>{
  const s=await scan({roots:[fixtures],now:T0+60000});
- assert.deepEqual(s.diagnostics,{roots:1,scanned:5,unreadable:0,statusless:1,limited:false});
+ assert.deepEqual(s.diagnostics,{roots:1,scanned:5,unreadable:0,statusless:1,limited:false,discovery:'configured',truncatedListings:0});
  assert.deepEqual(s.runs.map(r=>r.id),['fx-complete','fx-failed','fx-running','fx-stopped']);
  const c=byId(s.runs,'fx-complete');
  assert.equal(c.agent,'data');assert.equal(c.model,'zai/glm-5.4');assert.equal(c.thinking,'high');assert.equal(c.state,'completed');

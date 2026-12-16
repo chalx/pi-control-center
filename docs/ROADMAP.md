@@ -9,4 +9,6 @@
 
 - PCC-007 — Agent execution efficiency: verified interval-merged timing/bottleneck attribution, honest TTFT/stream-start/throughput, workflow-aggregate deduplication, configured vs observed model/thinking comparison with attribution-uncertainty flags, configurable read-only soft budgets (`--budgets`), active-long-running vs confirmed-stall, hashed repeat-tool, polling and >2 fix/review cycle detectors, capability-grounded recommendations, `Efficiency` dashboard view + Run Inspector sub-tab + Project DAG task efficiency rollups, and the separately approvable [control-plane design](CONTROL_PLANE_DESIGN.md) (zero mutating actions implemented in read-only v1); see docs/ARTIFACTS.md and the evidence in tasks/PCC-007.json.
 
+- PCC-008 — Default run-root discovery applies the `pi-subagents-*` name filter before the 3000-entry listing cap, so a crowded OS temp directory no longer hides the run root; `diagnostics` gains the path-free `discovery` state (`configured` | `roots-found` | `no-roots` | `temp-unreadable` | `demo`) and the `truncatedListings` count, shown read-only in Settings (`Root Discovery`, `Listings Truncated`); regression test with more than 3000 synthetic siblings; see docs/ARTIFACTS.md and the evidence in tasks/PCC-008.json.
+
 Authoritative backlog: tasks/PCC-*.json. Historical GitHub issues are not used for scheduling or status.

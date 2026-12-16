@@ -21,7 +21,7 @@ What Pi Control Center reads from local pi-subagents artifacts, parent Pi sessio
   process-terminal*.json, run-fanout-budget.json, runner.*.log, control/   not read
 ```
 
-- Roots are directories named `pi-subagents-*` directly under the OS temporary directory, each with an `async-subagent-runs` child. One root was found on the verification machine and matched the path reported by `subagent({ action: "doctor" })`.
+- Roots are directories named `pi-subagents-*` directly under the OS temporary directory, each with an `async-subagent-runs` child. One root was found on the verification machine and matched the path reported by `subagent({ action: "doctor" })`. The temp-directory listing is filtered by the `pi-subagents-*` name before the 3000-entry cap is applied, so unrelated entries cannot hide a root (PCC-008).
 - A run directory is recognised by its `status.json`. Directories without one are skipped and counted in `diagnostics.statusless`. They held `control/`, `result-*`, a `workflow-result.json`, or cache-style entries; their origin is not inferred.
 - A `status.json` that is not a regular file (a symbolic link, a FIFO, a directory) is never opened and is counted in `diagnostics.unreadable`, as are oversized files and unparsable or invalid content.
 
@@ -78,7 +78,7 @@ In contractVersion 2 a run additionally exposes the top-level `processTerminal` 
 
 ## Diagnostics
 
-`diagnostics` reports `roots`, `scanned` (directories looked at), `unreadable` (a `status.json` exists but cannot be used), `statusless` (no `status.json`) and `limited` (a scan bound was reached: more than 5000 directories or 250 runs kept).
+`diagnostics` reports `roots`, `scanned` (directories looked at), `unreadable` (a `status.json` exists but cannot be used), `statusless` (no `status.json`) and `limited` (a scan bound was reached: more than 5000 directories or 250 runs kept). PCC-008 adds two path-free fields: `discovery` (`configured`: roots were passed with `--root` and the temp directory was not listed; `roots-found`: default discovery found at least one `pi-subagents-*` directory directly below the OS temp directory; `no-roots`: the temp directory was listed completely and held none; `temp-unreadable`: the temp directory is missing, is not a directory or cannot be listed, and the error is never exposed; `demo`: demo mode never lists a directory) and `truncatedListings` (how many directory listings in this update were cut by the 3000-entry cap: one for the temp-level listing when more than 3000 `pi-subagents-*` directories exist, plus one per run root holding more than 3000 run directories; entries beyond the cap, in name order, are not examined).
 
 ## Unknowns and limits
 
@@ -93,7 +93,7 @@ In contractVersion 2 a run additionally exposes the top-level `processTerminal` 
 
 ## contractVersion 2 (PCC-002)
 
-`/api/snapshot` is produced by the incremental indexer and carries `contractVersion: 2`. The change is additive: every v0.1 field of `runs[]` and `diagnostics` keeps its name and meaning, and `sessions`, `missions`, `goals` and `index` are added. The server adds a `history` summary when history is enabled (`{enabled, recordCount, runCount, missingRunCount, retained}` or `{enabled: false, error}`); the indexer itself omits that key. Verified for the same versions by a second structure-only inspection (112 run directories, 68 `status.json`, 66 run-directory `mission.json` pointers, 14 mission records for this project, 3 parent session files) and by observing live updates. The live snapshot is read-only; the only file the server writes is its own history (below).
+`/api/snapshot` is produced by the incremental indexer and carries `contractVersion: 2`. The change is additive: every v0.1 field of `runs[]` and `diagnostics` keeps its name and meaning, and `sessions`, `missions`, `goals` and `index` are added. The server adds a `history` summary when history is enabled (`{enabled, recordCount, runCount, missingRunCount, retained}` or `{enabled: false, error}`); the indexer itself omits that key. Verified for the same versions by a second structure-only inspection (112 run directories, 68 `status.json`, 66 run-directory `mission.json` pointers, 14 mission records for this project, 3 parent session files) and by observing live updates. The live snapshot is read-only; the only file the server writes is its own history (below). PCC-008 adds `discovery` and `truncatedListings` to `diagnostics` under the same additive rule; `IndexerOptions.tempDir` / `ServerOptions.tempDir` exist for tests and embedding callers only and have no CLI flag or environment variable.
 
 ### Correlation: explicit identifiers only
 

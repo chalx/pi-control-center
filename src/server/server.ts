@@ -132,6 +132,8 @@ export function parseArgs(args: string[]): CliOptions {
 export interface ServerOptions {
   demoMode?: boolean;
   roots?: string[];
+  /** PCC-008 test/embedding seam: the directory default discovery lists instead of the OS temp directory. No CLI flag. */
+  tempDir?: string | null;
   collector?: (opts: { roots?: string[] }) => Promise<Snapshot> | Snapshot;
   history?: HistoryStore | null;
   sessionsRoot?: string | null;
@@ -184,6 +186,7 @@ function setSecurityHeaders(reply: FastifyReply): void {
 export function createApp({
   demoMode = false,
   roots,
+  tempDir = null,
   collector,
   history = null,
   sessionsRoot = null,
@@ -229,6 +232,7 @@ export function createApp({
     : async (): Promise<Snapshot> => {
         indexer ??= createIndexer({
           roots,
+          tempDir,
           sessionsRoot,
           missionsRoot,
           summaries,

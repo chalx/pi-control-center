@@ -55,7 +55,7 @@ test('update() is idempotent and replays: no change means no read and an identic
   const replay=await createIndexer({roots:[root],now:()=>T0+60000,sessionsRoot:null,missionsRoot:null}).update();
   assert.deepEqual({...replay,index:null},{...second,index:null});
   assert.deepEqual(replay.index.limits,{...LIMITS});
-  assert.deepEqual(Object.keys(second.diagnostics),['roots','scanned','unreadable','statusless','limited']);
+  assert.deepEqual(Object.keys(second.diagnostics),['roots','scanned','unreadable','statusless','limited','discovery','truncatedListings']);
   assert.deepEqual([second.runs.map(r=>r.id),second.runs.map(r=>r.events.length)],[['fx-a','fx-b'],[2,1]]);
   assert.deepEqual([second.runs[0].events[1].tool,second.runs[0].eventCounts,second.runs[0].eventsTruncated],['read',{'subagent.run.started':1,tool_execution_start:1},false]);
   assertNoPrivate(second);
@@ -457,5 +457,38 @@ test('PCC-005: quota reader feeds the snapshot and two readings produce an obser
   assert.equal(fourth.quota,null);
   assert.equal(fourth.efficiency.models[0].observedQuotaDelta.available,false);
   assert.equal(fourth.efficiency.models[0].observedQuotaDelta.reason,'quota-adapter-unavailable');
+ }finally{await rm(base,{recursive:true,force:true});}
+});
+
+test('PCC-008: snapshot diagnostics carry the discovery state and truncated-listing count: path-free and stable across quiet updates',async()=>{
+ const base=await tmp();
+ try{
+  const root=join(base,'temp-found','pi-subagents-fx','async-subagent-runs');
+  await writeRun(root,'fx-a',{events:[event('subagent.run.started')]});
+  const empty=join(base,'temp-empty');await mkdir(empty);
+  const absent=join(base,'temp-absent');
+  const opts={now:()=>T0+60000,sessionsRoot:null,missionsRoot:null};
+  const explicit=await createIndexer({...opts,roots:[root]}).update();
+  assert.deepEqual(explicit.diagnostics,{roots:1,scanned:1,unreadable:0,statusless:0,limited:false,discovery:'configured',truncatedListings:0});
+  const found=await createIndexer({...opts,tempDir:join(base,'temp-found')}).update();
+  assert.deepEqual(found.diagnostics,{roots:1,scanned:1,unreadable:0,statusless:0,limited:false,discovery:'roots-found',truncatedListings:0});
+  assert.deepEqual(found.runs.map(r=>r.id),['fx-a']);
+  const none=await createIndexer({...opts,tempDir:empty}).update();
+  assert.deepEqual([none.diagnostics,none.runs],[{roots:0,scanned:0,unreadable:0,statusless:0,limited:false,discovery:'no-roots',truncatedListings:0},[]]);
+  const unreadable=await createIndexer({...opts,tempDir:absent}).update();
+  assert.deepEqual(unreadable.diagnostics,{roots:0,scanned:0,unreadable:0,statusless:0,limited:false,discovery:'temp-unreadable',truncatedListings:0});
+  // Quiet updates keep the diagnostics identical, so the SSE digest does not change.
+  const ix=createIndexer({...opts,tempDir:join(base,'temp-found')});
+  const first=await ix.update(),second=await ix.update();
+  assert.deepEqual(first.diagnostics,second.diagnostics);
+  // Demo never scans: its literal says so.
+  const {demo}=await import('../dist/server/demo.js');
+  const d=demo(T0).diagnostics;
+  assert.deepEqual([d.discovery,d.truncatedListings,d.roots],['demo',0,0]);
+  for(const snapshot of [explicit,found,none,unreadable]){
+   const text=JSON.stringify(snapshot.diagnostics);
+   for(const marker of [base,tmpdir(),'pi-subagents','temp-found','temp-absent'])assert.ok(!text.includes(marker),'diagnostics carry no path or directory name');
+  }
+  assertNoPrivate(found);
  }finally{await rm(base,{recursive:true,force:true});}
 });

@@ -2,8 +2,10 @@ import { readdir, lstat, open } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { join, basename } from 'node:path';
 import { tmpdir } from 'node:os';
+import { DIR_LISTING_CAP } from '../shared/constants.js';
 import type {
   Diagnostics,
+  DiscoveryState,
   EventMeta,
   GraphEdge,
   GraphNode,
@@ -98,27 +100,60 @@ export async function readBounded(
   }
 }
 
-export async function dirs(root: string): Promise<string[]> {
+const ROOT_NAME = /^pi-subagents-[\w.-]+$/;
+
+export interface DirListing {
+  /** Real directory names directly below the root, matching `match` (all when omitted), sorted, cut to `cap`. */
+  names: string[];
+  /** The directory held more matching entries than `cap`; the rest were never examined. */
+  truncated: boolean;
+}
+
+/**
+ * Lists the real directories directly below `root` (symbolic links are never followed). The `match`
+ * filter is applied BEFORE the cap, so unrelated entries in a crowded directory cannot hide a match.
+ * Returns null when `root` is missing, is not a directory or cannot be read; the error is never exposed.
+ */
+export async function listDirs(
+  root: string,
+  match?: RegExp,
+  cap = DIR_LISTING_CAP,
+): Promise<DirListing | null> {
   try {
-    if (!(await lstat(root)).isDirectory()) return [];
-    return (await readdir(root, { withFileTypes: true }))
+    if (!(await lstat(root)).isDirectory()) return null;
+    const names = (await readdir(root, { withFileTypes: true }))
       .filter((d) => d.isDirectory() && !d.isSymbolicLink())
       .map((d) => d.name)
-      .sort()
-      .slice(0, 3000);
+      .filter((name) => !match || match.test(name))
+      .sort();
+    return { names: names.slice(0, cap), truncated: names.length > cap };
   } catch {
-    return [];
+    return null;
   }
 }
 
+/** Names only, for callers that do not need the truncation signal. */
+export async function dirs(root: string): Promise<string[]> {
+  return (await listDirs(root))?.names ?? [];
+}
+
+/** Result of default discovery plus the path-free reason for its outcome. */
+export interface RootDiscovery {
+  roots: string[];
+  state: DiscoveryState;
+  /** The temp-level listing itself was cut by `DIR_LISTING_CAP` (only possible with that many matching directories). */
+  truncated: boolean;
+}
+
+export async function discoverRootsDetailed(temp = tmpdir()): Promise<RootDiscovery> {
+  const listing = await listDirs(temp, ROOT_NAME);
+  if (!listing) return { roots: [], state: 'temp-unreadable', truncated: false };
+  const roots = listing.names.map((name) => join(temp, name, 'async-subagent-runs'));
+  return { roots, state: roots.length ? 'roots-found' : 'no-roots', truncated: listing.truncated };
+}
+
 export async function discoverRoots(temp = tmpdir()): Promise<string[]> {
-  const result: string[] = [];
-  for (const name of await dirs(temp)) {
-    if (/^pi-subagents-[\w.-]+$/.test(name)) {
-      result.push(join(temp, name, 'async-subagent-runs'));
-    }
-  }
-  return result;
+  return (await discoverRootsDetailed(temp)).roots;
 }
 
 export function normalizeGraph(g: unknown): WorkflowGraph | null {
@@ -234,14 +269,19 @@ export interface ScanResult {
 export async function scan({
   roots,
   now = Date.now(),
-}: { roots?: string[]; now?: number } = {}): Promise<ScanResult> {
-  const useRoots = roots ?? (await discoverRoots());
+  temp,
+}: { roots?: string[]; now?: number; temp?: string } = {}): Promise<ScanResult> {
+  const discovery = roots ? null : await discoverRootsDetailed(temp);
+  const useRoots = roots ?? discovery?.roots ?? [];
   const found = new Map<string, RunV1>();
   let scanned = 0;
   let unreadable = 0;
   let statusless = 0;
+  let truncatedListings = discovery?.truncated ? 1 : 0;
   for (const root of useRoots) {
-    for (const name of await dirs(root)) {
+    const listing = await listDirs(root);
+    if (listing?.truncated) truncatedListings++;
+    for (const name of listing?.names ?? []) {
       if (++scanned > 5000) break;
       const dir = join(root, name);
       const statusPath = join(dir, 'status.json');
@@ -305,6 +345,8 @@ export async function scan({
       unreadable,
       statusless,
       limited: scanned > 5000 || found.size > 250,
+      discovery: discovery?.state ?? 'configured',
+      truncatedListings,
     },
     quota: null,
   };

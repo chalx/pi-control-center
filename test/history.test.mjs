@@ -176,7 +176,7 @@ test('a live server built without a history never uses one; with one, the snapsh
  try{
   await withServer({roots:[empty]},async({port})=>{
    const snapshot=JSON.parse((await request(port,{path:'/api/snapshot'})).body);
-   assert.deepEqual([snapshot.mode,snapshot.contractVersion,'history'in snapshot,snapshot.diagnostics,snapshot.quota.status],['local',2,false,{roots:1,scanned:0,unreadable:0,statusless:0,limited:false},'unavailable']);
+   assert.deepEqual([snapshot.mode,snapshot.contractVersion,'history'in snapshot,snapshot.diagnostics,snapshot.quota.status],['local',2,false,{roots:1,scanned:0,unreadable:0,statusless:0,limited:false,discovery:'configured',truncatedListings:0},'unavailable']);
    const history=JSON.parse((await request(port,{path:'/api/history'})).body);
    assert.deepEqual([history.mode,history.enabled,history.recordCount,history.runs],['local',false,0,[]]);
   });

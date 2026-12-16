@@ -50,6 +50,11 @@ export const LIMITS = Object.freeze({
   maxModelChanges: 20,
 });
 
+// ---- PCC-008: directory-listing cap, applied AFTER the pi-subagents-* name filter. Not part of LIMITS:
+// index.limits keeps its documented shape. ----
+
+export const DIR_LISTING_CAP = 3000;
+
 export const HISTORY_VERSION = 1 as const;
 
 export const HISTORY_DEFAULTS = Object.freeze({

@@ -1,5 +1,5 @@
-import { TASK_LIMITS } from '../../shared/constants.js';
-import type { EfficiencySnapshot, HistoryReport, Snapshot } from '../../shared/types.js';
+import { DIR_LISTING_CAP, TASK_LIMITS } from '../../shared/constants.js';
+import type { DiscoveryState, EfficiencySnapshot, HistoryReport, Snapshot } from '../../shared/types.js';
 import type { TransportState } from '../api/client.js';
 import {
   ADVISORY_ONLY_LABEL,
@@ -147,6 +147,34 @@ const BUDGET_MODE_DETAIL: Record<NonNullable<EfficiencySnapshot>['budgets']['mod
   'default-advisory': 'No config supplied; built-in advisory defaults only.',
   'config-error-fallback':
     'The supplied config was rejected (never exposing its path); advisory defaults are used instead.',
+};
+
+// PCC-008: static labels for Diagnostics.discovery. Counts and enum codes only; never a path or directory name.
+const DISCOVERY_LABEL: Record<DiscoveryState, string> = {
+  configured: 'Explicit roots',
+  'roots-found': 'Discovered',
+  'no-roots': 'None found',
+  'temp-unreadable': 'Temp directory unreadable',
+  demo: 'Not applicable',
+};
+
+const DISCOVERY_TONE: Record<DiscoveryState, string> = {
+  configured: '',
+  'roots-found': 'mode-badge-local',
+  'no-roots': 'status-stale',
+  'temp-unreadable': 'status-stale',
+  demo: 'mode-badge-demo',
+};
+
+const DISCOVERY_DETAIL: Record<DiscoveryState, string> = {
+  configured: 'Roots were passed explicitly with --root; the OS temp directory was not listed',
+  'roots-found':
+    'pi-subagents-* directories found directly below the OS temp directory (default discovery)',
+  'no-roots':
+    'No pi-subagents-* directory directly below the OS temp directory; if runs exist elsewhere, pass --root',
+  'temp-unreadable':
+    'The OS temp directory could not be listed (missing, not a directory or unreadable); pass --root',
+  demo: 'Demo mode never lists or reads local directories',
 };
 
 /**
@@ -321,6 +349,8 @@ export function SettingsView({
   transportState,
 }: SettingsViewProps) {
   const { diagnostics, index, taskProjects } = snapshot;
+  // Required since PCC-008: every producer (indexer, scan, demo) states the discovery result.
+  const discovery: DiscoveryState = diagnostics.discovery;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }} data-testid="view-settings">
@@ -360,6 +390,16 @@ export function SettingsView({
               <dt>Run Roots Discovered</dt>
               <dd className="num">{formatInt(diagnostics.roots)}</dd>
 
+              <dt>Root Discovery</dt>
+              <dd data-testid="settings-root-discovery">
+                <span className={`pill pill-sm ${DISCOVERY_TONE[discovery]}`}>
+                  {DISCOVERY_LABEL[discovery]}
+                </span>
+                <span style={{ fontSize: 'var(--text-2xs)', color: 'var(--text-muted)' }}>
+                  {DISCOVERY_DETAIL[discovery]}
+                </span>
+              </dd>
+
               <dt>Directories Scanned</dt>
               <dd className="num">{formatInt(diagnostics.scanned)}</dd>
 
@@ -382,6 +422,24 @@ export function SettingsView({
               <dd>
                 <span className={`pill pill-sm ${diagnostics.limited ? 'status-stale' : ''}`}>
                   {diagnostics.limited ? 'Yes' : 'No'}
+                </span>
+              </dd>
+
+              <dt>Listings Truncated</dt>
+              <dd data-testid="settings-listings-truncated">
+                <span className={`pill pill-sm ${diagnostics.truncatedListings > 0 ? 'status-stale' : ''}`}>
+                  {discovery === 'demo'
+                    ? 'Not applicable'
+                    : diagnostics.truncatedListings > 0
+                      ? `Yes (${formatInt(diagnostics.truncatedListings)})`
+                      : 'No'}
+                </span>
+                <span style={{ fontSize: 'var(--text-2xs)', color: 'var(--text-muted)' }}>
+                  {discovery === 'demo'
+                    ? DISCOVERY_DETAIL.demo
+                    : diagnostics.truncatedListings > 0
+                      ? `A directory listing exceeded the ${DIR_LISTING_CAP}-entry cap; entries beyond it were not examined`
+                      : `No directory listing exceeded the ${DIR_LISTING_CAP}-entry cap`}
                 </span>
               </dd>
             </dl>

@@ -3,12 +3,13 @@
 // shrank is re-read from its start; a large event file starts at its tail. Nothing is opened outside
 // the configured roots, through a symbolic link, or beyond a size bound. Artifact content is
 // untrusted: a path read from an artifact is followed only when it resolves inside its root.
-// update() returns the contractVersion 2 snapshot; diagnostics keeps its v0.1 shape and index holds
-// per-update counters, so an update that reads nothing equals the one before it.
+// update() returns the contractVersion 2 snapshot; diagnostics keeps its v0.1 fields and adds the
+// path-free discovery state and truncated-listing count (PCC-008), and index holds per-update
+// counters, so an update that reads nothing equals the one before it.
 import { lstat, open, realpath } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { join, sep } from 'node:path';
-import { discoverRoots, dirs, safeId } from './collector.js';
+import { discoverRootsDetailed, listDirs, safeId } from './collector.js';
 import {
   CONTRACT_VERSION,
   normalizeRunV2,
@@ -329,6 +330,8 @@ interface SessionEntryState {
 
 export interface IndexerOptions {
   roots?: string[] | null;
+  /** PCC-008 test/embedding seam: the directory default discovery lists instead of the OS temp directory. No CLI flag. */
+  tempDir?: string | null;
   sessionsRoot?: string | null;
   missionsRoot?: string | null;
   summaries?: boolean;
@@ -350,6 +353,7 @@ export interface Indexer {
 
 export function createIndexer({
   roots = null,
+  tempDir = null,
   sessionsRoot = null,
   missionsRoot = null,
   summaries = false,
@@ -724,15 +728,19 @@ export function createIndexer({
       limited: false,
     });
     let budget = L.updateBytes;
-    const useRoots = roots ?? (await discoverRoots());
+    const discovery = roots ? null : await discoverRootsDetailed(tempDir ?? undefined);
+    const useRoots = roots ?? discovery?.roots ?? [];
     const candidates = new Map<string, RunStateEntry>();
     const visitedDirs = new Set<string>();
     let scanned = 0;
     let unreadable = 0;
     let statusless = 0;
     let visited = 0;
+    let truncatedListings = discovery?.truncated ? 1 : 0;
     for (const root of useRoots) {
-      for (const name of await dirs(root)) {
+      const listing = await listDirs(root);
+      if (listing?.truncated) truncatedListings++;
+      for (const name of listing?.names ?? []) {
         if (++scanned > 5000) break;
         const dir = join(root, name);
         const statusPath = join(dir, 'status.json');
@@ -925,7 +933,15 @@ export function createIndexer({
       sessions: sessionList.slice(0, L.maxSessions),
       missions: shownMissions,
       goals: goals.slice(0, L.maxGoals),
-      diagnostics: { roots: useRoots.length, scanned, unreadable, statusless, limited: capped },
+      diagnostics: {
+        roots: useRoots.length,
+        scanned,
+        unreadable,
+        statusless,
+        limited: capped,
+        discovery: discovery?.state ?? 'configured',
+        truncatedListings,
+      },
       index: {
         ...index,
         limits: L,

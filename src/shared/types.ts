@@ -196,12 +196,32 @@ export interface GoalRecord {
   summary: SummaryBlock;
 }
 
+/**
+ * PCC-008: why `Diagnostics.roots` is what it is. Static code only: never a path, a directory
+ * name or an error message.
+ */
+export type DiscoveryState =
+  /** Roots were passed explicitly (`--root` or an embedding caller); the OS temp directory is not listed. */
+  | 'configured'
+  /** Default discovery listed the OS temp directory and found at least one `pi-subagents-*` directory. */
+  | 'roots-found'
+  /** Default discovery listed the OS temp directory completely and found no `pi-subagents-*` directory. */
+  | 'no-roots'
+  /** Default discovery could not list the OS temp directory (missing, not a directory or unreadable). */
+  | 'temp-unreadable'
+  /** Demo mode never lists or reads a local directory. */
+  | 'demo';
+
 export interface Diagnostics {
   roots: number;
   scanned: number;
   unreadable: number;
   statusless: number;
   limited: boolean;
+  /** Additive (PCC-008): which path produced `roots`; see `DiscoveryState`. */
+  discovery: DiscoveryState;
+  /** Additive (PCC-008): directory listings cut by `DIR_LISTING_CAP` in this update (temp level and per run root). */
+  truncatedListings: number;
 }
 
 export interface MissingRunInfo {

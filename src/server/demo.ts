@@ -763,7 +763,7 @@ export function demo(now = Date.now()): Snapshot {
         summary: { status: 'withheld', reason: 'summaries-disabled', fields: {} },
       },
     ],
-    diagnostics: { roots: 0, scanned: runs.length, unreadable: 0, statusless: 0, limited: false },
+    diagnostics: { roots: 0, scanned: runs.length, unreadable: 0, statusless: 0, limited: false, discovery: 'demo', truncatedListings: 0 },
     index: {
       statusReads: 0,
       pointerReads: 0,
