@@ -2505,10 +2505,20 @@
   white-space: nowrap;
 }
 
+/* The two dense tables must fit their card at 1440 on every platform. Inter is not bundled and
+   the fallback fonts on Linux (where CI runs) are wider than the ones measured on macOS, so these
+   tables use 6px horizontal cell padding and the run table pins its chips at 12px.
+   Measured slack at 1440: run table 22px, model table 111px on Linux; 97px and 199px on macOS. */
 .eff-run-table th,
-.eff-run-table td {
-  /* 8px (not 10px) so the dense run table still fits its card at 1440 with the +2px type scale */
-  padding: var(--sp-2) 8px;
+.eff-run-table td,
+.eff-model-table th,
+.eff-model-table td {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.eff-run-table .pill {
+  font-size: 0.75rem;
 }
 
 .eff-col-run {

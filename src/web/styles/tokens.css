@@ -249,6 +249,8 @@
      between neighbours are unchanged at 1 / 1 / 1 / 3 / 5 / 6px).
      Single source for every text size; keep the literal scale members in app.css
      (.brand-mark, .kpi-value-compact, .pill-2xs, mobile KPI) one +0.125rem step in sync.
+     The dense run table pins its chips at 12px (.eff-run-table .pill in app.css) so it fits its
+     card at 1440 with wider fallback fonts.
      The root element must keep the browser default font size (see `html` below): a rem
      font-size on :root scales every rem token a second time. */
   --text-2xs: 0.8125rem;
