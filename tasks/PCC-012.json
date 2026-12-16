@@ -15,7 +15,7 @@
     },
     {
       "id": "AC-2",
-      "description": "Automated fit checks at 1440, 768 and 390 verify that the Overview panes and the dense tables fit their container without horizontal clipping, and fail when content overflows inside the app shell, which the document-level guard cannot detect.",
+      "description": "Automated fit checks at 1440, 768 and 390 verify that the Overview panes, the dense tables and the content of the DAG and task node cards fit their container without horizontal clipping, and fail when content overflows inside the app shell, which the document-level guard cannot detect. They run on Linux as well as on the developer's platform, because the CI E2E job is Linux and fallback fonts are wider there.",
       "result": "pending"
     },
     {
@@ -31,7 +31,8 @@
     {
       "id": "AC-5",
       "description": "The Linux E2E question for the 1440 fit margin is settled with evidence: either the E2E suite passes on a Linux Node 22 and Node 24 image, or the 1440 table guard is changed to accept inner scroll and the reason is recorded.",
-      "result": "pending"
+      "result": "pass",
+      "evidence": "Settled the first way before the PCC-010 push, on 2026-12-16: on the tree before the dense-table follow-up the Linux legs failed the 1440 table guard on both Node lines; after the follow-up (6px cell padding in the run and model tables, 12px chips in the run table) fresh node:22-bookworm and node:24-bookworm containers mirroring the ci.yml e2e job (`npm ci`, `npx playwright install --with-deps chromium`, `npm run test:e2e` with CI=1) passed with 27 tests each. The guard is unchanged."
     }
   ],
   "review": {
@@ -40,6 +41,6 @@
   },
   "notes": [
     "Origin: follow-ups named by the independent reviews of PCC-010 and PCC-011 and recorded in their task files. The reviews judged none of them a gate for those tasks: the changes are presentational CSS with two layout constants and a dev-server-only proxy rule, the owners saw the result, and the live audit carried the layout evidence.",
-    "Not started. Pick up with /pcc-next when wanted; it is independent of any feature work."
+    "Not started beyond AC-5, which the PCC-010 push preparation settled. Pick up with /pcc-next when wanted; it is independent of any feature work."
   ]
 }
