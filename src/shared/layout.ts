@@ -11,10 +11,13 @@ import type {
 
 export type LayoutDirection = 'DOWN' | 'RIGHT';
 
-export const NODE_WIDTH = 220;
+// Node boxes mirror `.dag-node-card` / `.task-node-card` in app.css. Widths grew +40px with
+// the +2px type scale (now resolved at the true root size) so a full model id and a task id plus
+// its badges still fit without ellipsis.
+export const NODE_WIDTH = 260;
 export const NODE_HEIGHT = 78;
 
-export const PROJECT_NODE_WIDTH = 248;
+export const PROJECT_NODE_WIDTH = 288;
 export const PROJECT_NODE_HEIGHT = 96;
 
 export interface PositionedNode extends GraphNode {

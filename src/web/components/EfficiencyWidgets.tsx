@@ -644,7 +644,7 @@ export function ContextGrowthChart({ series, warnTokens, highTokens, truncated =
                 stroke="var(--border-control)"
                 strokeWidth={t === 0 ? 1.25 : 0.75}
               />
-              <text x={PAD.left - 7} y={yAt(t) + 3.5} textAnchor="end" fontSize={10} fill="var(--text-secondary)">
+              <text x={PAD.left - 7} y={yAt(t) + 4} textAnchor="end" fontSize={12} fill="var(--text-secondary)">
                 {formatKilo(t)}
               </text>
             </g>
@@ -664,7 +664,7 @@ export function ContextGrowthChart({ series, warnTokens, highTokens, truncated =
                 x={W - PAD.right - 2}
                 y={yAt(r.tokens) + (r.key === 'warn' ? -4 : 11)}
                 textAnchor="end"
-                fontSize={10}
+                fontSize={12}
                 fontWeight={600}
                 fill={refColor(r.key)}
               >
@@ -698,17 +698,17 @@ export function ContextGrowthChart({ series, warnTokens, highTokens, truncated =
             x={Math.min(xAt(lastIdx), W - PAD.right) - 7}
             y={Math.max(PAD.top + 10, yAt(series[lastIdx].windowTokens) - 7)}
             textAnchor="end"
-            fontSize={10.5}
+            fontSize={12.5}
             fontWeight={700}
             fill="var(--text-primary)"
           >
             {formatKilo(series[lastIdx].windowTokens)}
           </text>
-          <text x={PAD.left} y={H - 6} textAnchor="start" fontSize={10} fill="var(--text-secondary)">
+          <text x={PAD.left} y={H - 5} textAnchor="start" fontSize={12} fill="var(--text-secondary)">
             Turn {series[0].turnIndex}
           </text>
           {series.length > 1 ? (
-            <text x={W - PAD.right} y={H - 6} textAnchor="end" fontSize={10} fill="var(--text-secondary)">
+            <text x={W - PAD.right} y={H - 5} textAnchor="end" fontSize={12} fill="var(--text-secondary)">
               Turn {series[lastIdx].turnIndex}
             </text>
           ) : null}
