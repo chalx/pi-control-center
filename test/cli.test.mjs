@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { connect, createServer } from 'node:net';
 import { promisify } from 'node:util';
+import { childEnv } from './child-env.mjs';
 
 // PCC-006: the built CLI binary contract (package.json "bin"): --help / --version, fail-closed
 // flags, one-command startup in --demo mode, the single loopback startup line, no key in stdout,
@@ -23,7 +24,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const runCli = (args) =>
   new Promise((resolve) => {
-    const child = spawn(process.execPath, [CLI, ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(process.execPath, [CLI, ...args], {
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: childEnv(),
+    });
     let stdout = '';
     let stderr = '';
     child.stdout.setEncoding('utf8').on('data', (d) => {
@@ -53,7 +57,7 @@ async function startDemo(t) {
   const child = spawn(
     process.execPath,
     [CLI, '--demo', '--port', String(port), '--data-dir', dataDir],
-    { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, OLLAMA_API_KEY: KEY } },
+    { stdio: ['ignore', 'pipe', 'pipe'], env: childEnv({ OLLAMA_API_KEY: KEY }) },
   );
   let stdout = '';
   let stderr = '';
@@ -175,7 +179,10 @@ test('an invalid flag exits 1 with a one-line stderr message and no stack trace'
 });
 
 test('npm start is a one-command start: the prestart hook runs and forwards flags to the CLI', { timeout: 60_000 }, async () => {
-  const { stdout } = await execFileAsync('npm', ['start', '--', '--version'], { cwd: ROOT });
+  const { stdout } = await execFileAsync('npm', ['start', '--', '--version'], {
+    cwd: ROOT,
+    env: childEnv(),
+  });
   assert.ok(stdout.trim().endsWith(pkg.version), `npm start -- --version prints ${pkg.version}`);
 });
 
@@ -198,6 +205,7 @@ test('the OLLAMA key value never reaches stdout, stderr or the snapshot; --demo 
   assert.ok(s.snapshot);
   assert.equal(s.snapshot.quota.status, 'demo');
   const snapshotText = JSON.stringify(s.snapshot);
+  assert.doesNotMatch(snapshotText, /sentinel/i, 'a sentinel key exported in the shell never reaches a spawned snapshot');
   for (const [label, text] of [
     ['stdout', s.stdout()],
     ['stderr', s.stderr()],

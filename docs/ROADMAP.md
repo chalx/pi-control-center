@@ -11,4 +11,6 @@
 
 - PCC-008 — Default run-root discovery applies the `pi-subagents-*` name filter before the 3000-entry listing cap, so a crowded OS temp directory no longer hides the run root; `diagnostics` gains the path-free `discovery` state (`configured` | `roots-found` | `no-roots` | `temp-unreadable` | `demo`) and the `truncatedListings` count, shown read-only in Settings (`Root Discovery`, `Listings Truncated`); regression test with more than 3000 synthetic siblings; see docs/ARTIFACTS.md and the evidence in tasks/PCC-008.json.
 
+- PCC-009 — The test suite never hands the developer's `OLLAMA_API_KEY` to the product CLI: every CLI and `npm start` launch under `test/` takes its environment from `test/child-env.mjs` (`childEnv()`), the live-mode history test asserts the spawned CLI reports `unavailable` / `key-not-set`, and a static guard refuses unguarded launches and `process.env` reads under `test/` and `e2e/`; the CI `test` job exports an obviously fake sentinel so the assertion is meaningful there. Found during the PCC-006 review; see the evidence in tasks/PCC-009.json.
+
 Authoritative backlog: tasks/PCC-*.json. Historical GitHub issues are not used for scheduling or status.

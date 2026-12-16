@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {execFile,spawn} from 'node:child_process';
 import {promisify} from 'node:util';
+import {childEnv} from './child-env.mjs';
 import {createHistory,HISTORY_FIELDS,HISTORY_DEFAULTS} from '../dist/server/history.js';
 import {makeServer,parseArgs,serverOptions} from '../dist/server/server.js';
 import {createIndexer} from '../dist/server/indexer.js';
@@ -214,7 +215,7 @@ test('CLI flags parse additively and fail closed',async()=>{
  const full=parseArgs(['--root','/a','--root','/b','--port','4000','--demo','--data-dir','/d','--retention-days','7','--history-max-records','500','--summaries','--session-scan','--sessions-root','/s','--missions-root','/m']);
  assert.deepEqual([full.roots,full.port,full.demo,full.dataDir,full.retentionDays,full.historyMaxRecords,full.summaries,full.sessionScan,full.sessionsRoot,full.missionsRoot],[['/a','/b'],4000,true,'/d',7,500,true,true,'/s','/m']);
  for(const [args,message] of [[['--root'],'--root requires an async run directory'],[['--port','0'],'Invalid port'],[['--port','abc'],'Invalid port'],[['--port'],'Invalid port'],[['--nope'],'Unknown option: --nope'],[['--retention-days','abc'],'Invalid --retention-days'],[['--retention-days','0'],'Invalid --retention-days'],[['--history-max-records','99'],'Invalid --history-max-records'],[['--data-dir'],'--data-dir requires a value']])assert.throws(()=>parseArgs(args),new RegExp(message.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$'),args.join(' '));
- await assert.rejects(exec(process.execPath,[serverPath,'--port','3499','--retention-days','abc']),error=>error.code!==0&&/Invalid --retention-days/.test(error.stderr));
+ await assert.rejects(exec(process.execPath,[serverPath,'--port','3499','--retention-days','abc'],{env:childEnv()}),error=>error.code!==0&&/Invalid --retention-days/.test(error.stderr));
 });
 
 test('CLI options reach the server under the right names: --demo stays demo',()=>{
@@ -230,7 +231,7 @@ async function untilReady(child,port,path){let body=null;for(let i=0;i<40&&!body
 
 test('the CLI --demo process serves the demo snapshot and history and never creates its data directory',async()=>withDir(async dir=>{
  const port=await freePort(),data=join(dir,'nested','data');
- const child=spawn(process.execPath,[serverPath,'--demo','--port',String(port),'--data-dir',data],{stdio:['ignore','pipe','pipe']});
+ const child=spawn(process.execPath,[serverPath,'--demo','--port',String(port),'--data-dir',data],{stdio:['ignore','pipe','pipe'],env:childEnv()});
  let stderr='';child.stderr.on('data',d=>{stderr+=d;});
  try{
   const snapshot=await untilReady(child,port,'/api/snapshot');
@@ -242,13 +243,18 @@ test('the CLI --demo process serves the demo snapshot and history and never crea
  }finally{child.kill('SIGTERM');await new Promise(r=>child.once('exit',r));}
 }));
 
+// PCC-009: the live-mode child is spawned without OLLAMA_API_KEY (childEnv), so this test never contacts the balance endpoint even when the developer shell holds the key.
 test('the CLI live server keeps its history under the default data directory of HOME',()=>withDir(async dir=>{
  const port=await freePort(),home=join(dir,'nested','home'),data=join(home,'.pi-control-center');
- const child=spawn(process.execPath,[serverPath,'--port',String(port),'--root',join(dir,'empty-runs'),'--sessions-root',join(dir,'no-sessions'),'--missions-root',join(dir,'no-missions')],{stdio:['ignore','pipe','pipe'],env:{...process.env,HOME:home}});
+ const child=spawn(process.execPath,[serverPath,'--port',String(port),'--root',join(dir,'empty-runs'),'--sessions-root',join(dir,'no-sessions'),'--missions-root',join(dir,'no-missions')],{stdio:['ignore','pipe','pipe'],env:childEnv({HOME:home})});
  try{
   const history=await untilReady(child,port,'/api/history');
   assert.ok(history,'live process answers');
-  await fetch(`http://127.0.0.1:${port}/api/snapshot`);
+  const snapshot=await untilReady(child,port,'/api/snapshot');
+  assert.ok(snapshot,'live process serves /api/snapshot');
+  assert.equal(snapshot.mode,'local');
+  assert.deepEqual([snapshot.quota.status,snapshot.quota.reason,snapshot.quota.httpStatus,snapshot.quota.checkedAt,snapshot.quota.retryAt,snapshot.quota.sessionUsedPercent,snapshot.quota.weeklyUsedPercent,snapshot.quota.purchasedCreditUsd],['unavailable','key-not-set',null,null,null,null,null,null],'PCC-009: the live-mode child receives no OLLAMA_API_KEY, so it makes no balance request and reports key-not-set with no numbers');
+  assert.equal(/sentinel/i.test(JSON.stringify(snapshot)),false,'a sentinel key exported in the shell never reaches a spawned snapshot');
   assert.deepEqual([history.mode,history.enabled,history.retention],['local',true,{days:30,maxRecords:20000}]);
   assert.equal(((await stat(data)).mode&0o777).toString(8),'700');
  }finally{child.kill('SIGTERM');await new Promise(r=>child.once('exit',r));}

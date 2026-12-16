@@ -8,6 +8,9 @@ jobs:
         os: [ubuntu-latest, macos-latest]
         node: [22, 24]
     runs-on: ${{ matrix.os }}
+    env:
+      # Obviously fake: lets test/history.test.mjs prove that a spawned live-mode CLI never receives the key (PCC-009).
+      OLLAMA_API_KEY: ci-sentinel-not-a-real-key
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
